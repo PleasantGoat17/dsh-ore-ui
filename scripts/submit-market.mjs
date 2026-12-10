@@ -27,6 +27,7 @@ const TOKEN_FILE = process.env.DSH_GITHUB_TOKEN_FILE || ''
 const TOKEN = process.env.DSH_GITHUB_TOKEN || (TOKEN_FILE && existsSync(TOKEN_FILE) ? readFileSync(TOKEN_FILE, 'utf8').trim() : '')
 
 let failures = 0
+let skipped = 0
 function check(label, ok, detail) {
   console.log(ok ? 'PASS' : 'FAIL', label, detail === undefined ? '' : detail)
   if (!ok) failures++
@@ -102,11 +103,10 @@ async function remoteChecks() {
       check('catalog entry is still free', (await gh(`/repos/${CATALOG_OWNER}/${CATALOG_REPO}/contents/${ENTRY_PATH}`)).status === 404)
       return
     }
-    if (!r.ok) { note('repository lookup', `HTTP ${r.status} (network or rate limit)`); return }
+    if (!r.ok) { note('repository lookup', `HTTP ${r.status} (network or rate limit)`); skipped++; return }
     repo = r.data
   } catch (error) {
-    note('repository lookup', 'network unavailable, remote checks skipped')
-    return
+    note('repository lookup', 'network unavailable, remote checks skipped'); skipped++; return
   }
   check('repository is public', repo.private === false, String(repo.private))
   const hours = (Date.now() - Date.parse(repo.created_at)) / 3_600_000
@@ -246,13 +246,18 @@ async function submit(yml) {
 const yml = localChecks()
 if (!PUBLISH_ONLY) await remoteChecks()
 if (CHECK_ONLY) {
-  console.log('\n' + (failures ? `PRECHECK FAILED ${failures}` : 'PRECHECK OK (local + anonymous remote)'))
-  if (failures) process.exit(1)
+  if (skipped) {
+    console.log('\nPRECHECK INCOMPLETE (' + skipped + ' remote check group skipped; age / topic / public unverified)')
+    process.exitCode = 1
+  } else {
+    console.log('\n' + (failures ? `PRECHECK FAILED ${failures}` : 'PRECHECK OK (local + anonymous remote)'))
+    if (failures) process.exit(1)
+  }
 } else if (PUBLISH_ONLY) {
   await publish()
 } else {
-  if (failures) {
-    console.error(`\n预检未通过（${failures} 项），先修复再投稿。`)
+  if (failures || skipped) {
+    console.error(`\n预检未通过（${failures} 项失败，${skipped} 组远程检查未完成），先修复再投稿。`)
     process.exit(1)
   }
   await submit(yml)

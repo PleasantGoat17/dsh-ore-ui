@@ -166,9 +166,16 @@ check('scrollbar thumb is light on dark track',
   /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-btn-disabled\) !important/.test(styleCss) &&
   /::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-deep\)/.test(styleCss))
 check('scrollbar thumb has bevel', styleCss.includes('::-webkit-scrollbar-thumb {') && styleCss.includes('inset 0 2px 0 #ffffff'))
+check('slider track is segmented into 10 cells', /repeating-linear-gradient\(90deg, transparent 0 calc\(10% - 2px\)/.test(styleCss))
+check('slider focus rings thumb only', styleCss.includes('input[type="range"]:focus-visible::-webkit-slider-thumb') && styleCss.includes('outline: none !important'))
+check('slider disabled track is all grey', styleCss.includes('input[type="range"]:disabled::-webkit-slider-runnable-track') && styleCss.includes('#8c8d90 calc(10% - 2px) 10%'))
+check('segmented active face is flat green', client.includes('.ore-seg button[data-on="on"]{background:var(--ore-accent,#3c8527)') && client.includes('box-shadow:none'))
+check('segmented inactive face is light with hard border', client.includes('background:var(--ore-btn-disabled,#d0d1d4)') && client.includes('border:2px solid var(--ore-border,#1e1e1f)'))
 const previewGen = readFileSync(join(root, 'scripts', 'gen-preview.mjs'), 'utf8')
 check('preview has component state matrix', previewGen.includes('id="componentcheck"') && previewGen.includes('cm-rowlabel') && previewGen.includes('sim-focus') && previewGen.includes('sim-press') && previewGen.includes('checked disabled'))
 check('preview covers dashboard widgets', previewGen.includes('cm-widget') && previewGen.includes('type="range"') && previewGen.includes('cm-scroll'))
+check('preview has five slider states', previewGen.includes('cm-sliders') && previewGen.includes('sim-focus-range') && previewGen.includes('sim-press-range') && previewGen.includes('value="3"'))
+check('preview has four-way segmented control', previewGen.includes('data-on="on">一般') && previewGen.includes('data-on="off">困难'))
 const formBlock = client.match(/var FORM_RULES = \[([\s\S]*?)\]\.join\(''\)/)
 const formRules = formBlock ? eval('[' + formBlock[1] + ']').join('') : ''
 check('form rules use bare placeholder', formRules.includes('{S}') && !formRules.includes('#{S}'))
@@ -203,6 +210,7 @@ check('submission script reads token only from env', submitter.includes('process
 check('submission script has publish mode', submitter.includes("'--publish'") && submitter.includes("'git', ['push'") && submitter.includes('set-upstream-to'))
 check('submission script supports token file', submitter.includes('DSH_GITHUB_TOKEN_FILE') && !submitter.includes('ghp_') && !submitter.includes('github_pat_'))
 check('push output is scrubbed of token', submitter.includes('split(TOKEN).join') && !submitter.includes('console.log(pushUrl)'))
+check('precheck never passes with skipped remote checks', submitter.includes('PRECHECK INCOMPLETE') && submitter.includes('skipped++') && /if \(failures \|\| skipped\)/.test(submitter))
 
 if (failures) {
   console.log('\nSELFCHECK FAILED', failures)

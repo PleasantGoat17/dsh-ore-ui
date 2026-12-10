@@ -274,22 +274,41 @@ html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]) [class*="_thumb_
   background: var(--ore-on-dark) !important;
 }
 
-/* 弹窗滑块：绿色已填充轨道 + 浅灰未填充轨道 + 白色方块手柄 + 硬描边
-   未填充段固定 gray-30 浅灰，暗色弹窗里也能看清，与官方 LIVE WORLD DASHBOARD 一致 */
+/* 滑块按官方状态演示：10 格分段轨道 绿填充 浅灰未填充 白色方块手柄 */
 html[data-ore-ui="on"] input[type="range"] {
   -webkit-appearance: none; appearance: none; width: 100%; height: 20px;
   background: transparent; cursor: pointer;
 }
 html[data-ore-ui="on"] input[type="range"]::-webkit-slider-runnable-track {
   height: 10px; border: 2px solid var(--ore-border); border-radius: 0;
-  background: linear-gradient(90deg, var(--ore-accent) 0 var(--ore-range,50%), var(--ore-btn-disabled) var(--ore-range,50%) 100%);
-  box-shadow: inset 0 2px 0 var(--ore-bevel-lo);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--ore-border) calc(10% - 2px) 10%),
+    linear-gradient(90deg, var(--ore-accent) 0 var(--ore-range,50%), var(--ore-btn-disabled) var(--ore-range,50%) 100%);
+  box-shadow: inset 0 2px 0 #ffffff, inset 0 -2px 0 #8c8d90;
 }
 html[data-ore-ui="on"] input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 16px; height: 20px; margin-top: -7px;
   background: var(--ore-on-dark); border: 2px solid var(--ore-border); border-radius: 0;
-  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo), 0 2px 0 var(--ore-bevel-lo);
+  box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #8c8d90, 2px 2px 0 var(--ore-deep);
+}
+/* Focused 白框只包手柄 不套整条 input */
+html[data-ore-ui="on"] input[type="range"]:focus-visible { outline: none !important }
+html[data-ore-ui="on"] input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px #ffffff, 2px 2px 0 var(--ore-deep) !important;
+}
+html[data-ore-ui="on"] input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb { filter: brightness(1.06) }
+html[data-ore-ui="on"] input[type="range"]:active:not(:disabled)::-webkit-slider-thumb { filter: brightness(.9) }
+/* Disabled 整条轨道全灰 分隔线与手柄同步变淡 */
+html[data-ore-ui="on"] input[type="range"]:disabled { cursor: default }
+html[data-ore-ui="on"] input[type="range"]:disabled::-webkit-slider-runnable-track {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #8c8d90 calc(10% - 2px) 10%),
+    var(--ore-btn-disabled);
+  border-color: #8c8d90; box-shadow: inset 0 2px 0 #ffffff;
+}
+html[data-ore-ui="on"] input[type="range"]:disabled::-webkit-slider-thumb {
+  background: #b1b2b5; border-color: #8c8d90; box-shadow: none;
 }
 html[data-ore-ui="on"] input[type="range"]::-moz-range-track {
   height: 10px; border: 2px solid var(--ore-border); border-radius: 0; background: var(--ore-btn-disabled);

@@ -22,13 +22,14 @@
 | 深色浮层 | neutral-surface-deep `#1e1e1f` / raised `#313233` | 代码块、tooltip、toast |
 | 直角无渐变 | `--ore-size-unit: 2px` | `--dsw-radius-*` 统一 2px（可配 0-8），柔和阴影换硬描边 |
 | 方块滚动条 | `scroller_background` | 深色轨道 + gray-30 `#d0d1d4` 浅灰方块 thumb、10px 直角硬描边 |
-| 组件状态矩阵 | 官方 checkbox / slider / select 规范图 | On 绿底白虚线勾、Off 实心灰方块、Focused 白外框、Pressed 压暗、Disabled 浅灰灰勾 |
+| 分段选择器 | 创建新世界 游戏模式 / 难度 | 选中纯绿填充白字、未选中浅灰深字、2px 黑硬边紧贴、无斜面 |
+| 组件状态矩阵 | 官方 checkbox / slider / select 规范图 | checkbox 五态；slider 10 格分段轨道、白色方块手柄、Focused 手柄白框、Disabled 全灰 |
 
 色值全部取自 `oreui-web` 的 `dist/styles.css`：gray / green / blue / red / orange 系列与 `--ore-color-*` 语义 token；按钮参照其 `ore-button` 的 background / highlight / shadow / border / face-offset 五层结构，用 box-shadow 等价还原。
 
 样式分三层：覆盖 `--dsw-alias-*` 设计 token 换色，用 `data-slot` / ARIA 选择器处理插槽，再按真实组件类名补硬描边与斜面。真实界面有两套类名：web frontend 的 CSS Modules（`_bubble_哈希_行号`）与 native-ui 的 Tailwind 语义类（`.bg-card` / `.border-input`），都已覆盖。底部输入区另有内联 CSS Modules，按 `[data-composer-card]` 与 `button[aria-haspopup]` 定位，直接补方角与五层斜面。侧栏同理按 `GgXflG_*` / `Xp9Tqq_*` 类名定位——`data-slot="sidebar"` 是插槽注册名，不是 DOM 属性。
 
-原生控件另按官方状态矩阵落地：`input[type="checkbox"]` / `radio` 的 Normal / Hovered / Focused / Pressed / Disabled 五态，`select` 固定浅灰面深字，`range` 绿色已填充轨道配浅灰未填充段与白色方块手柄，滚动条伪元素统一深轨浅块。滑块填充长度由 `--ore-range` 变量驱动，不依赖浏览器原生 accent 绘制。
+原生控件另按官方状态矩阵落地：`input[type="checkbox"]` / `radio` 的 Normal / Hovered / Focused / Pressed / Disabled 五态，`select` 固定浅灰面深字，`range` 10 格分段轨道、绿色已填充配浅灰未填充、白色方块手柄、Focused 手柄白框、Disabled 全灰，滚动条伪元素统一深轨浅块。滑块填充长度由 `--ore-range` 变量驱动，不依赖浏览器原生 accent 绘制。面板与设置页的分段控件按「创建新世界」规范改为纯绿选中态。
 
 ## 安装
 
@@ -119,7 +120,7 @@ node --check lib/client.js
 node -e "import('./lib/theme.js').then(m=>console.log(m.buildCss({}).length, m.transformIndex('<html lang=\"en\"><head></head><body></body></html>',{}).includes('data-ore-ui')))"
 ```
 
-安装后可在浏览器打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查宿主半部是否激活。`docs/preview.html` 是 27 种配置组合的交互预览，内含 `#componentcheck` 组件状态矩阵验证区；`docs/preview-light.png` / `docs/preview-dark.png` 为亮暗全页截图，`docs/preview-componentcheck.png` / `docs/preview-componentcheck-dark.png` 为组件规范亮暗定点图。
+安装后可在浏览器打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查宿主半部是否激活。`docs/preview.html` 是 27 种配置组合的交互预览，内含 `#componentcheck` 组件状态矩阵与滑块五态验证区、`#panelcheck` 分段选择器验证区；`docs/preview-light.png` / `docs/preview-dark.png` 为亮暗全页截图，`docs/preview-componentcheck.png` / `docs/preview-componentcheck-dark.png` 为组件规范亮暗定点图。
 
 ## 回滚
 

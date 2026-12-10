@@ -166,6 +166,13 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .cm-scroll{width:210px;height:150px;overflow-y:auto;overflow-x:hidden;background:#242425;border:2px solid #1e1e1f;padding:8px;color:#e8eaed;font-size:11px}
 .cm-scroll i{display:block;height:420px;background:repeating-linear-gradient(#ffffff14 0 1px,transparent 1px 18px)}
 .cm-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.cm-sliders{padding:4px 0}
+.cm-srow{display:flex;align-items:center;gap:10px;margin:7px 0}
+.cm-srow>span{width:64px;flex:none;color:#fff;font-size:11px}
+.cm-srow input[type="range"]{flex:1;min-width:0;margin-bottom:0 !important}
+.compc .sim-hover-range::-webkit-slider-thumb{filter:brightness(1.06)}
+.compc .sim-focus-range::-webkit-slider-thumb{box-shadow:0 0 0 2px #ffffff,2px 2px 0 var(--ore-deep) !important}
+.compc .sim-press-range::-webkit-slider-thumb{filter:brightness(.9)}
 ${PANEL_CSS}
 </style>
 </head>
@@ -270,6 +277,7 @@ ${PANEL_CSS}
           <div class="ore-hd"><span>ORE UI</span><button type="button" class="ore-x">x</button></div>
           <div class="ore-row"><span>启用</span><input type="checkbox" class="ore-chk" checked></div>
           <div class="ore-row"><span>主题</span><div class="ore-seg"><button type="button" data-on="on">跟随</button><button type="button" data-on="off">暗色</button><button type="button" data-on="off">浅色</button></div></div>
+          <div class="ore-row"><span>难度</span><div class="ore-seg"><button type="button" data-on="off">和平</button><button type="button" data-on="off">简单</button><button type="button" data-on="on">一般</button><button type="button" data-on="off">困难</button></div></div>
           <div class="ore-row"><span>圆角</span><input type="range" min="0" max="8" value="2"><span class="ore-num">2</span></div>
           <button type="button" class="ore-btn">恢复默认</button>
           <div class="ore-note">改动自动保存；关掉快捷面板后仍可在本页重新开启。</div>
@@ -363,9 +371,19 @@ ${PANEL_CSS}
             <input type="range" min="0" max="23" value="12" style="--ore-range:52%">
             <div class="cm-label">Time set to 12:00 via slider</div>
           </div>
-          <div class="cm-scroll"><i></i>滚动条：深色轨道 + 浅灰方块 thumb + 黑硬描边</div>
+          <div class="cm-widget" style="width:330px">
+            <div class="cm-label">States demonstration</div>
+            <div class="cm-sliders">
+              <div class="cm-srow"><span>Normal</span><input type="range" min="0" max="10" value="3" style="--ore-range:30%"></div>
+              <div class="cm-srow"><span>Hovered</span><input type="range" min="0" max="10" value="3" style="--ore-range:30%" class="sim-hover-range"></div>
+              <div class="cm-srow"><span>Focused</span><input type="range" min="0" max="10" value="3" style="--ore-range:30%" class="sim-focus-range"></div>
+              <div class="cm-srow"><span>Pressed</span><input type="range" min="0" max="10" value="3" style="--ore-range:30%" class="sim-press-range"></div>
+              <div class="cm-srow"><span>Disabled</span><input type="range" min="0" max="10" value="3" style="--ore-range:30%" disabled></div>
+            </div>
+          </div>
+          <div class="cm-scroll">滚动条：深色轨道 + 浅灰方块 thumb + 黑硬描边<i></i></div>
         </div>
-        <div class="cm-note">On 绿底白虚线点状勾；Off 实心灰方块带右下硬投影；Focused 白外框；Pressed 压暗；Disabled 浅灰底灰虚线勾。下拉框浅灰面深字、滑块未填充段浅灰，暗色弹窗里也清晰；右侧滚动条是浅灰方块 thumb 而非系统圆角细条。</div>
+        <div class="cm-note">On 绿底白虚线点状勾；Off 实心灰方块带右下硬投影；Focused 白外框；Pressed 压暗；Disabled 浅灰底灰虚线勾。滑块轨道是 10 格分段方块，绿填充 + 浅灰未填充，Focused 白框只包手柄，Disabled 整条全灰；下拉框浅灰面深字；右侧滚动条是浅灰方块 thumb。面板内「难度」四档与「主题」分段控件的选中项是纯绿填充、未选中浅灰、2px 黑硬边紧贴。</div>
       </div>
     </div>
     <div class="composer" data-slot="conversation.composer">
