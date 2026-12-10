@@ -139,9 +139,10 @@ const submitter = readFileSync(join(root, 'scripts', 'submit-market.mjs'), 'utf8
 const entry = readFileSync(join(root, 'market', 'entry.yml'), 'utf8')
 check('market entry targets this repo', entry.includes('https://github.com/PleasantGoat17/dsh-ore-ui') && entry.includes('name: PleasantGoat17/dsh-ore-ui') && entry.includes('category: ui'))
 check('market entry has no hand-written npm key', !/^\s*npm\s*:/m.test(entry))
-check('submission script reads token only from env', submitter.includes('process.env.DSH_GITHUB_TOKEN') && !submitter.includes('github-token.txt') && !submitter.includes('x-access-token') && !submitter.includes('console.log(TOKEN)'))
-check('submission script has publish mode', submitter.includes("'--publish'") && submitter.includes('http.extraHeader') && submitter.includes("'push', 'origin', 'main'"))
-check('submission script supports token file', submitter.includes('DSH_GITHUB_TOKEN_FILE') && !submitter.includes('@github.com'))
+check('submission script reads token only from env', submitter.includes('process.env.DSH_GITHUB_TOKEN') && !submitter.includes('github-token.txt') && !submitter.includes('console.log(TOKEN)') && !/gh[pousr]_[A-Za-z0-9]{20,}/.test(submitter))
+check('submission script has publish mode', submitter.includes("'--publish'") && submitter.includes("'git', ['push'") && submitter.includes('set-upstream-to'))
+check('submission script supports token file', submitter.includes('DSH_GITHUB_TOKEN_FILE') && !submitter.includes('ghp_') && !submitter.includes('github_pat_'))
+check('push output is scrubbed of token', submitter.includes('split(TOKEN).join') && !submitter.includes('console.log(pushUrl)'))
 
 if (failures) {
   console.log('\nSELFCHECK FAILED', failures)

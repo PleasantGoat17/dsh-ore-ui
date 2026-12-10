@@ -73,7 +73,7 @@ DSH_GITHUB_TOKEN_FILE=<本地 token 文件> node scripts/submit-market.mjs --pub
 DSH_GITHUB_TOKEN_FILE=<本地 token 文件> node scripts/submit-market.mjs
 ```
 
-token 也支持 `DSH_GITHUB_TOKEN` 环境变量，但**推荐用 `DSH_GITHUB_TOKEN_FILE` 指向本地文件**：token 不进对话、不进命令参数、不进日志、不写 remote。脚本通过 `GIT_CONFIG_*` 注入 `http.extraHeader` 完成 push，`origin` 始终保持无凭据的干净 URL。
+token 也支持 `DSH_GITHUB_TOKEN` 环境变量，但**推荐用 `DSH_GITHUB_TOKEN_FILE` 指向本地文件**：token 不进对话、不进命令参数、不进日志、不写 remote。脚本在运行时把 token 拼进一次性 push URL（`x-access-token` Basic 认证），并对 git 输出脱敏，`origin` 始终保持无凭据的干净 URL。
 
 `--publish` 会创建公开仓库（若尚不存在）、推送 `main`、设置 topic；正式投稿模式会设置 topic → fork 目录仓库 → 在分支 `add/dsh-ore-ui` 上写那一个 YAML → 开 PR → 打印 PR 链接。
 

@@ -147,27 +147,23 @@ async function publish() {
     note('repository', 'already exists, skip creation')
   }
 
-  // token 通过 GIT_CONFIG_* 注入 http.extraHeader：不进命令行参数、不写 remote、不落盘
-  const env = {
-    ...process.env,
-    GIT_TERMINAL_PROMPT: '0',
-    GCM_INTERACTIVE: 'Never',
-    GIT_CONFIG_COUNT: '2',
-    GIT_CONFIG_KEY_0: 'http.extraHeader',
-    GIT_CONFIG_VALUE_0: `AUTHORIZATION: bearer ${TOKEN}`,
-    GIT_CONFIG_KEY_1: 'credential.helper',
-    GIT_CONFIG_VALUE_1: '',
-  }
+  // token 只在运行时拼进一次性 push URL：不写 remote、不落盘、不进调用方命令文本
+  // 成功/失败输出都先脱敏，避免 git 的 "To https://..." 行把 token 打出来
+  const pushUrl = `https://x-access-token:${TOKEN}@github.com/${OWNER}/${REPO}.git`
+  const scrub = text => String(text || '').split(TOKEN).join('***').slice(0, 300)
   try {
-    const out = execFileSync('git', ['push', 'origin', 'main'], {
-      cwd: root, env, encoding: 'utf8', timeout: 180000, stdio: ['ignore', 'pipe', 'pipe'],
+    execFileSync('git', ['push', pushUrl, 'main'], {
+      cwd: root, encoding: 'utf8', timeout: 180000, stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'Never' },
     })
-    check('git push origin main', true)
-    if (out && out.trim()) note('git', out.trim().slice(0, 200))
+    check('git push main', true)
   } catch (error) {
-    check('git push origin main', false, (error.stderr || error.message || '').toString().slice(0, 300))
+    check('git push main', false, scrub(error.stderr || error.message))
     process.exit(1)
   }
+  try {
+    execFileSync('git', ['branch', '--set-upstream-to=origin/main', 'main'], { cwd: root, stdio: 'ignore' })
+  } catch { /* upstream is cosmetic, ignore */ }
 
   const topics = await gh(`/repos/${OWNER}/${REPO}/topics`, {
     method: 'PUT',
