@@ -107,6 +107,22 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .tc-tab{position:relative;padding:6px 16px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);font-size:12px;color:var(--dsw-alias-label-primary)}
 .tc-tab.simfocus{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}
 .tc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+/* 底部输入区验证 复刻 DSH InputBar 原生 CSS Modules 形状 由插件规则覆盖 */
+.cc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
+.cc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
+.cc-root{padding:0 4px 4px;display:flex;flex-direction:column;align-items:center}
+.CHtLlW_card{box-sizing:border-box;width:100%;max-width:820px;border-radius:12px;background:var(--dsw-specific-input-major);box-shadow:0 0 0 .5px var(--dsw-alias-border-l4),0 4px 16px #00000008;border:0;display:flex;flex-direction:column;gap:12px;padding-top:8px;position:relative;font-size:14px;line-height:24px;color:var(--dsw-alias-label-primary)}
+.CHtLlW_grow{position:relative}
+.CHtLlW_input{min-height:36px;outline:none;padding:4px 8px 0 14px;color:var(--dsw-alias-label-primary)}
+.CHtLlW_placeholder{position:absolute;inset:4px 8px auto 14px;color:var(--dsw-alias-label-caption);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.CHtLlW_row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:2px 8px 6px}
+.CHtLlW_tools,.CHtLlW_modes,.CHtLlW_trailing{display:flex;align-items:center;gap:12px;min-width:0}
+.CHtLlW_trailing{margin-left:auto}
+.CHtLlW_add{width:28px;height:28px;border:none;border-radius:999px;background:var(--dsw-specific-selector);color:var(--dsw-alias-label-primary);display:grid;place-items:center;cursor:pointer;font-size:16px;line-height:1}
+.CHtLlW_primary{width:34px;height:34px;border:none;border-radius:999px;background:var(--dsw-alias-button-info-fill);color:#fff;display:grid;place-items:center;cursor:pointer;transform:translateY(-2px);font-size:16px;line-height:1}
+.CHtLlW_primary:disabled{opacity:.4;cursor:default}
+.MMNJpq_trigger,.ciNVKW_trigger{height:28px;border:none;border-radius:var(--dsw-radius-sm);background:0 0;color:var(--dsw-alias-label-secondary);display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 8px;font-size:13px;cursor:pointer}
+.cc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 ${PANEL_CSS}
 </style>
 </head>
@@ -215,6 +231,26 @@ ${PANEL_CSS}
           <button type="button" class="ore-btn">Reset defaults</button>
           <div class="ore-note">Changes save automatically.</div>
         </div>
+      </div>
+      <div class="cc" id="composercheck">
+        <h4>底部输入区验证 方角硬描边 灰加号 绿发送 扁平下拉</h4>
+        <div class="cc-root">
+          <div class="CHtLlW_card" data-composer-card="true">
+            <div class="CHtLlW_grow"><div class="CHtLlW_input" data-lexical-editor="true"></div><div class="CHtLlW_placeholder">发消息或创建任务, / 调用指令, @ 文件或对话</div></div>
+            <div class="CHtLlW_row">
+              <div class="CHtLlW_tools">
+                <button type="button" class="CHtLlW_add" aria-label="添加文件或调用指令" aria-haspopup="listbox">+</button>
+                <div class="CHtLlW_modes"><button type="button" class="ciNVKW_trigger" aria-haspopup="menu">工作区内修改 ⌄</button></div>
+              </div>
+              <div class="CHtLlW_trailing">
+                <button type="button" class="MMNJpq_trigger" aria-haspopup="menu">v4.1-Flash-1017 ⌄</button>
+                <button type="button" class="CHtLlW_primary" aria-label="发送">↑</button>
+                <button type="button" class="CHtLlW_primary" aria-label="发送禁用态" disabled>↑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cc-note">卡片是 2px 圆角 + 黑硬描边 + 内斜面；加号灰方块；发送绿方块与灰禁用方块；两个下拉灰方块描边；占位文字仍为浅灰</div>
       </div>
     </div>
     <div class="composer" data-slot="conversation.composer">

@@ -99,6 +99,18 @@ check('no dark fill behind dark label', !css.includes('--dsw-alias-markdown-code
 check('toolbar buttons keep readable text', css.includes('--dsw-alias-button-tool-bar-fill:var(--ore-bg-l2)'))
 check('icon buttons excluded from bevel', styleCss.includes(':not([class*="_iconButton_"])') && styleCss.includes(':not([aria-haspopup])'))
 
+const composerRules = styleCss.slice(Math.max(0, styleCss.indexOf('底部输入区 真实 InputBar 结构')))
+check('composer rules target real data attribute', composerRules.includes('[data-composer-card]') && composerRules.includes('cardWorkspaceTrigger'))
+check('composer card has hard outline and bevel', composerRules.includes('box-shadow: 0 0 0 2px var(--ore-border)') && composerRules.includes('inset 0 -3px 0 var(--ore-bevel-lo)'))
+check('composer card uses pixel radius', composerRules.includes('border-radius: var(--ore-radius) !important'))
+check('composer add and send buttons squared', composerRules.includes('button[class*="_add"]') && composerRules.includes('button[class*="_primary"]'))
+check('composer send uses accent bevel', composerRules.includes('inset 0 2px 0 var(--ore-accent-hi)') && composerRules.includes('inset 0 -4px 0 var(--ore-accent-bevel-lo)'))
+check('composer disabled send is opaque grey', composerRules.includes('button[class*="_primary"]:disabled') && composerRules.includes('opacity: 1 !important'))
+check('composer disabled send keeps dark text on light grey', composerRules.includes('color: var(--ore-on-light) !important'))
+check('composer dropdowns use aria-haspopup not trigger class', composerRules.includes('button[aria-haspopup]:not([class*="_add"])') && !composerRules.includes('[class*="_trigger"]'))
+check('composer rules gated by intensity and borders', composerRules.includes(':is([data-ore-intensity="standard"],[data-ore-intensity="full"])') && composerRules.includes(':not([data-ore-borders="off"])'))
+check('composer does not rely on elevation-soft token', !composerRules.includes('--dsw-elevation-soft'))
+
 const installer = readFileSync(join(root, 'scripts/install.mjs'), 'utf8')
 const uninstaller = readFileSync(join(root, 'scripts/uninstall.mjs'), 'utf8')
 check('installer uses official pnpm', installer.includes('plugin-cli.js') && installer.includes("'add'"))

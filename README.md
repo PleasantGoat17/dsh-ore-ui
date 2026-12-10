@@ -25,7 +25,7 @@
 
 色值全部取自 `oreui-web` 的 `dist/styles.css`：gray / green / blue / red / orange 系列与 `--ore-color-*` 语义 token；按钮参照其 `ore-button` 的 background / highlight / shadow / border / face-offset 五层结构，用 box-shadow 等价还原。
 
-样式分三层：覆盖 `--dsw-alias-*` 设计 token 换色，用 `data-slot` / ARIA 选择器处理插槽，再按真实组件类名补硬描边与斜面。真实界面有两套类名：web frontend 的 CSS Modules（`_bubble_哈希_行号`）与 native-ui 的 Tailwind 语义类（`.bg-card` / `.border-input`），都已覆盖。
+样式分三层：覆盖 `--dsw-alias-*` 设计 token 换色，用 `data-slot` / ARIA 选择器处理插槽，再按真实组件类名补硬描边与斜面。真实界面有两套类名：web frontend 的 CSS Modules（`_bubble_哈希_行号`）与 native-ui 的 Tailwind 语义类（`.bg-card` / `.border-input`），都已覆盖。底部输入区另有内联 CSS Modules，按 `[data-composer-card]` 与 `button[aria-haspopup]` 定位，直接补方角与五层斜面。
 
 ## 安装
 

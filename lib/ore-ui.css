@@ -122,3 +122,46 @@ html[data-ore-ui="on"] :is(
 ) :is(span,div,strong,b,em,small,label,p,h1,h2,h3,h4,li,a) {
   color: var(--ore-on-dark) !important
 }
+
+/* 底部输入区 真实 InputBar 结构 [data-composer-card] + CHtLlW_* CSS Modules
+   theme 用 body,body * 重定义 elevation token body 上的覆盖传不到这里 只能直接改形状 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) [data-composer-card] {
+  background: var(--ore-panel) !important;
+  color: var(--ore-t1);
+  border-radius: var(--ore-radius) !important;
+  box-shadow: 0 0 0 2px var(--ore-border), inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] [data-composer-card][class*="cardWorkspaceTrigger"]::after {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+}
+
+/* 输入区圆形按钮改像素方角 加号用中性灰五层斜面 发送用强调色五层斜面 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) [data-composer-card] :is(button[class*="_add"],button[class*="_primary"],button[aria-haspopup]:not([class*="_add"]),[class*="_retry"]) {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -4px 0 var(--ore-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] [data-composer-card] button[class*="_add"] {
+  background: var(--ore-btn) !important;
+  color: var(--ore-btn-text) !important;
+}
+html[data-ore-ui="on"] [data-composer-card] button[class*="_add"]:hover:not(:disabled) { background: var(--ore-btn-hover) !important }
+html[data-ore-ui="on"] [data-composer-card] button[class*="_primary"] {
+  background: var(--ore-accent) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -4px 0 var(--ore-accent-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+  transform: none !important;
+}
+html[data-ore-ui="on"] [data-composer-card] button[class*="_primary"]:disabled {
+  background: var(--ore-btn-disabled) !important;
+  color: var(--ore-on-light) !important;
+  opacity: 1 !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] [data-composer-card] button[aria-haspopup]:not([class*="_add"]):not([class*="_primary"]) {
+  background: var(--ore-bg-l2) !important;
+  color: var(--ore-t1) !important;
+  height: 28px;
+}
+
