@@ -1,0 +1,124 @@
+/* Ore UI 结构层，配色与 token 由 theme.js 生成 */
+html[data-ore-ui="on"] #root { background: var(--ore-bg-base) }
+
+html[data-ore-ui="on"] ::selection { background: var(--ore-accent); color: var(--ore-on-dark) }
+/* 焦点环交给 DSH 原生内缩 outline 颜色由 --dsw-focus-ring-color 控制 */
+
+html[data-ore-ui="on"] ::-webkit-scrollbar { width: 10px; height: 10px; background: var(--ore-bg-base) }
+html[data-ore-ui="on"] ::-webkit-scrollbar-thumb { background: var(--ore-scroll); border: 2px solid var(--ore-bg-base); border-radius: 0 }
+html[data-ore-ui="on"] ::-webkit-scrollbar-thumb:hover { background: var(--ore-scroll-hover) }
+html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: var(--ore-bg-base) }
+html[data-ore-ui="on"] { scrollbar-color: var(--ore-scroll) var(--ore-bg-base); scrollbar-width: thin }
+
+html[data-ore-ui="on"] [data-slot="sidebar"] { background: var(--ore-sidebar); box-shadow: inset -2px 0 0 var(--ore-border) }
+html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.name"] { font-weight: 700; letter-spacing: .12em }
+html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.mark"] { position: relative }
+html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.mark"]::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px; background: var(--ore-accent); box-shadow: 0 0 0 1px var(--ore-border) }
+
+html[data-ore-ui="on"] [data-slot="conversation.session.header"] { box-shadow: 0 2px 0 var(--ore-border); letter-spacing: .04em }
+html[data-ore-ui="on"] hr { border: 0; border-top: 2px solid var(--ore-border) }
+
+html[data-ore-ui="on"] :is(input, textarea, [contenteditable="true"]) { border-radius: var(--ore-radius) }
+html[data-ore-ui="on"] pre { background: var(--ore-code) !important; color: var(--ore-code-text) !important; border: 2px solid var(--ore-code-edge) !important; border-radius: var(--ore-radius) !important }
+html[data-ore-ui="on"] pre code { background: transparent !important; color: inherit !important }
+html[data-ore-ui="on"] :not(pre) > code { color: var(--ore-accent); background: var(--ore-bg-l2); border: 1px solid var(--ore-border); border-radius: var(--ore-radius); padding: 0 4px }
+html[data-ore-ui="on"] blockquote { border-left: 4px solid var(--ore-accent) !important; background: var(--ore-bg-l2) }
+html[data-ore-ui="on"] table { border-collapse: separate; border-spacing: 0 }
+html[data-ore-ui="on"] :is(th, td) { border-right: 1px solid var(--ore-border); border-bottom: 1px solid var(--ore-border) }
+
+html[data-ore-ui="on"] [role="tooltip"] { border: 2px solid var(--ore-border); border-radius: var(--ore-radius) }
+
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is([role="dialog"],[role="menu"],[role="listbox"],[role="alertdialog"]) {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo), 0 0 0 1px var(--ore-border) !important;
+}
+
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is([data-slot="conversation.composer"],[data-slot="conversation.input.dock"],[data-slot="conversation.chat.user.content"],[data-slot="conversation.user.text"]) {
+  background: var(--ore-panel);
+  color: var(--ore-t1);
+  border-radius: var(--ore-radius) !important;
+  box-shadow: 0 0 0 2px var(--ore-border), inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) !important;
+}
+
+/* 主按钮用 Ore UI 官方五层斜面 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) [data-slot="input.send"] button:not([disabled]) {
+  background: var(--ore-accent) !important;
+  color: var(--ore-on-dark) !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -4px 0 var(--ore-accent-bevel-lo) !important;
+}
+html[data-ore-ui="on"] [data-slot="input.send"] button[disabled] { background: var(--ore-btn-disabled) !important; color: var(--ore-t1) !important }
+
+html[data-ore-ui="on"][data-ore-intensity="full"] button { border-radius: var(--ore-radius) !important; transition: filter .12s steps(2, end) }
+html[data-ore-ui="on"][data-ore-intensity="full"] button:hover:not([disabled]) { filter: brightness(1.12) }
+html[data-ore-ui="on"][data-ore-intensity="full"] [data-slot="sidebar.workspaces"] :is(button,[role="button"],a):hover { box-shadow: inset 3px 0 0 var(--ore-accent) }
+html[data-ore-ui="on"][data-ore-intensity="full"] [data-slot="sidebar.footer.action"] button { box-shadow: 0 0 0 2px var(--ore-border), inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) }
+html[data-ore-ui="on"][data-ore-intensity="full"] [data-slot="sidebar"] { background-image: linear-gradient(var(--ore-b1) 1px, transparent 1px), linear-gradient(90deg, var(--ore-b1) 1px, transparent 1px); background-size: 16px 16px }
+
+html[data-ore-ui="on"][data-ore-compact="on"] [data-slot="sidebar"] { font-size: 12px }
+html[data-ore-ui="on"][data-ore-compact="on"] [data-slot="conversation.session.header"] { padding-top: 4px; padding-bottom: 4px }
+html[data-ore-ui="on"][data-ore-motion="off"] * { transition: none !important }
+
+/* 真实组件 CSS Modules 类名格式 _名称_哈希_行号 */
+html[data-ore-ui="on"] :is(.rounded-sm,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2,[class*="_button_"],[class*="Button_"],[class*="_pill_"],[class*="_tag_"],[class*="Chip_"],[class*="_tab_"],[class*="_tabActive_"],[class*="_checkbox_"],[class*="_switch_"],[class*="_thumb_"],[class*="_toggle_"],[class*="_code_"],[class*="_shiki_"],[class*="_copyable_"],[class*="_markdown_"]) {
+  border-radius: var(--ore-radius) !important;
+}
+
+/* 原生 UI 柔和阴影换成 Ore UI 硬斜面 */
+html[data-ore-ui="on"][data-ore-shadows="off"] :is(.shadow-xs,.shadow-sm,.shadow-md,.shadow-lg,.shadow-xl):not([class*="_iconButton_"]):not([class*="IconButton"]):not([aria-haspopup]) {
+  box-shadow: 0 0 0 2px var(--ore-border), inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) !important;
+}
+
+/* 卡片浮层输入框加双层描边与斜面 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is(
+  [class*="_card_"],[class*="_surface_"],[class*="_dialog_"],[class*="_menu_"],[class*="_submenu_"],
+  [class*="_list_"],[class*="_pane_"],[class*="_paneBody_"],[class*="_float_"],[class*="_floatBody_"],
+  [class*="_dockHintCard_"],[class*="_confirmation_"],[class*="_banner_"],[class*="_bannerWrap_"],
+  [class*="_preview_"],[class*="_tooltip_"],[class*="_toast_"],[class*="_bubble_"],[class*="_answer_"],
+  [class*="_wrap_"],[class*="_input_"],[class*="_field_"],[class*="_editor_"],
+  .bg-card,.bg-popover,.bg-muted,.bg-secondary,.bg-input,.border-input,.border-border,
+  [data-slot="dialog-content"],[data-slot="radio-group-item"]
+) {
+  border-radius: var(--ore-radius) !important;
+  box-shadow: 0 0 0 2px var(--ore-border), inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) !important;
+}
+
+/* 选中态只作用于列表菜单侧栏 不碰 tab */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]) :is(
+  [class*="_selectedFill_"],
+  [data-slot="sidebar.workspaces"] :is([aria-selected="true"],[data-selected="true"]),
+  [role="option"][aria-selected="true"],[role="menuitem"][aria-checked="true"],
+  [role="listbox"] [aria-selected="true"],[role="menu"] [aria-checked="true"]
+) {
+  box-shadow: inset 3px 0 0 var(--ore-accent) !important;
+}
+
+/* 完整强度给按钮标签加 Ore UI 五层斜面 */
+html[data-ore-ui="on"][data-ore-intensity="full"]:not([data-ore-borders="off"]) :is(
+  [class*="_button_"],[class*="Button_"],[class*="_toolbar_"],[data-slot="button"],
+  [class*="_pill_"],[class*="_tag_"],[class*="_badges_"],[class*="Chip_"],[class*="_shortcut_"]
+):not([disabled]):not([class*="_iconButton_"]):not([class*="IconButton"]):not([class*="_actionButton_"]):not([class*="_copyButton_"]):not([class*="_ghost_"]):not([aria-haspopup]) {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -4px 0 var(--ore-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+}
+
+html[data-ore-ui="on"][data-ore-intensity="full"] :is([class*="_button_"],[class*="Button_"],[data-slot="button"]):hover:not([disabled]) {
+  filter: brightness(1.12);
+}
+
+html[data-ore-ui="on"][data-ore-intensity="full"] [class*="_invalid_"] { box-shadow: 0 0 0 2px var(--ore-error) !important }
+
+html[data-ore-ui="on"] [data-slot="dialog-overlay"] { background: var(--ore-overlay) !important }
+
+/* 仅深色容器文字统一白色 浅色侧栏保持深字 */
+html[data-ore-ui="on"] :is(
+  [class*="_wordmark_"],[class*="_badges_"],[class*="_toast_"],[class*="_tooltip_"]
+) { color: var(--ore-on-dark) !important }
+html[data-ore-ui="on"] :is(
+  [class*="_wordmark_"],[class*="_badges_"],[class*="_toast_"],[class*="_tooltip_"]
+) :is(span,div,strong,b,em,small,label,p,h1,h2,h3,h4,li,a) {
+  color: var(--ore-on-dark) !important
+}

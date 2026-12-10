@@ -1,0 +1,148 @@
+import { readFileSync, existsSync } from 'node:fs'
+import { join, dirname, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const theme = await import(pathToFileURL(join(root, 'lib', 'theme.js')).href)
+let failures = 0
+
+function check(label, condition, detail) {
+  if (condition) console.log('PASS', label)
+  else {
+    console.log('FAIL', label, detail === undefined ? '' : detail)
+    failures++
+  }
+}
+
+for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'lib/theme.js', 'lib/ore-ui.css', 'lib/client.js', 'locale/zh.json', 'locale/en.json', 'icon.svg', 'README.md', 'LICENSE', '.gitignore', 'screenshots.json', 'assets/icon-180.png', 'market/entry.yml', 'market/PR-body.md', 'market/README.md', 'scripts/submit-market.mjs']) {
+  check('file ' + file, existsSync(join(root, file)))
+}
+
+const css = theme.buildCss(theme.DEFAULTS)
+check('css non-empty', css.length > 10000, css.length)
+check('css has token override', css.includes('--dsw-alias-bg-base:var(--ore-bg-base)'))
+check('css has dark block', css.includes('body[data-ds-dark-theme]{--ore-bg-base'))
+check('css has forced dark', css.includes('[data-ore-theme="dark"] body{--ore-bg-base'))
+check('css has forced light', css.includes('[data-ore-theme="light"] body[data-ds-dark-theme]'))
+check('css has structural rules', css.includes('[data-slot="conversation.composer"]'))
+check('disabled returns empty', theme.buildCss({ enabled: false }) === '')
+check('radius respected', theme.buildCss({ radius: 0 }).includes('--ore-radius:0px'))
+
+const variants = []
+for (const accent of ['green', 'blue', 'amber']) {
+  for (const intensity of ['subtle', 'standard', 'full']) {
+    for (const themeName of ['auto', 'dark', 'light']) {
+      variants.push(theme.buildCss({ accent, intensity, theme: themeName }))
+    }
+  }
+}
+check('all variants build', variants.every(text => typeof text === 'string' && text.length > 10000))
+check('accent changes css', new Set(variants.map((_, i) => variants[i].slice(0, 1200))).size > 1)
+
+const boxed = { enabled: { get: () => false }, radius: { get: () => 7 }, accent: { get: () => 'amber' } }
+const normalized = theme.normalizeConfig(boxed)
+check('unwrap schemastery values', normalized.enabled === false && normalized.radius === 7 && normalized.accent === 'amber', JSON.stringify(normalized))
+check('invalid values rejected', theme.normalizeConfig({ theme: 'nope', accent: 'nope', intensity: 'nope' }).theme === 'auto')
+
+const sample = '<html lang="en"><head><link rel="stylesheet" href="a.css"></head><body><div id="root"></div></body></html>'
+const transformed = theme.transformIndex(sample, theme.DEFAULTS)
+check('html attrs injected', transformed.includes('data-ore-ui="on"') && transformed.includes('data-ore-quick="on"'))
+check('style before head close', transformed.indexOf('<style id="dsh-ore-ui-style"') < transformed.indexOf('</head>'))
+check('original html preserved', transformed.includes('<div id="root"></div>') && transformed.includes('a.css'))
+const twice = theme.transformIndex(transformed, theme.DEFAULTS)
+const htmlTag = twice.match(/<html[^>]*>/i)[0]
+check('no duplicate attrs', (htmlTag.match(/data-ore-ui=/g) || []).length === 1 && (htmlTag.match(/data-ore-theme=/g) || []).length === 1)
+check('transform is idempotent', (twice.match(/<style id="dsh-ore-ui-style"/g) || []).length === 1)
+
+const styleCss = readFileSync(join(root, 'lib', 'ore-ui.css'), 'utf8')
+const open = (styleCss.match(/\{/g) || []).length
+const close = (styleCss.match(/\}/g) || []).length
+check('css braces balanced', open === close, open + ' / ' + close)
+check('css has no style close tag', !styleCss.includes('</style'))
+
+const moduleClasses = ['_bubble_', '_card_', '_dialog_', '_button_', '_tabActive_', '_tooltip_', '_toast_', '_input_', '_checkbox_', '_pill_', '_surface_', '_menu_']
+check('css covers real css modules classes', moduleClasses.every(s => styleCss.includes('[class*="' + s + '"]')), moduleClasses.filter(s => !styleCss.includes('[class*="' + s + '"]')).join(','))
+check('css covers camelCase button classes', styleCss.includes('[class*="Button_"]'))
+check('css covers native ui semantic classes', ['.bg-card', '.border-input', '.shadow-md', '[data-slot="dialog-content"]', '[data-slot="radio-group-item"]'].every(s => styleCss.includes(s)))
+check('component strokes respect intensity', styleCss.includes('[data-ore-intensity="standard"],[data-ore-intensity="full"]'))
+check('component strokes respect borders switch', styleCss.includes(':not([data-ore-borders="off"])'))
+check('no global focus ring override', !styleCss.includes(':focus-visible'))
+check('native focus ring tokens kept', css.includes('--dsw-focus-ring-width:2px') && css.includes('--dsw-focus-ring-color:var(--ore-accent)'))
+const selectedStart = styleCss.indexOf('选中态只作用于列表菜单侧栏')
+const selectedEnd = styleCss.indexOf('/* 完整强度', selectedStart)
+const selectedRule = selectedStart >= 0 && selectedEnd > selectedStart ? styleCss.slice(selectedStart, selectedEnd) : ''
+check('selection rule block present', selectedRule.length > 0)
+check('selected state excludes tabs', selectedRule.length > 0
+  && !selectedRule.includes('_tabActive_')
+  && !selectedRule.includes('[class*="_tab_"]')
+  && !selectedRule.includes('[class*="_selected_"]')
+  && !/^\s*\[aria-selected="true"\]/m.test(selectedRule)
+  && !/^\s*\[data-selected="true"\]/m.test(selectedRule)
+  && selectedRule.includes('[role="option"][aria-selected="true"]'))
+check('no overly broad module selectors', ['_root_', '_item_', '_body_', '_header_', '_content_', '_row_', '_block_', '_container_'].every(s => !styleCss.includes('[class*="' + s + '"]')))
+check('no stroke on full screen overlays', !styleCss.includes('[class*="_backdrop_"]') && !styleCss.includes('[class*="_mask_"]'))
+
+check('inverted tokens use light text', [
+  '--dsw-alias-brand-primary-invert:var(--ore-on-dark)',
+  '--dsw-alias-label-primary-inverted:var(--ore-on-dark)',
+  '--dsw-alias-label-primary-foreground:var(--ore-on-dark)',
+].every(s => css.includes(s)))
+check('no dark text on inverted tokens', !css.includes('label-primary-inverted:var(--ore-t1)') && !css.includes('brand-primary-invert:var(--ore-t1)'))
+check('ore ui palette aligned', ['#48494a', '#58585a', '#d0d1d4', '#3c8527', '#1e1e1f', '#e6e8eb', '#f4f6f9'].every(s => css.includes(s)))
+check('ore ui bevel tokens', ['--ore-bevel-hi', '--ore-bevel-lo', '--ore-border', '--ore-on-dark', '--ore-unit', '--ore-accent-bevel-lo'].every(s => css.includes(s)))
+check('ore ui bevel shadows in css', styleCss.includes('inset 0 2px 0 var(--ore-bevel-hi)') && styleCss.includes('inset 0 -4px 0 var(--ore-bevel-lo)'))
+check('dark surface text fallback', styleCss.includes('_wordmark_') && styleCss.includes('color: var(--ore-on-dark) !important'))
+const darkTextRule = styleCss.slice(styleCss.indexOf('仅深色容器文字统一白色'))
+check('white text only on dark containers', darkTextRule.includes('_wordmark_') && !darkTextRule.includes('sidebar.brand.name') && !darkTextRule.includes('_confirmation_'))
+check('code block text stays readable', css.includes('--dsw-alias-markdown-code-block:var(--ore-bg-l2)') && css.includes('--dsw-alias-markdown-code-block-banner:var(--ore-bg-l1)'))
+check('no dark fill behind dark label', !css.includes('--dsw-alias-markdown-code-block:var(--ore-code)'))
+check('toolbar buttons keep readable text', css.includes('--dsw-alias-button-tool-bar-fill:var(--ore-bg-l2)'))
+check('icon buttons excluded from bevel', styleCss.includes(':not([class*="_iconButton_"])') && styleCss.includes(':not([aria-haspopup])'))
+
+const installer = readFileSync(join(root, 'scripts/install.mjs'), 'utf8')
+const uninstaller = readFileSync(join(root, 'scripts/uninstall.mjs'), 'utf8')
+check('installer uses official pnpm', installer.includes('plugin-cli.js') && installer.includes("'add'"))
+check('installer backs up lockfile', installer.includes("'pnpm-lock.yaml'") || installer.includes('lockPath'))
+check('uninstaller restores lockfile', uninstaller.includes('lockPath') && uninstaller.includes('.bak-ore-ui'))
+check('uninstaller removes tarball', uninstaller.includes('dsh-ore-ui-.*\\.tgz'))
+check('installer verifies four-way state', installer.includes('installState') && installer.includes('INCOMPLETE'))
+
+const host = readFileSync(join(root, 'index.js'), 'utf8')
+const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+const formBlock = client.match(/var FORM_RULES = \[([\s\S]*?)\]\.join\(''\)/)
+const formRules = formBlock ? eval('[' + formBlock[1] + ']').join('') : ''
+check('form rules use bare placeholder', formRules.includes('{S}') && !formRules.includes('#{S}'))
+const resolvedForm = formRules.split('{S}').join('#dsh-ore-ui-panel')
+check('form css has valid single-hash selectors', !resolvedForm.includes('##') && resolvedForm.includes('#dsh-ore-ui-panel{'))
+check('panel css keeps its skin', resolvedForm.includes('background:var(--ore-bg-l1') && resolvedForm.includes('border:2px solid var(--ore-border'))
+check('ensureStyle refreshes stale css', client.includes('if (style.textContent !== css) style.textContent = css'))
+check('host taps index', host.includes('web.tapIndex'))
+check('host saves config', host.includes('editor.edit'))
+check('client registers module', client.includes('window.__ModuleLoader__.load'))
+check('client exports apply', client.includes('exports.apply = apply'))
+check('client has loopback api', client.includes('/api/dsh-ore-ui/config'))
+check('client registers settings slot', client.includes('plugins.bundle.config') && client.includes('slots.register'))
+check('settings slot key matches bundle', client.includes("key: 'dsh-ore-ui'"))
+check('settings form is embedded', client.includes('embedded: true'))
+check('slots resolved without hard inject', client.includes("ctx.get('slots')") && client.includes('var inject = []'))
+check('quick panel no longer gates all config', !client.includes("root.getAttribute('data-ore-quick') === 'off'"))
+check('quick panel can be remounted', client.includes('function mountQuick') && client.includes('onQuickPanelOn'))
+
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+check('exports resolve', Object.values(pkg.exports).every(p => p.includes('*') || existsSync(join(root, p))))
+check('bundle patch declared', pkg.dsh.bundle.patch === './cordis.patch.yml')
+check('client declared', pkg.dsh.client.platform === 'web')
+check('repository declared for catalog linking', !!(pkg.repository && pkg.repository.url && pkg.repository.url.includes('PleasantGoat17/dsh-ore-ui')))
+check('dsh-plugin keyword present', (pkg.keywords || []).includes('dsh-plugin'))
+
+const submitter = readFileSync(join(root, 'scripts', 'submit-market.mjs'), 'utf8')
+const entry = readFileSync(join(root, 'market', 'entry.yml'), 'utf8')
+check('market entry targets this repo', entry.includes('https://github.com/PleasantGoat17/dsh-ore-ui') && entry.includes('name: PleasantGoat17/dsh-ore-ui') && entry.includes('category: ui'))
+check('market entry has no hand-written npm key', !/^\s*npm\s*:/m.test(entry))
+check('submission script reads token only from env', submitter.includes('process.env.DSH_GITHUB_TOKEN') && !submitter.includes('github-token.txt') && !submitter.includes('x-access-token') && !submitter.includes('console.log(TOKEN)'))
+
+if (failures) {
+  console.log('\nSELFCHECK FAILED', failures)
+  process.exit(1)
+}
+console.log('\nSELFCHECK OK')

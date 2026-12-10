@@ -1,0 +1,262 @@
+import { writeFileSync, readFileSync } from 'node:fs'
+import { join, dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { buildCss } from '../lib/theme.js'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const variants = {}
+for (const accent of ['green', 'blue', 'amber']) {
+  for (const theme of ['auto', 'dark', 'light']) {
+    for (const intensity of ['subtle', 'standard', 'full']) {
+      variants[`${accent}|${theme}|${intensity}`] = buildCss({ accent, theme, intensity })
+    }
+  }
+}
+const payload = JSON.stringify(variants).replace(/<\//g, '<\\/')
+
+// 预览页同步验证 client.js 的面板样式，避免只测 theme.js 留下盲区
+const clientSrc = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+function clientArr(name) {
+  const m = clientSrc.match(new RegExp('var ' + name + ' = \\[([\\s\\S]*?)\\]\\.join\\('))
+  return m ? eval('[' + m[1] + ']').join('') : ''
+}
+const BALL_CSS = clientArr('BALL_CSS')
+const FORM_RULES = clientArr('FORM_RULES')
+const PANEL_CSS = BALL_CSS + FORM_RULES.split('{S}').join('#dsh-ore-ui-panel')
+
+const html = `<!doctype html>
+<html lang="zh" data-ore-ui="on" data-ore-theme="auto" data-ore-accent="green" data-ore-intensity="standard" data-ore-borders="on" data-ore-shadows="off" data-ore-compact="off" data-ore-brand="on" data-ore-motion="on">
+<head>
+<meta charset="utf-8">
+<title>dsh-ore-ui 预览</title>
+<style id="ore-css">${variants['green|auto|standard']}</style>
+<style>
+:root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;--dsw-alias-bg-base:#fff;--dsw-alias-bg-layer-1:#f9fafb;--dsw-alias-bg-layer-2:#fff;--dsw-alias-bg-layer-3:#fff;--dsw-alias-label-primary:#0f1115;--dsw-alias-label-secondary:#61666b;--dsw-alias-label-tertiary:#81858c;--dsw-alias-border-l2:#0000001a;--dsw-alias-border-l4:#00000029;--dsw-alias-brand-primary:#4176e6;--dsw-alias-state-business-primary:#4176e6;--dsw-alias-markdown-code-block:#f1f3f5;--dsw-alias-markdown-code-block-banner:#ebeef2;--dsw-alias-button-primary-fill:#4176e6;--dsw-alias-label-primary-foreground:#fff;--dsw-alias-toast-bg:#2c2c2e;--dsw-alias-toast-label:#fff;--dsw-specific-bubble:#edf3fe;--dsw-radius-sm:8px;--dsw-radius-md:12px;--dsw-radius-lg:16px;--dsw-elevation-prominent:0 4px 16px #0000001a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px;line-height:1.6}
+.app{display:flex;height:100vh;padding-top:38px}
+.sidebar{width:236px;flex:none;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border-right:1px solid var(--dsw-alias-border-l2);padding:14px 10px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;font-weight:600;letter-spacing:.02em}
+.brand-mark{width:22px;height:22px;border-radius:6px;background:var(--dsw-alias-brand-primary)}
+.side-label{padding:8px 8px 4px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.08em}
+.side-item{display:flex;align-items:center;gap:8px;padding:7px 9px;margin:2px 0;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-secondary);cursor:default}
+.side-item:hover{background:var(--dsw-alias-interactive-bg-hover,#0000000a)}
+.side-item.active{background:var(--dsw-alias-bg-layer-2,#eee);color:var(--dsw-alias-label-primary)}
+.side-dot{width:8px;height:8px;border-radius:2px;background:var(--dsw-alias-brand-primary)}
+.side-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l2)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.header{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--dsw-alias-border-l2)}
+.header b{font-size:14px}
+.header .acts{display:flex;gap:8px;color:var(--dsw-alias-label-tertiary);font-size:12px}
+.chat{flex:1;overflow:auto;padding:24px 8vw 40px;max-width:900px;width:100%;margin:0 auto}
+.msg{margin:14px 0;display:flex}
+.msg.user{justify-content:flex-end}
+.bubble{max-width:78%;padding:10px 14px;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-bubble);box-shadow:var(--dsw-elevation-prominent,0 2px 8px #00000010)}
+.msg.assistant .bubble{background:transparent;box-shadow:none;padding-left:0}
+.bubble p{margin:0 0 8px}
+.bubble p:last-child{margin:0}
+pre{margin:12px 0;padding:12px 14px;overflow:auto;background:var(--dsw-alias-markdown-code-block);border-radius:var(--dsw-radius-md);font:12px/1.6 Consolas,monospace}
+code{font-family:Consolas,monospace}
+table{margin:12px 0;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);font-size:13px}
+th,td{padding:6px 12px}
+blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-2)}
+.composer{margin:0 8vw 20px;max-width:900px;width:calc(100% - 16vw);padding:12px;border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-2);box-shadow:var(--dsw-elevation-prominent,0 2px 12px #00000014)}
+.composer .fake-input{padding:8px 10px;color:var(--dsw-alias-label-tertiary);font-size:13px}
+.composer-bar{display:flex;align-items:center;justify-content:space-between;padding-top:8px}
+.chip{display:inline-block;padding:3px 9px;margin-right:6px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-3);font-size:11px;color:var(--dsw-alias-label-secondary)}
+.send{padding:6px 16px;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-label-primary-foreground);font-weight:600;cursor:default}
+.controls{position:fixed;top:0;left:0;right:0;height:38px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 14px;background:#1e1e1f;color:#e8eaed;font:12px/1 "Segoe UI","Microsoft YaHei",sans-serif;box-shadow:0 2px 0 #000}
+.controls b{letter-spacing:.12em;color:#6cc349}
+.controls label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.controls select,.controls button{background:#48494a;color:#fff;border:1px solid #6d6d6e;border-radius:2px;padding:3px 6px;font:inherit}
+.controls button{cursor:pointer}
+.controls button:hover{background:#58585a}
+.controls .spacer{flex:1}
+/* 真实组件演示区 模拟 DSH 原生外观 */
+.realc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
+.realc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
+.rc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.rc-row:last-child{margin-bottom:0}
+.rc-card,.rc-dialog,.rc-menu,.rc-tooltip{padding:10px 12px;background:var(--dsw-alias-bg-layer-2);border-radius:var(--dsw-radius-md);box-shadow:var(--dsw-elevation-prominent,0 2px 8px #0001);font-size:12px}
+.rc-tabs{display:flex;gap:4px}
+.rc-tab{padding:5px 12px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);font-size:12px}
+.rc-btn{padding:5px 12px;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-label-primary-foreground);font-size:12px}
+.rc-btn.ghost{background:transparent;color:var(--dsw-alias-label-primary)}
+.rc-pill{padding:3px 10px;border-radius:999px;background:var(--dsw-alias-bg-layer-3);font-size:11px}
+.rc-input{padding:6px 10px;border:1px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-1);font-size:12px}
+.rc-check{width:16px;height:16px;border:1px solid var(--dsw-alias-border-l4);border-radius:4px;background:var(--dsw-alias-bg-layer-1)}
+.rc-switch{width:30px;height:16px;border-radius:999px;background:var(--dsw-alias-bg-layer-3);position:relative}
+.rc-switch i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:999px;background:var(--dsw-alias-label-primary-foreground)}
+.rc-label{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+/* 反色表面白字验证 故意给深字深底 由插件兜底规则改白 */
+.darkc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
+.darkc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
+.dk-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dk-block{padding:10px 14px;background:#1e1e1f;border:2px solid #000;border-radius:2px;font-size:12px;color:#1e1e1f}
+.dk-block span{display:block;font-size:11px;opacity:.85}
+/* 代码块 banner 深字 代码区白字 */
+.cb{border:2px solid var(--ore-border);border-radius:2px;overflow:hidden;margin-top:8px}
+.cb-banner{display:flex;justify-content:space-between;padding:6px 10px;background:var(--dsw-alias-markdown-code-block-banner);color:var(--dsw-alias-label-primary);font-size:12px}
+.cb-info{font-family:Consolas,monospace}
+#panelcheck #dsh-ore-ui-panel{position:static;width:272px;margin:8px 0}
+/* 对话 tab 验证 选中态不产绿左条 焦点环内缩不被裁成 L 形 */
+.tabc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
+.tabc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
+.tc-strip{display:inline-flex;gap:4px;padding:6px;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm)}
+.tc-tab{position:relative;padding:6px 16px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);font-size:12px;color:var(--dsw-alias-label-primary)}
+.tc-tab.simfocus{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}
+.tc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+${PANEL_CSS}
+</style>
+</head>
+<body>
+<div class="controls">
+  <b>ORE UI</b>
+  <label>启用 <input type="checkbox" id="c-enabled" checked></label>
+  <label>主题 <select id="c-theme"><option value="auto">跟随</option><option value="dark">暗色</option><option value="light">浅色</option></select></label>
+  <label>系统暗色 <input type="checkbox" id="c-system"></label>
+  <label>强调 <select id="c-accent"><option value="green">绿</option><option value="blue">蓝</option><option value="amber">橙</option></select></label>
+  <label>强度 <select id="c-intensity"><option value="subtle">轻</option><option value="standard" selected>标准</option><option value="full">完整</option></select></label>
+  <span class="spacer"></span>
+  <span>预览页，非 DSH 实际界面</span>
+</div>
+<div class="app">
+  <aside class="sidebar" data-slot="sidebar">
+    <div class="brand"><span class="brand-mark" data-slot="sidebar.brand.mark"></span><span data-slot="sidebar.brand.name">DeepSeek Harness</span></div>
+    <div class="side-label" data-slot="sidebar.workspaces">工作区</div>
+    <div class="side-item active" data-slot="sidebar.workspaces"><span class="side-dot"></span>default-workspace</div>
+    <div class="side-item"><span class="side-dot"></span>BRBlade</div>
+    <div class="side-item"><span class="side-dot"></span>BRAni</div>
+    <div class="side-label">会话</div>
+    <div class="side-item">刀光系统适配</div>
+    <div class="side-item active">Ore UI 风格讨论</div>
+    <div class="side-item">弓附魔机制排查</div>
+    <div class="side-footer" data-slot="sidebar.footer.action"><div class="side-item">设置</div><div class="side-item">插件</div></div>
+  </aside>
+  <main class="main">
+    <div class="header" data-slot="conversation.session.header"><b>Ore UI 界面增强</b><div class="acts"><span>模型</span><span>分享</span><span>更多</span></div></div>
+    <div class="chat">
+      <div class="msg user" data-slot="conversation.chat.node"><div class="bubble" data-slot="conversation.chat.user.content"><p>参考这个 Java 版 UI 美化包，把 Harness 的界面也换成这种形式。</p></div></div>
+      <div class="msg assistant" data-slot="conversation.chat.node"><div class="bubble" data-slot="markdown"><p>已提炼 Ore UI 的设计语言：中性灰阶、双层硬描边、像素小圆角、绿色强调。</p>
+      <pre><code>body {
+  --dsw-alias-bg-base: var(--ore-bg-base);
+  --dsw-alias-brand-primary: var(--ore-accent);
+}</code></pre>
+      <p>关键映射如下，<code>--dsw-alias-*</code> 是 DSH 官方设计 token。</p>
+      <table><tr><th>Ore UI 纹理</th><th>色值</th><th>用途</th></tr><tr><td>button.png</td><td>#48494a</td><td>按钮底</td></tr><tr><td>button_disabled</td><td>#d0d1d4</td><td>禁用态</td></tr><tr><td>inventory 高光边</td><td>#ffffff</td><td>内描边</td></tr></table>
+      <blockquote>扁平、无渐变阴影，靠外深内浅两层描边建立层次。</blockquote></div></div>
+      <div class="msg user" data-slot="conversation.chat.node"><div class="bubble" data-slot="conversation.chat.user.content"><p>关掉开关能对比原生界面吗？</p></div></div>
+      <div class="msg assistant" data-slot="conversation.chat.node"><div class="bubble" data-slot="markdown"><p>能。顶部「启用」取消勾选即恢复 DSH 原生浅色蓝调样式；插件内 <code>enabled</code> 也是同一个总开关。</p></div></div>
+      <div class="realc">
+        <h4>真实 DSH 组件 CSS Modules 与原生 UI 语义类</h4>
+        <div class="rc-row">
+          <div class="rc-card _card_1pq26_1">卡片 _card_</div>
+          <div class="rc-dialog _dialog_o6lrb_1">对话框 _dialog_</div>
+          <div class="rc-menu _menu_6nhg2_1">菜单 _menu_</div>
+          <div class="rc-tooltip _tooltip_38b9q_1" style="background:#1e1e1f">提示 _tooltip_</div>
+          <div class="rc-card bg-card border-input">原生 .bg-card</div>
+          <div class="rc-card" data-slot="dialog-content">原生 dialog-content</div>
+        </div>
+        <div class="rc-row rc-tabs">
+          <div class="rc-tab _tab_6nhg2_1">标签一</div>
+          <div class="rc-tab _tabActive_6nhg2_1" aria-selected="true">选中标签 _tabActive_</div>
+          <div class="rc-tab _tab_d62eq_1">标签三</div>
+        </div>
+        <div class="rc-row">
+          <button class="rc-btn _button_1rv3m_2 _primary_1rv3m_36">主按钮 _button_</button>
+          <button class="rc-btn ghost _actionButton_1alm6_264">操作 Button_</button>
+          <button class="rc-btn ghost _iconButton_6nhg2_1">图标 Button_</button>
+          <button class="rc-btn ghost" data-slot="button">原生 data-slot=button</button>
+          <span class="rc-pill _pill_1bqmh_1">胶囊 _pill_</span>
+          <span class="rc-pill _tag_brmue_1">标签 _tag_</span>
+          <span class="rc-pill _refChip_fbulu_1">引用 Chip_</span>
+        </div>
+        <div class="rc-row">
+          <input class="rc-input _input_14sgc_1" placeholder="输入框 _input_">
+          <input class="rc-input _field_bjqpo_1" placeholder="字段 _field_">
+          <span class="rc-check _checkbox_1wz3s_1"></span><span class="rc-label">_checkbox_</span>
+          <span class="rc-switch _switch_1ik0f_1"><i class="_thumb_1ik0f_1"></i></span><span class="rc-label">_switch_ / _thumb_</span>
+          <span class="rc-card _toast_l6cvn_1" style="background:#1e1e1f">提示条 _toast_</span>
+        </div>
+      </div>
+      <div class="darkc" id="darkcheck">
+        <h4>反色表面白字验证 深底上的文字应清晰可读</h4>
+        <div class="dk-row">
+          <div class="dk-block _wordmark_u7vgf_31"><b>HARNESS</b><span>wordmark 深色块</span></div>
+          <div class="dk-block _badges_bjqpo_82"><b>BETA</b><span>badges 徽标</span></div>
+          <div class="dk-block _toast_l6cvn_1"><b>已保存</b><span>toast 通知</span></div>
+          <div class="dk-block _tooltip_38b9q_1"><b>提示</b><span>tooltip 提示</span></div>
+        </div>
+      </div>
+      <div class="darkc" id="codecheck">
+        <h4>代码块文字可读性 banner 深字 代码区白字</h4>
+        <div class="cb">
+          <div class="cb-banner"><span class="cb-info">python</span><span>复制代码</span></div>
+          <pre><code>print("attack_animation -&gt; first_person")</code></pre>
+        </div>
+      </div>
+      <div class="tabc" id="tabcheck">
+        <h4>对话 tab 验证 不应出现 L 形绿框或左侧绿条</h4>
+        <div class="tc-strip" role="tablist">
+          <div class="tc-tab _tab_6nhg2_1" role="tab" aria-selected="false">文件</div>
+          <div class="tc-tab _tabActive_6nhg2_1" role="tab" aria-selected="true">对话</div>
+          <div class="tc-tab _tab_6nhg2_1 simfocus" role="tab" aria-selected="false">终端</div>
+        </div>
+        <div class="tc-note">中间「对话」为选中态 右侧「终端」模拟原生内缩焦点环 两者都应是完整轮廓 无残缺 L 形</div>
+      </div>
+      <div class="darkc" id="panelcheck">
+        <h4>快捷面板表单皮肤验证 浅灰底硬描边无衬线字体</h4>
+        <div id="dsh-ore-ui-panel">
+          <div class="ore-hd"><span>ORE UI</span><button type="button" class="ore-x">x</button></div>
+          <div class="ore-row"><span>Enabled</span><input type="checkbox" class="ore-chk" checked></div>
+          <div class="ore-row"><span>Theme</span><div class="ore-seg"><button type="button" data-on="on">Auto</button><button type="button" data-on="off">Dark</button><button type="button" data-on="off">Light</button></div></div>
+          <div class="ore-row"><span>Corners</span><input type="range" min="0" max="8" value="2"><span class="ore-num">2</span></div>
+          <button type="button" class="ore-btn">Reset defaults</button>
+          <div class="ore-note">Changes save automatically.</div>
+        </div>
+      </div>
+    </div>
+    <div class="composer" data-slot="conversation.composer">
+      <div class="fake-input">输入消息…</div>
+      <div class="composer-bar" data-slot="conversation.composer.bar"><div><span class="chip">DeepSeek</span><span class="chip">附件</span></div><div data-slot="input.send"><button class="send">发送</button></div></div>
+    </div>
+  </main>
+</div>
+<script>
+var VARIANTS = ${payload};
+var style = document.getElementById('ore-css');
+var root = document.documentElement;
+var enabled = document.getElementById('c-enabled');
+var theme = document.getElementById('c-theme');
+var systemDark = document.getElementById('c-system');
+var accent = document.getElementById('c-accent');
+var intensity = document.getElementById('c-intensity');
+var params = new URLSearchParams(location.search);
+if (params.get('dark') === '1') systemDark.checked = true;
+if (params.get('theme')) theme.value = params.get('theme');
+if (params.get('accent')) accent.value = params.get('accent');
+if (params.get('intensity')) intensity.value = params.get('intensity');
+if (params.get('off') === '1') enabled.checked = false;
+function render() {
+  var key = accent.value + '|' + theme.value + '|' + intensity.value;
+  style.textContent = enabled.checked ? (VARIANTS[key] || '') : '';
+  root.setAttribute('data-ore-ui', enabled.checked ? 'on' : 'off');
+  root.setAttribute('data-ore-theme', theme.value);
+  root.setAttribute('data-ore-accent', accent.value);
+  root.setAttribute('data-ore-intensity', intensity.value);
+  document.body.toggleAttribute('data-ds-dark-theme', systemDark.checked);
+}
+[enabled, theme, systemDark, accent, intensity].forEach(function (el) {
+  el.addEventListener('change', render);
+  el.addEventListener('input', render);
+});
+render();
+</script>
+</body>
+</html>
+`
+
+const out = join(root, 'docs', 'preview.html')
+writeFileSync(out, html, 'utf8')
+console.log('wrote', out, html.length, 'bytes')

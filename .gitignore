@@ -1,0 +1,9 @@
+node_modules/
+*.tgz
+*.bak-ore-ui
+*.bak-ore-ui2
+.DS_Store
+Thumbs.db
+_*/
+.github-token*
+*.log

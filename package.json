@@ -1,0 +1,61 @@
+{
+  "name": "dsh-ore-ui",
+  "version": "1.0.0",
+  "description": "Ore UI 风格的 DeepSeek Harness 界面增强，配色、硬描边、像素圆角与快捷主题面板",
+  "type": "module",
+  "license": "MIT",
+  "author": "PleasantGoat17",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PleasantGoat17/dsh-ore-ui.git"
+  },
+  "homepage": "https://github.com/PleasantGoat17/dsh-ore-ui#readme",
+  "bugs": {
+    "url": "https://github.com/PleasantGoat17/dsh-ore-ui/issues"
+  },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./lib/*": "./lib/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "ore-ui",
+    "minecraft",
+    "theme",
+    "ui-enhancer"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.1.7-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/cordis": ">=4.0.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  }
+}
