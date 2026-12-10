@@ -138,6 +138,14 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .Xp9Tqq_sessionRow.Xp9Tqq_selected{background:var(--dsw-alias-interactive-bg-hover)}
 .sc-foot{border-top:1px solid var(--dsw-alias-border-l2);margin-top:10px;padding-top:8px}
 .sc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+/* HARNESS 徽标与滚动条验证 复刻 BrandWordmark 的 currentColor / inverted 双色结构 */
+.bc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
+.bc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
+.bc-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.bc-brand{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--ore-sidebar);color:var(--dsw-alias-label-primary)}
+.bc-box{width:230px;height:110px;overflow-y:auto;overflow-x:hidden;background:var(--ore-bg-l2);border:2px solid var(--ore-border);padding:8px;font-size:12px;color:var(--dsw-alias-label-primary)}
+.bc-box i{display:block;height:360px;background:repeating-linear-gradient(var(--ore-b1) 0 1px,transparent 1px 18px)}
+.bc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 ${PANEL_CSS}
 </style>
 </head>
@@ -237,14 +245,14 @@ ${PANEL_CSS}
         <div class="tc-note">中间「对话」为选中态 右侧「终端」模拟原生内缩焦点环 两者都应是完整轮廓 无残缺 L 形</div>
       </div>
       <div class="darkc" id="panelcheck">
-        <h4>快捷面板表单皮肤验证 浅灰底硬描边无衬线字体</h4>
+        <h4>快捷面板表单皮肤验证 中文文案 浅灰底硬描边无衬线字体</h4>
         <div id="dsh-ore-ui-panel">
           <div class="ore-hd"><span>ORE UI</span><button type="button" class="ore-x">x</button></div>
-          <div class="ore-row"><span>Enabled</span><input type="checkbox" class="ore-chk" checked></div>
-          <div class="ore-row"><span>Theme</span><div class="ore-seg"><button type="button" data-on="on">Auto</button><button type="button" data-on="off">Dark</button><button type="button" data-on="off">Light</button></div></div>
-          <div class="ore-row"><span>Corners</span><input type="range" min="0" max="8" value="2"><span class="ore-num">2</span></div>
-          <button type="button" class="ore-btn">Reset defaults</button>
-          <div class="ore-note">Changes save automatically.</div>
+          <div class="ore-row"><span>启用</span><input type="checkbox" class="ore-chk" checked></div>
+          <div class="ore-row"><span>主题</span><div class="ore-seg"><button type="button" data-on="on">跟随</button><button type="button" data-on="off">暗色</button><button type="button" data-on="off">浅色</button></div></div>
+          <div class="ore-row"><span>圆角</span><input type="range" min="0" max="8" value="2"><span class="ore-num">2</span></div>
+          <button type="button" class="ore-btn">恢复默认</button>
+          <div class="ore-note">改动自动保存；关掉快捷面板后仍可在本页重新开启。</div>
         </div>
       </div>
       <div class="cc" id="composercheck">
@@ -285,6 +293,23 @@ ${PANEL_CSS}
           <div class="sc-foot GgXflG_footArea"><button type="button" class="GgXflG_panelRow">··· 更多</button></div>
         </div>
         <div class="sc-note">「新会话」应是深灰底白字清晰可读；「插件」选中项灰底加绿左条；分组与会话行 2px 圆角；底部分区有硬分隔线</div>
+      </div>
+      <div class="bc" id="brandcheck">
+        <h4>HARNESS 徽标与滚动条验证 暗色下徽标白字清晰 滚动条方块灰阶</h4>
+        <div class="bc-row">
+          <div class="bc-brand">
+            <svg width="156" height="24" viewBox="26 0 156 24" fill="none" aria-hidden="true">
+              <text x="26" y="17" font-size="16" font-weight="600" fill="currentColor">deepseek</text>
+              <rect x="129.348" y="5.5" width="52" height="14" rx="2" fill="currentColor"></rect>
+              <g clip-path="url(#dsh-wordmark-badge-clip)">
+                <path d="M133 9h2v7h-2z M137 9h2v7h-2z M141 9h2v7h-2z M145 9h2v7h-2z M149 9h2v7h-2z M153 9h2v7h-2z M157 9h2v7h-2z M161 9h2v7h-2z M165 9h2v7h-2z M169 9h2v7h-2z M173 9h2v7h-2z" fill="var(--dsw-alias-label-primary-inverted)"></path>
+              </g>
+              <defs><clipPath id="dsh-wordmark-badge-clip"><rect width="46" height="14" fill="white" transform="translate(132.348 5.5)"></rect></clipPath></defs>
+            </svg>
+          </div>
+          <div class="bc-box"><i></i>可滚动内容</div>
+        </div>
+        <div class="bc-note">徽标应是深底白字（不是白底白字）；右侧容器滚动条应是 10px 灰阶方块，无圆角</div>
       </div>
     </div>
     <div class="composer" data-slot="conversation.composer">

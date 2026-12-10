@@ -124,6 +124,11 @@ check('sidebar rows use pixel radius', sidebarRules.includes('border-radius: var
 check('sidebar avoids slot-only selectors', !sidebarRules.includes('[data-slot="sidebar.brand'))
 check('sidebar rules avoid focus ring override', !sidebarRules.includes(':focus-visible'))
 
+check('standard scrollbar props reset to auto', styleCss.includes('scrollbar-width: auto; scrollbar-color: auto') && !styleCss.includes('scrollbar-width: thin'))
+check('webkit scrollbar rules are forced', styleCss.includes('::-webkit-scrollbar-thumb {') && styleCss.includes('border-radius: 0 !important') && styleCss.includes('width: 10px !important'))
+check('dsh scrollbar vars aligned', css.includes('--dsh-scrollbar-width:10px') && css.includes('--dsh-scrollbar-thumb-border:2px'))
+check('harness badge fixed for dark theme', styleCss.includes('svg rect[fill="currentColor"][x="129.348"]') && styleCss.includes('svg path[fill="var(--dsw-alias-label-primary-inverted)"]'))
+
 const installer = readFileSync(join(root, 'scripts/install.mjs'), 'utf8')
 const uninstaller = readFileSync(join(root, 'scripts/uninstall.mjs'), 'utf8')
 check('installer uses official pnpm', installer.includes('plugin-cli.js') && installer.includes("'add'"))
@@ -135,6 +140,8 @@ check('installer preserves other enabled bundles', installer.includes('preBundle
 
 const host = readFileSync(join(root, 'index.js'), 'utf8')
 const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+check('quick panel detects Chinese UI', client.includes('[\\u4e00-\\u9fff]') && client.includes('function relabel'))
+check('quick panel relabels on open', client.includes('quickForm.relabel()'))
 const formBlock = client.match(/var FORM_RULES = \[([\s\S]*?)\]\.join\(''\)/)
 const formRules = formBlock ? eval('[' + formBlock[1] + ']').join('') : ''
 check('form rules use bare placeholder', formRules.includes('{S}') && !formRules.includes('#{S}'))

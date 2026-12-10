@@ -4,11 +4,17 @@ html[data-ore-ui="on"] #root { background: var(--ore-bg-base) }
 html[data-ore-ui="on"] ::selection { background: var(--ore-accent); color: var(--ore-on-dark) }
 /* 焦点环交给 DSH 原生内缩 outline 颜色由 --dsw-focus-ring-color 控制 */
 
-html[data-ore-ui="on"] ::-webkit-scrollbar { width: 10px; height: 10px; background: var(--ore-bg-base) }
-html[data-ore-ui="on"] ::-webkit-scrollbar-thumb { background: var(--ore-scroll); border: 2px solid var(--ore-bg-base); border-radius: 0 }
-html[data-ore-ui="on"] ::-webkit-scrollbar-thumb:hover { background: var(--ore-scroll-hover) }
-html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: var(--ore-bg-base) }
-html[data-ore-ui="on"] { scrollbar-color: var(--ore-scroll) var(--ore-bg-base); scrollbar-width: thin }
+/* 标准 scrollbar-color/width 非 auto 时 Chromium 会忽略所有 ::-webkit-scrollbar 规则
+   必须设回 auto 让方块伪元素生效，并压过 DSH 的全局 999px 圆角 thumb */
+html[data-ore-ui="on"] { scrollbar-width: auto; scrollbar-color: auto }
+html[data-ore-ui="on"] ::-webkit-scrollbar { width: 10px !important; height: 10px !important; background: var(--ore-bg-base) !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-track { margin-block: 0 !important; background: var(--ore-bg-base) !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-thumb {
+  background: var(--ore-scroll) !important; background-clip: padding-box !important;
+  border: 2px solid var(--ore-bg-base) !important; border-radius: 0 !important;
+}
+html[data-ore-ui="on"] ::-webkit-scrollbar-thumb:hover { background-color: var(--ore-scroll-hover) !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: var(--ore-bg-base) !important }
 
 html[data-ore-ui="on"] [data-slot="sidebar"] { background: var(--ore-sidebar); box-shadow: inset -2px 0 0 var(--ore-border) }
 html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.name"] { font-weight: 700; letter-spacing: .12em }
@@ -209,5 +215,9 @@ html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"]::after {
   content: ""; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px;
   background: var(--ore-accent); box-shadow: 0 0 0 1px var(--ore-border);
 }
+
+/* HARNESS 徽标 rect 用 currentColor 暗色下翻白 与白字撞色 固定深底白字 */
+html[data-ore-ui="on"] svg rect[fill="currentColor"][x="129.348"] { fill: var(--ore-deep) !important }
+html[data-ore-ui="on"] svg path[fill="var(--dsw-alias-label-primary-inverted)"] { fill: var(--ore-on-dark) !important }
 
 
