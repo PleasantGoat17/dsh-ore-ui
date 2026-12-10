@@ -166,6 +166,34 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .cm-scroll{width:210px;height:150px;overflow-y:auto;overflow-x:hidden;background:#242425;border:2px solid #1e1e1f;padding:8px;color:#e8eaed;font-size:11px}
 .cm-scroll i{display:block;height:420px;background:repeating-linear-gradient(#ffffff14 0 1px,transparent 1px 18px)}
 .cm-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+/* 二级页面验证区 用真实类名承载结构 让插件规则能命中 */
+.sp-row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.sp-vn{width:420px;background:#242425;border:2px solid #1e1e1f;display:flex;flex-direction:column;overflow:hidden}
+.sp-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;color:#fff;font-size:12px}
+.sp-head button{background:#48494a;color:#fff;border:2px solid #1e1e1f;padding:2px 8px;cursor:pointer;font:inherit;font-size:11px;border-radius:0}
+.sp-body{display:flex;min-height:0}
+.sp-nav{width:132px;flex:none;padding:6px}
+.sp-navlist{display:flex;flex-direction:column;gap:4px}
+.Vn-AbG_navCell{height:30px;display:flex;align-items:center;padding:0 10px;background:transparent;border:0;color:#e8eaed;font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.sp-opt{flex:1;min-width:0;padding:6px 10px}
+.sp-opt .v-LRYa_row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+.v-LRYa_title{color:#fff;font-size:12px}
+.v-LRYa_description{color:#8c8d90;font-size:10px;margin-top:2px}
+.Vn-AbG_triggerRow{display:flex;align-items:center;gap:8px;flex:none}
+.Vn-AbG_trigger{background:transparent;border:0;color:#fff;font:inherit;font-size:12px;cursor:pointer;padding:2px 4px}
+.sw{display:inline-block;position:relative;width:36px;height:20px;padding:0;box-sizing:border-box;background:#8c8d90}
+.sw-thumb{display:block;width:16px;height:16px;background:#fff}
+.sp-ks{width:420px;background:#1a1a1a;border:2px solid #1e1e1f;padding:10px;display:flex;flex-direction:column;gap:10px}
+.ksE2Aa_cards{display:flex;flex-direction:column;gap:4px}
+.ksE2Aa_card{background:#242425}
+.ksE2Aa_cardHead{display:flex;align-items:center;gap:12px;padding:6px}
+.ksE2Aa_rowIcon{width:40px;height:40px;flex:none;display:inline-flex;justify-content:center;align-items:center;color:#8c8d90;border:.5px solid #58585a;border-radius:8px}
+.ksE2Aa_rowMain{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.ksE2Aa_rowId{color:#fff;font-size:12px}
+.ksE2Aa_cardDesc{color:#8c8d90;font-size:10px}
+.ksE2Aa_statusTag{color:#b1b2b5;font-size:10px;padding:1px 6px;background:#313233}
+.rUtOgW_card{display:flex;align-items:center;gap:10px;padding:8px;background:#242425}
+.rUtOgW_marketButton{background:#313233;color:#fff;border:0;padding:4px 10px;font:inherit;font-size:11px;cursor:pointer}
 .cm-sliders{padding:4px 0}
 .cm-srow{display:flex;align-items:center;gap:10px;margin:7px 0}
 .cm-srow>span{width:64px;flex:none;color:#fff;font-size:11px}
@@ -384,6 +412,46 @@ ${PANEL_CSS}
           <div class="cm-scroll">滚动条：深色轨道 + 浅灰方块 thumb + 黑硬描边<i></i></div>
         </div>
         <div class="cm-note">On 绿底白虚线点状勾；Off 实心灰方块带右下硬投影；Focused 白外框；Pressed 压暗；Disabled 浅灰底灰虚线勾。滑块轨道是 10 格分段方块，绿填充 + 浅灰未填充，Focused 白框只包手柄，Disabled 整条全灰；下拉框浅灰面深字；右侧滚动条是浅灰方块 thumb。面板内「难度」四档与「主题」分段控件的选中项是纯绿填充、未选中浅灰、2px 黑硬边紧贴。</div>
+      </div>
+
+      <div class="compc" id="subpagecheck">
+        <h4>二级页面 真实类名前缀 Vn-AbG / ksE2Aa / rUtOgW / WbUi7W</h4>
+        <div class="sp-row">
+          <div class="sp-vn Vn-AbG_panel">
+            <div class="sp-head Vn-AbG_header">
+              <span>设置</span>
+              <div class="Vn-AbG_actions"><button type="button">打开配置文件</button><button type="button" class="Vn-AbG_close">x</button></div>
+            </div>
+            <div class="sp-body">
+              <div class="sp-nav Vn-AbG_nav"><div class="sp-navlist Vn-AbG_navList">
+                <button type="button" class="Vn-AbG_navCell Vn-AbG_active">通用设置</button>
+                <button type="button" class="Vn-AbG_navCell">模型</button>
+                <button type="button" class="Vn-AbG_navCell">内置插件</button>
+              </div></div>
+              <div class="sp-opt Vn-AbG_options">
+                <div class="v-LRYa_row"><div><div class="v-LRYa_title">显示代码工作视图</div><div class="v-LRYa_description">开启后显示轨迹与本轮代码差异</div></div><div class="Vn-AbG_triggerRow"><button type="button" class="Vn-AbG_trigger"><span class="Vn-AbG_triggerLabel">标准</span></button><span class="sw _switch_1ik0f_5" aria-checked="true"><span class="sw-thumb _thumb_1ik0f_33"></span></span></div></div>
+                <div class="v-LRYa_row"><div><div class="v-LRYa_title">在使用官方模型 API 时上传 Session Log</div></div><div class="Vn-AbG_triggerRow"><span class="sw _switch_1ik0f_5" aria-checked="false"><span class="sw-thumb _thumb_1ik0f_33"></span></span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="sp-ks ksE2Aa_page">
+            <div class="ksE2Aa_pageTabs"><div class="_tabs_1p79o_1" style="position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:4px;border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-module-platform)"><span class="_indicator_1p79o_9" style="position:absolute;inset:4px auto 4px 4px;width:60px;border:.5px solid #d0d1d4;border-radius:8px;background:#48494a"></span><button type="button" class="_tab_1p79o_1" aria-selected="true" style="position:relative;justify-content:center;height:34px;padding:0 12px;border:0;background:transparent">已安装</button><button type="button" class="_tab_1p79o_1" aria-selected="false" style="position:relative;justify-content:center;height:34px;padding:0 12px;border:0;background:transparent">插件市场</button></div></div>
+            <div class="ksE2Aa_cards">
+              <div class="ksE2Aa_card"><div class="ksE2Aa_cardHead">
+                <span class="ksE2Aa_rowIcon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg></span>
+                <div class="ksE2Aa_rowMain"><div class="ksE2Aa_rowId">远程控制</div><div class="ksE2Aa_cardDesc">通过 Agents Anywhere 从手机控制设备</div></div>
+                <span class="ksE2Aa_statusTag">已启用</span>
+              </div></div>
+              <div class="ksE2Aa_card"><div class="ksE2Aa_cardHead">
+                <span class="ksE2Aa_rowIcon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 20h8"/></svg></span>
+                <div class="ksE2Aa_rowMain"><div class="ksE2Aa_rowId">Computer Use</div><div class="ksE2Aa_cardDesc">让 AI 查看屏幕、操作鼠标和键盘</div></div>
+                <span class="ksE2Aa_statusTag">未启用</span>
+              </div></div>
+            </div>
+            <div class="rUtOgW_card"><div class="ksE2Aa_rowMain"><div class="ksE2Aa_rowId">dsh-market</div><div class="ksE2Aa_cardDesc">社区热门的插件市场</div></div><button type="button" class="rUtOgW_marketButton">启用</button></div>
+          </div>
+        </div>
+        <div class="cm-note">设置弹窗应是硬描边方角面板、左侧导航选中项带绿色左条、顶部按钮是深灰斜面；插件页两个页签应是分段选择器（容器灰底 + 选中项纯绿白字，不应出现白色药丸指示器双影）；插件图标容器保持 40x40 不涨尺寸，图标在容器里水平垂直都居中。</div>
       </div>
     </div>
     <div class="composer" data-slot="conversation.composer">

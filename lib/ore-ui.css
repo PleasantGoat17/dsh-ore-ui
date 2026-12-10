@@ -76,6 +76,21 @@ html[data-ore-ui="on"] :is(.rounded-sm,.rounded-md,.rounded-lg,.rounded-xl,.roun
   border-radius: var(--ore-radius) !important;
 }
 
+/* 下面所有加 2px 硬描边的规则都靠 border 画边 组件原始尺寸多为固定宽高
+   不统一 border-box 会让盒子整体涨 4px 把内部图标/指示器挤偏 这里一次性兜住 */
+html[data-ore-ui="on"] :is(
+  [class*="_card_"],[class*="_surface_"],[class*="_dialog_"],[class*="_menu_"],[class*="_submenu_"],
+  [class*="_list_"],[class*="_pane_"],[class*="_paneBody_"],[class*="_float_"],[class*="_floatBody_"],
+  [class*="_dockHintCard_"],[class*="_confirmation_"],[class*="_banner_"],[class*="_bannerWrap_"],
+  [class*="_preview_"],[class*="_tooltip_"],[class*="_toast_"],[class*="_bubble_"],[class*="_answer_"],
+  [class*="_wrap_"],[class*="_input_"],[class*="_field_"],[class*="_editor_"],
+  [class*="_button_"],[class*="Button_"],[class*="_pill_"],[class*="_tag_"],[class*="_badges_"],
+  [class*="_iconButton_"],[class*="IconButton"],[class*="_actionButton_"],[class*="_copyButton_"],
+  [class*="_rowIcon_"],[class*="_cardIcon_"],[class*="_iconWrap_"],[class*="_tab_"]
+) {
+  box-sizing: border-box !important;
+}
+
 /* 原生 UI 柔和阴影换成 Ore UI 硬斜面 */
 html[data-ore-ui="on"][data-ore-shadows="off"] :is(.shadow-xs,.shadow-sm,.shadow-md,.shadow-lg,.shadow-xl):not([class*="_iconButton_"]):not([class*="IconButton"]):not([aria-haspopup]) {
   box-shadow: 0 0 0 2px var(--ore-border), inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) !important;
@@ -256,22 +271,53 @@ html[data-ore-ui="on"] input[type="checkbox"]:disabled:checked {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%2358585a' stroke-width='2.4' stroke-linecap='square' stroke-dasharray='2.2 1.8'/%3E%3C/svg%3E") !important;
 }
 
-/* 自定义复选框 / 开关：灰方块与绿方块，拇指白方块 */
-html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"],[class*="_switch_"],[role="switch"]) {
+/* 自定义复选框：灰方块与绿方块 */
+html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"]) {
   border: 2px solid var(--ore-border) !important; border-radius: 0 !important;
   background: #8c8d90 !important;
   box-shadow: 2px 2px 0 var(--ore-deep) !important;
 }
-html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"],[class*="_switch_"],[role="switch"]):is([aria-checked="true"],[data-state="checked"],[class*="_checked_"]) {
+html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"]):is([aria-checked="true"],[data-state="checked"],[class*="_checked_"]) {
   background: var(--ore-accent) !important;
   box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo) !important;
 }
-html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"],[class*="_switch_"],[role="switch"]):is([aria-disabled="true"],[data-disabled],:disabled) {
+html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"]):is([aria-disabled="true"],[data-disabled],:disabled) {
   background: var(--ore-btn-disabled) !important; opacity: 1 !important; box-shadow: none !important;
 }
+
+/* 开关 官方 Switch 是 36x20 padding2 + thumb translateX(16px)
+   加边框会吃掉内容区 这里把 padding 归零 内容区仍是 32x16 位移 16 刚好贴右边 */
+html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]) {
+  box-sizing: border-box !important;
+  position: relative !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  background: #8c8d90 !important;
+  box-shadow: inset 0 2px 0 #ffffff, inset 0 -2px 0 #58585a !important;
+}
+html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]):is([aria-checked="true"],[data-state="checked"],[class*="_checked_"]) {
+  background: var(--ore-accent) !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo) !important;
+}
+html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]):is([aria-disabled="true"],[data-disabled],:disabled) {
+  background: var(--ore-btn-disabled) !important; opacity: 1 !important; box-shadow: none !important;
+}
+/* 拇指绝对定位贴左上 脱离基线就不存在行内基线往下溢的问题 位移按轨道宽算 */
 html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]) [class*="_thumb_"] {
+  position: absolute !important;
+  top: 0 !important; left: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  width: 16px !important; height: 16px !important;
   border: 2px solid var(--ore-border) !important; border-radius: 0 !important;
   background: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 #ffffff, inset 0 -2px 0 #8c8d90 !important;
+  transform: translateX(0) !important;
+}
+html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]):is([aria-checked="true"],[data-state="checked"],[class*="_checked_"]) [class*="_thumb_"] {
+  transform: translateX(16px) !important;
 }
 
 /* 滑块按官方状态演示：10 格分段轨道 绿填充 浅灰未填充 白色方块手柄 */
@@ -333,5 +379,184 @@ html[data-ore-ui="on"] select {
 }
 html[data-ore-ui="on"] select:hover:not(:disabled) { filter: brightness(1.06) }
 html[data-ore-ui="on"] select:disabled { opacity: .55; cursor: default }
+
+/* ============ 二级页面 真实类名是 前缀_名称 不是 _名称_哈希 ============
+   设置弹窗 Vn-AbG_* 插件页 ksE2Aa_* 插件市场 rUtOgW_* 模型页 WbUi7W_* 等 */
+
+/* 设置弹窗 面板与遮罩 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) .Vn-AbG_panel {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-panel) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo), 0 0 0 1px var(--ore-border), 0 6px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] .Vn-AbG_mask { background: var(--ore-overlay) !important }
+html[data-ore-ui="on"] .Vn-AbG_nav { box-shadow: inset -2px 0 0 var(--ore-border) }
+html[data-ore-ui="on"] .Vn-AbG_header { box-shadow: inset 0 -2px 0 var(--ore-border) }
+
+/* 设置左侧导航项 像素方角 选中绿左条 */
+html[data-ore-ui="on"] .Vn-AbG_navCell {
+  border-radius: var(--ore-radius) !important;
+  border: 2px solid transparent !important;
+  box-sizing: border-box !important;
+}
+html[data-ore-ui="on"] .Vn-AbG_navCell:hover { background: var(--ore-sidebar-hover) !important }
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]) .Vn-AbG_navCell.Vn-AbG_active {
+  background: var(--ore-sidebar-active) !important;
+  border-color: var(--ore-border) !important;
+  box-shadow: inset 3px 0 0 var(--ore-accent) !important;
+}
+/* 顶部按钮条 用中性灰五层斜面 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) .Vn-AbG_actions :is(button,[role="button"]):not([disabled]) {
+  box-sizing: border-box !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-btn) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] .Vn-AbG_actions :is(button,[role="button"]):not([disabled]) :is(span,svg) { color: var(--ore-on-dark) !important }
+html[data-ore-ui="on"] .Vn-AbG_actions :is(button,[role="button"]):hover:not([disabled]) { filter: brightness(1.14) }
+html[data-ore-ui="on"] .Vn-AbG_close {
+  border: 2px solid var(--ore-border) !important; border-radius: var(--ore-radius) !important;
+  box-sizing: border-box !important; background: var(--ore-btn) !important; color: var(--ore-on-dark) !important;
+}
+html[data-ore-ui="on"] .Vn-AbG_close:hover { filter: brightness(1.14) }
+
+/* 设置项行 分隔线换成 2px 硬线 */
+html[data-ore-ui="on"] :is(.v-LRYa_row,._field_bjqpo_3) { border-bottom: 2px solid var(--ore-b2) !important }
+html[data-ore-ui="on"] .v-LRYa_title { font-weight: 600 }
+
+/* 通用原生输入框 二级页面里大量出现 统一浅灰面深字硬描边 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is(
+  input[type="text"],input[type="number"],input[type="search"],input[type="email"],input[type="password"],input:not([type]),textarea
+):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  box-sizing: border-box !important;
+  background: var(--ore-bg-l1) !important;
+  color: var(--ore-t1) !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] :is(input,textarea):focus-visible { outline: none !important; border-color: var(--ore-accent) !important }
+
+/* 插件页页签是 SegmentedTabs 真实类名 _tabs_哈希 / _tab_哈希 / _indicator_哈希
+   SegmentedControl 才是 _control_哈希 两种都要覆盖 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is([class*="_tabs_"],[class*="_control_"]) {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-btn-disabled) !important;
+  padding: 2px !important;
+  box-sizing: border-box !important;
+  box-shadow: inset 0 2px 0 #8c8d90 !important;
+}
+html[data-ore-ui="on"] :is([class*="_tabs_"],[class*="_control_"]) :is([class*="_tab_"]) {
+  box-sizing: border-box !important;
+  border-radius: 0 !important;
+  color: var(--ore-on-light) !important;
+  font-weight: 500;
+}
+html[data-ore-ui="on"] :is([class*="_tabs_"],[class*="_control_"]) :is([class*="_tab_"])[aria-selected="true"] {
+  background: var(--ore-accent) !important;
+  color: var(--ore-on-dark) !important;
+}
+/* 官方指示器是滑动的白胶囊 与扁平绿块选中态叠在一起会双影 直接隐掉 */
+html[data-ore-ui="on"] :is([class*="_tabs_"],[class*="_control_"]) [class*="_indicator_"] { display: none !important }
+
+/* 插件页 卡片与列表行 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is(.ksE2Aa_card,.ksE2Aa_rowCard,.WbUi7W_rowCard,.bLki0W_card,.rUtOgW_card) {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-bg-l1) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] :is(.ksE2Aa_row,.bLki0W_group) { border-bottom: 2px solid var(--ore-b2) !important }
+html[data-ore-ui="on"] :is(.ksE2Aa_rowIcon,.ksE2Aa_cardIcon,.rUtOgW_icon,.bLki0W_chevron) { border-radius: var(--ore-radius) !important }
+/* 图标容器保持尺寸不动 只换描边与底色 绝不动它的宽高 */
+html[data-ore-ui="on"]:not([data-ore-borders="off"]) :is(.ksE2Aa_rowIcon,.ksE2Aa_cardIcon,.rUtOgW_icon) {
+  box-sizing: border-box !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-bg-l2) !important;
+  flex: none !important;
+}
+/* 图标容器内的 svg 固定尺寸居中 不被 flex 压扁 */
+html[data-ore-ui="on"] :is(.ksE2Aa_rowIcon,.ksE2Aa_cardIcon,.rUtOgW_icon) svg {
+  width: 18px !important; height: 18px !important;
+  flex: none !important;
+  display: block !important;
+}
+
+/* 已选中市场卡片 绿描边 */
+html[data-ore-ui="on"] .rUtOgW_card[class*="_selected"] {
+  border-color: var(--ore-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--ore-accent), inset 0 2px 0 var(--ore-bevel-hi) !important;
+}
+
+/* 页面标题与说明 */
+html[data-ore-ui="on"] :is(.ksE2Aa_pageTitle,.rUtOgW_sectionTitle,.bLki0W_cardTitle) { letter-spacing: .02em }
+html[data-ore-ui="on"] .ksE2Aa_pageIntro { color: var(--ore-t2) !important }
+
+/* 插件市场 顶部搜索与工具栏按钮 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is(.ksE2Aa_addButton,.ksE2Aa_addPrimary,.rUtOgW_marketButton) {
+  box-sizing: border-box !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-accent) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -4px 0 var(--ore-accent-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] :is(.ksE2Aa_addButton,.rUtOgW_marketButton) :is(span,svg) { color: var(--ore-on-dark) !important }
+
+/* 页内下拉菜单浮层 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is(
+  .ksE2Aa_addMenu,.ksE2Aa_registry,.rUtOgW_dialog,.ksE2Aa_installDialog,.xHA4mq_dialog,.lpBtDW_dialog
+) {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-panel) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo), 0 4px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] :is(.ksE2Aa_addMenuItem,.ksE2Aa_registryOption):hover { background: var(--ore-sidebar-hover) !important }
+html[data-ore-ui="on"] .ksE2Aa_registryChosen { color: var(--ore-accent) !important; font-weight: 700 }
+html[data-ore-ui="on"] .ksE2Aa_registryOption { border-radius: var(--ore-radius) !important }
+
+/* 状态标签 像素方角 */
+html[data-ore-ui="on"] :is(.ksE2Aa_statusTag,.ksE2Aa_versionTag,.ksE2Aa_attemptBadge,.WbUi7W_rowTag) {
+  border-radius: 0 !important; box-sizing: border-box !important;
+  border: 1px solid var(--ore-border) !important;
+}
+
+/* 模型页 卡片与输入 */
+html[data-ore-ui="on"] :is(.WbUi7W_modelRow,.WbUi7W_setupCard,.WbUi7W_addCard) {
+  border-radius: var(--ore-radius) !important; box-sizing: border-box !important;
+}
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is(.WbUi7W_input,.WbUi7W_selectInput) {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  box-sizing: border-box !important;
+  background-color: var(--ore-bg-l1) !important;
+  color: var(--ore-t1) !important;
+}
+html[data-ore-ui="on"] :is(.WbUi7W_primaryButton,.lpBtDW_primaryButton,.xHA4mq_primary,.bXhOoq_primary) {
+  box-sizing: border-box !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-accent) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -4px 0 var(--ore-accent-bevel-lo) !important;
+}
+html[data-ore-ui="on"] :is(.WbUi7W_secondaryButton,.lpBtDW_secondaryButton) {
+  box-sizing: border-box !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-btn) !important; color: var(--ore-on-dark) !important;
+}
+
+/* 通用对话框 二级页面里的确认框 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) :is([role="dialog"],.xHA4mq_content,.lpBtDW_content) {
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+}
 
 

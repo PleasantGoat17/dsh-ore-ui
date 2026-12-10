@@ -155,6 +155,30 @@ check('ore ui checkbox states',
 check('ore ui switch thumb squared',
   /\[class\*="_switch_"\],\[role="switch"\]\)\s*\[class\*="_thumb_"\]/.test(componentRules) &&
   /\[class\*="_thumb_"\]\s*\{[^}]*border-radius: 0 !important/.test(componentRules))
+// 开关加边框必须同步归零 padding 并让 thumb 走 border-box 否则内容区被吃 22px 推不到 16px 会溢出
+check('switch keeps 36x20 content box',
+  /\[class\*="_switch_"\],\[role="switch"\]\)\s*\{[^}]*box-sizing: border-box !important[^}]*padding: 0 !important/.test(componentRules) &&
+  /\[class\*="_thumb_"\]\s*\{[^}]*box-sizing: border-box !important/.test(componentRules))
+check('switch thumb travel stays 16px',
+  /\[class\*="_switch_"\],\[role="switch"\]\):is\(\[aria-checked="true"\][^{]*\[class\*="_thumb_"\]\s*\{[^}]*translateX\(16px\)/.test(componentRules))
+// thumb 必须脱离开行内基线 否则 inline-block 基线会让它往下溢 2px
+check('switch thumb is absolutely positioned',
+  /\[class\*="_thumb_"\]\s*\{[^}]*position: absolute !important[^}]*top: 0 !important; left: 0 !important/.test(componentRules))
+
+// 二级页面类名是 前缀_名称 格式 与 web frontend 的 _名称_哈希 不同 必须按真实前缀写
+const subPageRules = styleCss.slice(Math.max(0, styleCss.indexOf('二级页面 真实类名是')))
+check('sub page rules exist', subPageRules.length > 500)
+check('settings dialog targets real prefix', subPageRules.includes('.Vn-AbG_panel') && subPageRules.includes('.Vn-AbG_navCell'))
+check('plugin page targets real prefix', subPageRules.includes('.ksE2Aa_card') && subPageRules.includes('.ksE2Aa_rowIcon'))
+check('plugin market targets real prefix', subPageRules.includes('.rUtOgW_card') && subPageRules.includes('.rUtOgW_marketButton'))
+check('models page targets real prefix', subPageRules.includes('.WbUi7W_input') && subPageRules.includes('.WbUi7W_primaryButton'))
+check('plugin inventory targets real prefix', subPageRules.includes('.bLki0W_card'))
+check('segmented tabs use _tabs_ not _control_', subPageRules.includes('[class*="_tabs_"]') && subPageRules.includes('[class*="_control_"]'))
+check('segmented indicator hidden to avoid double paint', /\[class\*="_indicator_"\].*display: none !important/.test(subPageRules))
+check('fixed-size icon boxes keep their size', subPageRules.includes('.ksE2Aa_rowIcon') && subPageRules.includes('box-sizing: border-box !important'))
+check('sub page strokes respect intensity', subPageRules.includes(':is([data-ore-intensity="standard"],[data-ore-intensity="full"])'))
+check('sub page strokes respect borders switch', subPageRules.includes(':not([data-ore-borders="off"])'))
+check('sub page rules avoid invented tokens', !/var\(--ore-line\)/.test(styleCss))
 check('ore ui checkbox off is solid gray',
   /background: #8c8d90 !important/.test(componentRules) && /2px 2px 0 var\(--ore-deep\)/.test(componentRules))
 check('ore ui range slider', styleCss.includes('::-webkit-slider-runnable-track') && styleCss.includes('linear-gradient(90deg, var(--ore-accent)') && styleCss.includes('::-webkit-slider-thumb'))
