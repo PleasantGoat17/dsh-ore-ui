@@ -146,6 +146,26 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .bc-box{width:230px;height:110px;overflow-y:auto;overflow-x:hidden;background:var(--ore-bg-l2);border:2px solid var(--ore-border);padding:8px;font-size:12px;color:var(--dsw-alias-label-primary)}
 .bc-box i{display:block;height:360px;background:repeating-linear-gradient(var(--ore-b1) 0 1px,transparent 1px 18px)}
 .bc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+/* Ore UI 组件状态矩阵验证 复刻官方规范图深灰面板 + LIVE WORLD DASHBOARD 控件 */
+.compc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
+.compc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
+.cm-panel{display:inline-block;background:#2e2e2e;border:2px solid #1e1e1f;border-radius:2px;padding:14px 18px}
+.cm-grid{display:grid;grid-template-columns:52px repeat(5,88px);gap:10px 6px;align-items:center}
+.cm-head{color:#fff;font-size:12px;font-weight:600;text-align:center}
+.cm-rowlabel{color:#fff;font-size:12px;font-weight:600}
+.cm-cell{display:flex;justify-content:center;align-items:center;height:26px}
+.cm-cell input[type="checkbox"]{margin:0}
+/* 仅预览：模拟瞬时状态，取值与插件 :hover/:focus-visible/:active 一致 */
+.compc .sim-hover{filter:brightness(1.12)}
+.compc .sim-focus{outline:2px solid #ffffff;outline-offset:2px}
+.compc .sim-press{filter:brightness(.8)}
+.cm-dash{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:12px}
+.cm-widget{width:250px;background:#3a3a3a;border:2px solid #1e1e1f;box-shadow:inset 0 0 0 2px #6d6d6e;border-radius:2px;padding:12px}
+.cm-label{background:#4a4a4a;color:#e8eaed;font-size:11px;padding:4px 8px;margin:0 0 8px}
+.cm-widget select,.cm-widget input[type="range"]{width:100%;margin-bottom:10px}
+.cm-scroll{width:210px;height:150px;overflow-y:auto;overflow-x:hidden;background:#242425;border:2px solid #1e1e1f;padding:8px;color:#e8eaed;font-size:11px}
+.cm-scroll i{display:block;height:420px;background:repeating-linear-gradient(#ffffff14 0 1px,transparent 1px 18px)}
+.cm-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 ${PANEL_CSS}
 </style>
 </head>
@@ -310,6 +330,42 @@ ${PANEL_CSS}
           <div class="bc-box"><i></i>可滚动内容</div>
         </div>
         <div class="bc-note">徽标应是深底白字（不是白底白字）；右侧容器滚动条应是 10px 灰阶方块，无圆角</div>
+      </div>
+      <div class="compc" id="componentcheck">
+        <h4>Ore UI 组件状态矩阵 On 绿底白虚线勾 / Off 实心灰方块 / Focused 白外框 / Pressed 压暗 / Disabled 浅灰灰勾</h4>
+        <div class="cm-panel">
+          <div class="cm-grid">
+            <div class="cm-cell"></div>
+            <div class="cm-head">Normal</div>
+            <div class="cm-head">Hovered</div>
+            <div class="cm-head">Focused</div>
+            <div class="cm-head">Pressed</div>
+            <div class="cm-head">Disabled</div>
+            <div class="cm-rowlabel">On</div>
+            <div class="cm-cell"><input type="checkbox" checked></div>
+            <div class="cm-cell"><input type="checkbox" checked class="sim-hover"></div>
+            <div class="cm-cell"><input type="checkbox" checked class="sim-focus"></div>
+            <div class="cm-cell"><input type="checkbox" checked class="sim-press"></div>
+            <div class="cm-cell"><input type="checkbox" checked disabled></div>
+            <div class="cm-rowlabel">Off</div>
+            <div class="cm-cell"><input type="checkbox"></div>
+            <div class="cm-cell"><input type="checkbox" class="sim-hover"></div>
+            <div class="cm-cell"><input type="checkbox" class="sim-focus"></div>
+            <div class="cm-cell"><input type="checkbox" class="sim-press"></div>
+            <div class="cm-cell"><input type="checkbox" disabled></div>
+          </div>
+        </div>
+        <div class="cm-dash">
+          <div class="cm-widget">
+            <div class="cm-label">Select weather type to apply instantly</div>
+            <select><option>Select weather...</option><option>Clear</option><option>Rain</option></select>
+            <div class="cm-label">Hour of Day (0-23)</div>
+            <input type="range" min="0" max="23" value="12" style="--ore-range:52%">
+            <div class="cm-label">Time set to 12:00 via slider</div>
+          </div>
+          <div class="cm-scroll"><i></i>滚动条：深色轨道 + 浅灰方块 thumb + 黑硬描边</div>
+        </div>
+        <div class="cm-note">On 绿底白虚线点状勾；Off 实心灰方块带右下硬投影；Focused 白外框；Pressed 压暗；Disabled 浅灰底灰虚线勾。下拉框浅灰面深字、滑块未填充段浅灰，暗色弹窗里也清晰；右侧滚动条是浅灰方块 thumb 而非系统圆角细条。</div>
       </div>
     </div>
     <div class="composer" data-slot="conversation.composer">

@@ -20,6 +20,7 @@ for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'lib/theme.j
 
 const css = theme.buildCss(theme.DEFAULTS)
 check('css non-empty', css.length > 10000, css.length)
+check('runtime css carries component matrix', css.includes('stroke-dasharray=') && css.includes('::-webkit-scrollbar-thumb') && css.includes('background: #8c8d90'))
 check('css has token override', css.includes('--dsw-alias-bg-base:var(--ore-bg-base)'))
 check('css has dark block', css.includes('body[data-ds-dark-theme]{--ore-bg-base'))
 check('css has forced dark', css.includes('[data-ore-theme="dark"] body{--ore-bg-base'))
@@ -66,7 +67,7 @@ check('css covers camelCase button classes', styleCss.includes('[class*="Button_
 check('css covers native ui semantic classes', ['.bg-card', '.border-input', '.shadow-md', '[data-slot="dialog-content"]', '[data-slot="radio-group-item"]'].every(s => styleCss.includes(s)))
 check('component strokes respect intensity', styleCss.includes('[data-ore-intensity="standard"],[data-ore-intensity="full"]'))
 check('component strokes respect borders switch', styleCss.includes(':not([data-ore-borders="off"])'))
-check('no global focus ring override', !styleCss.includes(':focus-visible'))
+check('no global focus ring override', !/html\[data-ore-ui="on"\] :focus-visible\s*\{[^}]*outline/.test(styleCss))
 check('native focus ring tokens kept', css.includes('--dsw-focus-ring-width:2px') && css.includes('--dsw-focus-ring-color:var(--ore-accent)'))
 const selectedStart = styleCss.indexOf('选中态只作用于列表菜单侧栏')
 const selectedEnd = styleCss.indexOf('/* 完整强度', selectedStart)
@@ -122,7 +123,7 @@ check('new session button has ore bevel', sidebarRules.includes('inset 0 2px 0 v
 check('sidebar nav selected uses accent bar', sidebarRules.includes('inset 3px 0 0 var(--ore-accent)'))
 check('sidebar rows use pixel radius', sidebarRules.includes('border-radius: var(--ore-radius) !important'))
 check('sidebar avoids slot-only selectors', !sidebarRules.includes('[data-slot="sidebar.brand'))
-check('sidebar rules avoid focus ring override', !sidebarRules.includes(':focus-visible'))
+check('sidebar rules avoid global focus ring override', !/html\[data-ore-ui="on"\] :focus-visible\s*\{[^}]*outline/.test(sidebarRules))
 
 check('standard scrollbar props reset to auto', styleCss.includes('scrollbar-width: auto; scrollbar-color: auto') && !styleCss.includes('scrollbar-width: thin'))
 check('webkit scrollbar rules are forced', styleCss.includes('::-webkit-scrollbar-thumb {') && styleCss.includes('border-radius: 0 !important') && styleCss.includes('width: 10px !important'))
@@ -142,6 +143,32 @@ const host = readFileSync(join(root, 'index.js'), 'utf8')
 const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
 check('quick panel detects Chinese UI', client.includes('[\\u4e00-\\u9fff]') && client.includes('function relabel'))
 check('quick panel relabels on open', client.includes('quickForm.relabel()'))
+// 组件状态矩阵：用语义化正则而不是精确子串，CSS 用 :is() 组合选择器时子串会假阴性
+// 同时逐项验证虚线勾 / 白外框 / Pressed / Disabled 灰勾，删任一条规则都会 FAIL
+const componentRules = styleCss.slice(Math.max(0, styleCss.indexOf('Ore UI 官方组件规范')))
+check('ore ui checkbox states',
+  /input\[type="checkbox"\]:checked\s*\{[^}]*background-image:\s*url\("data:image\/svg\+xml/.test(componentRules) &&
+  /stroke-dasharray=/.test(componentRules) &&
+  /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--ore-on-dark\)/.test(componentRules) &&
+  /:active:not\(:disabled\)/.test(componentRules) &&
+  /:disabled:checked\s*\{[^}]*stroke='%2358585a'/.test(componentRules))
+check('ore ui switch thumb squared',
+  /\[class\*="_switch_"\],\[role="switch"\]\)\s*\[class\*="_thumb_"\]/.test(componentRules) &&
+  /\[class\*="_thumb_"\]\s*\{[^}]*border-radius: 0 !important/.test(componentRules))
+check('ore ui checkbox off is solid gray',
+  /background: #8c8d90 !important/.test(componentRules) && /2px 2px 0 var\(--ore-deep\)/.test(componentRules))
+check('ore ui range slider', styleCss.includes('::-webkit-slider-runnable-track') && styleCss.includes('linear-gradient(90deg, var(--ore-accent)') && styleCss.includes('::-webkit-slider-thumb'))
+check('range unfilled track is light gray', /linear-gradient\(90deg, var\(--ore-accent\) 0 var\(--ore-range,50%\), var\(--ore-btn-disabled\)/.test(styleCss))
+check('range fill driven by css variable', client.includes("setProperty('--ore-range'") && client.includes('syncRange(el)') && client.includes('syncRange(range)'))
+check('ore ui select styled', styleCss.includes('select {') && styleCss.includes('background-position: right 4px center'))
+check('select uses light face and dark text', /select\s*\{[^}]*background: var\(--ore-btn-disabled\) !important; color: var\(--ore-on-light\)/.test(styleCss))
+check('scrollbar thumb is light on dark track',
+  /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-btn-disabled\) !important/.test(styleCss) &&
+  /::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-deep\)/.test(styleCss))
+check('scrollbar thumb has bevel', styleCss.includes('::-webkit-scrollbar-thumb {') && styleCss.includes('inset 0 2px 0 #ffffff'))
+const previewGen = readFileSync(join(root, 'scripts', 'gen-preview.mjs'), 'utf8')
+check('preview has component state matrix', previewGen.includes('id="componentcheck"') && previewGen.includes('cm-rowlabel') && previewGen.includes('sim-focus') && previewGen.includes('sim-press') && previewGen.includes('checked disabled'))
+check('preview covers dashboard widgets', previewGen.includes('cm-widget') && previewGen.includes('type="range"') && previewGen.includes('cm-scroll'))
 const formBlock = client.match(/var FORM_RULES = \[([\s\S]*?)\]\.join\(''\)/)
 const formRules = formBlock ? eval('[' + formBlock[1] + ']').join('') : ''
 check('form rules use bare placeholder', formRules.includes('{S}') && !formRules.includes('#{S}'))

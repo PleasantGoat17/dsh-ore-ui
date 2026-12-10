@@ -4,17 +4,21 @@ html[data-ore-ui="on"] #root { background: var(--ore-bg-base) }
 html[data-ore-ui="on"] ::selection { background: var(--ore-accent); color: var(--ore-on-dark) }
 /* 焦点环交给 DSH 原生内缩 outline 颜色由 --dsw-focus-ring-color 控制 */
 
-/* 标准 scrollbar-color/width 非 auto 时 Chromium 会忽略所有 ::-webkit-scrollbar 规则
-   必须设回 auto 让方块伪元素生效，并压过 DSH 的全局 999px 圆角 thumb */
+/* 滚动条按 Ore UI 组件规范：深色轨道 + 浅灰方块滑块 + 黑硬描边
+   滑块固定 gray-30 浅灰不随主题变化，斜面必须固定白高光灰阴影，否则暗色 token 会把高光反过来压暗 */
 html[data-ore-ui="on"] { scrollbar-width: auto; scrollbar-color: auto }
-html[data-ore-ui="on"] ::-webkit-scrollbar { width: 10px !important; height: 10px !important; background: var(--ore-bg-base) !important }
-html[data-ore-ui="on"] ::-webkit-scrollbar-track { margin-block: 0 !important; background: var(--ore-bg-base) !important }
-html[data-ore-ui="on"] ::-webkit-scrollbar-thumb {
-  background: var(--ore-scroll) !important; background-clip: padding-box !important;
-  border: 2px solid var(--ore-bg-base) !important; border-radius: 0 !important;
+html[data-ore-ui="on"] ::-webkit-scrollbar { width: 10px !important; height: 10px !important; background: var(--ore-deep) !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-track {
+  margin-block: 0 !important; background: var(--ore-deep) !important;
+  box-shadow: inset 0 0 0 2px var(--ore-border) !important;
 }
-html[data-ore-ui="on"] ::-webkit-scrollbar-thumb:hover { background-color: var(--ore-scroll-hover) !important }
-html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: var(--ore-bg-base) !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-thumb {
+  background: var(--ore-btn-disabled) !important; background-clip: padding-box !important;
+  border: 2px solid var(--ore-border) !important; border-radius: 0 !important;
+  box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #8c8d90 !important;
+}
+html[data-ore-ui="on"] ::-webkit-scrollbar-thumb:hover { background-color: #ffffff !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: var(--ore-deep) !important }
 
 html[data-ore-ui="on"] [data-slot="sidebar"] { background: var(--ore-sidebar); box-shadow: inset -2px 0 0 var(--ore-border) }
 html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.name"] { font-weight: 700; letter-spacing: .12em }
@@ -219,5 +223,96 @@ html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"]::after {
 /* HARNESS 徽标 rect 用 currentColor 暗色下翻白 与白字撞色 固定深底白字 */
 html[data-ore-ui="on"] svg rect[fill="currentColor"][x="129.348"] { fill: var(--ore-deep) !important }
 html[data-ore-ui="on"] svg path[fill="var(--dsw-alias-label-primary-inverted)"] { fill: var(--ore-on-dark) !important }
+
+/* Ore UI 官方组件规范：状态矩阵 Normal/Hovered/Focused/Pressed/Disabled
+   On 绿底白虚线勾 Off 实心灰方块 Focused 白外框 Pressed 压暗 Disabled 浅灰底灰勾 */
+html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]) {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box;
+  width: 16px; height: 16px; flex: none; cursor: pointer;
+  background: #8c8d90 !important; border: 2px solid var(--ore-border) !important; border-radius: 0 !important;
+  box-shadow: 2px 2px 0 var(--ore-deep) !important;
+}
+html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]):checked {
+  background: var(--ore-accent) !important; border-color: var(--ore-border) !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo) !important;
+}
+/* 官方矩阵的勾是虚线点状 不是一条实线 */
+html[data-ore-ui="on"] input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='square' stroke-dasharray='2.2 1.8'/%3E%3C/svg%3E") !important;
+  background-size: 100% 100% !important; background-repeat: no-repeat !important;
+}
+html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"],input[type="range"]):focus-visible {
+  outline: 2px solid var(--ore-on-dark) !important; outline-offset: 2px;
+}
+html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]):hover:not(:disabled) { filter: brightness(1.12) }
+html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]):active:not(:disabled) { filter: brightness(.8) }
+html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]):disabled {
+  background: var(--ore-btn-disabled) !important; border-color: #8c8d90 !important;
+  opacity: 1 !important; cursor: default; box-shadow: none !important;
+}
+/* Disabled On 用灰虚线勾 而不是白勾整体降透明度 */
+html[data-ore-ui="on"] input[type="checkbox"]:disabled:checked {
+  background: var(--ore-btn-disabled) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%2358585a' stroke-width='2.4' stroke-linecap='square' stroke-dasharray='2.2 1.8'/%3E%3C/svg%3E") !important;
+}
+
+/* 自定义复选框 / 开关：灰方块与绿方块，拇指白方块 */
+html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"],[class*="_switch_"],[role="switch"]) {
+  border: 2px solid var(--ore-border) !important; border-radius: 0 !important;
+  background: #8c8d90 !important;
+  box-shadow: 2px 2px 0 var(--ore-deep) !important;
+}
+html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"],[class*="_switch_"],[role="switch"]):is([aria-checked="true"],[data-state="checked"],[class*="_checked_"]) {
+  background: var(--ore-accent) !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo) !important;
+}
+html[data-ore-ui="on"] :is([class*="_checkbox_"],[role="checkbox"],[class*="_switch_"],[role="switch"]):is([aria-disabled="true"],[data-disabled],:disabled) {
+  background: var(--ore-btn-disabled) !important; opacity: 1 !important; box-shadow: none !important;
+}
+html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]) [class*="_thumb_"] {
+  border: 2px solid var(--ore-border) !important; border-radius: 0 !important;
+  background: var(--ore-on-dark) !important;
+}
+
+/* 弹窗滑块：绿色已填充轨道 + 浅灰未填充轨道 + 白色方块手柄 + 硬描边
+   未填充段固定 gray-30 浅灰，暗色弹窗里也能看清，与官方 LIVE WORLD DASHBOARD 一致 */
+html[data-ore-ui="on"] input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 20px;
+  background: transparent; cursor: pointer;
+}
+html[data-ore-ui="on"] input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px; border: 2px solid var(--ore-border); border-radius: 0;
+  background: linear-gradient(90deg, var(--ore-accent) 0 var(--ore-range,50%), var(--ore-btn-disabled) var(--ore-range,50%) 100%);
+  box-shadow: inset 0 2px 0 var(--ore-bevel-lo);
+}
+html[data-ore-ui="on"] input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 20px; margin-top: -7px;
+  background: var(--ore-on-dark); border: 2px solid var(--ore-border); border-radius: 0;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo), 0 2px 0 var(--ore-bevel-lo);
+}
+html[data-ore-ui="on"] input[type="range"]::-moz-range-track {
+  height: 10px; border: 2px solid var(--ore-border); border-radius: 0; background: var(--ore-btn-disabled);
+}
+html[data-ore-ui="on"] input[type="range"]::-moz-range-progress { height: 10px; background: var(--ore-accent) }
+html[data-ore-ui="on"] input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 20px; background: var(--ore-on-dark);
+  border: 2px solid var(--ore-border); border-radius: 0;
+}
+
+/* 下拉选择框：浅灰面深字 双层硬描边 方角 右侧箭头
+   控件固定 gray-30 浅灰，暗色弹窗里仍是浅控件深字，与官方 LIVE WORLD DASHBOARD 一致 */
+html[data-ore-ui="on"] select {
+  -webkit-appearance: none; appearance: none;
+  background: var(--ore-btn-disabled) !important; color: var(--ore-on-light) !important;
+  border: 2px solid var(--ore-border) !important; border-radius: var(--ore-radius) !important;
+  box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #8c8d90, 0 2px 0 var(--ore-deep) !important;
+  padding: 4px 22px 4px 8px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' fill='none' stroke='%231e1e1f' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 4px center !important;
+  background-size: 12px 12px !important;
+}
+html[data-ore-ui="on"] select:hover:not(:disabled) { filter: brightness(1.06) }
+html[data-ore-ui="on"] select:disabled { opacity: .55; cursor: default }
 
 
