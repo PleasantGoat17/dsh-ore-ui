@@ -57,7 +57,7 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 - 在 `dsh.profile.bundles` 与 `cordis.patch.yml` 末尾追加激活条目
 - 复核 `dependencies` / `bundles` / `pnpm-lock.yaml` / `node_modules` 四处；锁文件缺项时补跑 `install --lockfile-only --offline`，仍不一致就报错退出
 
-必须走官方 pnpm：插件管理器 `listBundles()` 用 `dependencies.includes(name)` 判定 installed，只写 `bundles` 会让插件在列表里不可见；手写 manifest 不更新锁文件，DSH 下次启动或切换其它插件时会按自己认识的已装包重建 manifest，把这个依赖清掉。这是「插件列表里看不到」和「装完又消失」的同一个根因。
+安装走 DSH 自带 pnpm，以同步 `dependencies` 与锁文件，保证插件在插件列表中可见。
 
 重启 DSH NEXT 生效。
 
@@ -98,15 +98,6 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 | `compact` / `brandMark` / `motion` | `false` / `true` / `true` | 紧凑、品牌角标、悬停过渡 |
 | `quickPanel` | `true` | 右下角快捷面板 |
 
-## 已修复
-
-- 左上角深色块文字不可见：反色表面 token 曾被写成深色字，现统一 `--ore-on-dark` 白字，并对 wordmark / badges / toast / tooltip 加白字兜底。
-- 关掉快捷面板后打不开设置页：`quickPanel` 现在只控制右下角「O」，`plugins.bundle.config` 始终注册。
-- 插件列表不可见 / 装完又消失：改为官方 pnpm 安装并校验四处一致。
-- 代码块 banner 里 `python` 等深色字看不见：banner / toolbar 底色曾取深色 `--ore-code`，与 `--dsw-alias-label-primary` 深字同色；现改用 `--ore-bg-l1/l2/l3` 浅底，`pre` 代码区仍保持 Ore UI 深底白字。
-- 右下角快捷面板整体掉皮（白底、衬线字、无定位）：`FORM_RULES` 里写 `#{S}`，而 `formCss()` 传入的已带 `#`，拼出 `##dsh-ore-ui-panel` 无效选择器，浏览器丢掉整段表单 CSS；现改为裸 `{S}`，并让 `ensureStyle` 在已存在时校验 `textContent`，热重载残留旧样式可自愈。
-- 「对话」tab 出现 L 形残缺绿框：两个原因叠加——插件用全局 `:focus-visible` 外扩 `outline-offset: 1px` 覆盖了 DSH 原生 `outline-offset: -2px` 内缩焦点环，被父容器裁切后只剩左 / 下；同时「选中态」规则含裸 `[aria-selected="true"]`，给选中的 tab 加了 3px 绿色左条。现删掉全局伪类覆盖，焦点环交回 DSH 原生内缩环（`--dsw-focus-ring-color` 仍跟随强调色）；选中态收窄到列表 / 菜单 / 侧栏，不再碰 tab。
-
 ## 工作原理
 
 `index.js`（host 半部）用 `webServer.tapIndex` 在 `</head>` 前注入 `<style id="dsh-ore-ui-style">`，同时把配置写到 `<html>` 的 `data-ore-*` 属性。样式在任何应用脚本运行前就位，无闪烁。
@@ -125,7 +116,7 @@ node --check lib/client.js
 node -e "import('./lib/theme.js').then(m=>console.log(m.buildCss({}).length, m.transformIndex('<html lang=\"en\"><head></head><body></body></html>',{}).includes('data-ore-ui')))"
 ```
 
-安装后可在浏览器打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查宿主半部是否激活。`docs/preview.html` 是 27 种配置组合的交互预览，内含四个定点验证区：`#darkcheck`（深色表面白字）、`#codecheck`（代码 banner 深字 / 代码区白字）、`#panelcheck`（快捷面板皮肤）、`#tabcheck`（对话 tab 选中态与内缩焦点环，不应出现 L 形绿框）。`docs/preview-light.png` / `docs/preview-dark.png` 是亮暗全页截图，`docs/preview-tabcheck.png` / `docs/preview-tabcheck-dark.png` 是「对话」tab 修复的亮暗定点复核图。
+安装后可在浏览器打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查宿主半部是否激活。`docs/preview.html` 是 27 种配置组合的交互预览；`docs/preview-light.png` / `docs/preview-dark.png` 为亮暗全页截图。
 
 ## 回滚
 
@@ -139,4 +130,4 @@ node scripts/uninstall.mjs
 
 ## 目录收录
 
-`market/` 存放向 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 投稿的单文件 YAML、PR 正文与门槛自检表。收录后本插件才会出现在 DSH 插件市场的搜索结果里；仓库需为公开、带 `dsh-plugin` topic、且创建满 1 天。
+`market/` 存放向 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 投稿的单文件 YAML、PR 正文与门槛核对表。收录后本插件才会出现在 DSH 插件市场的搜索结果里；仓库需为公开、带 `dsh-plugin` topic、且创建满 1 天。

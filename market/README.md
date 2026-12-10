@@ -4,15 +4,9 @@
 
 ## 为什么需要这一步
 
-`dshmarket`（DSH 内置市场 bundle）读的是一份人工收录目录，不是实时 npm 搜索：
+DSH 插件市场读的是 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 维护的目录清单 `plugins.json`，不是实时 npm 搜索。收录方式只有一个：向该仓库提一个 PR，**只加一个 YAML 文件**。所以「在市场搜到」取决于该 PR 是否被合并。
 
-- `node_modules/dshmarket/lib/regions.js` → `CATALOG_OFFICIAL = 'https://awesome-dsh-plugin.com/plugins.json'`
-- 该 JSON 由 <https://github.com/awesome-dsh-plugin/awesome-dsh-plugin> 从 `data/plugins/*.yml` 生成
-- 收录方式：向该仓库提一个 PR，**只加一个 YAML 文件**
-
-所以「在插件市场搜到」取决于这个 PR 是否被合并，跟 GitHub 仓库本身是否公开是两件事。
-
-从 DSH 0.2.1 起，目录还提供 `/index.json` 给官方 Plugins → Discover 标签页；该索引只表达已发布到 npm 的条目。但 `contributing.md` 明确写了：**发布到 npm 是可选的，不影响收录**，GitHub 条目照样能从 `plugins.json` 安装。本插件选择 GitHub-only，不需要 npm 账号。
+发布到 npm 是可选的，不影响收录；本插件为 GitHub-only，不需要 npm 账号。
 
 ## 文件
 
@@ -26,38 +20,36 @@
 
 ## 门槛（对照官方 `contributing.md`）
 
-| 要求 | 状态 |
+| 要求 | 说明 |
 | --- | --- |
-| `package.json` 声明 `dsh.bundle`，根目录有 `cordis.patch.yml` | ✅ 只声明 `dsh.client` 会被拒 |
-| 仓库公开、有真实代码 | ✅ |
-| 仓库创建满 **1 天**（CI 查 `created_at`） | ⏳ 新仓库当天提 PR 会被 CI 拒 |
-| 仓库带 `dsh-plugin` topic | ⏳ 需在仓库 Settings 里加，或用 API 设置 |
-| `url` 为 `https://github.com/owner/repo` | ✅ |
-| `category` 属于允许值，本条目用 `ui` | ✅ |
-| `description.en` 必填、单行、以句号结尾 | ✅ |
-| `icon` / `tarball` 必须在 GitHub 托管；`icon` 为位图 | ✅ `assets/icon-180.png`（180×180 PNG） |
-| 一个 PR 最多 3 条、只加一个文件，不改生成的 README | ✅ |
-| 描述属实、分类贴切 | ✅ 描述已与代码逐条核对 |
-| 规则 7：纯依赖清单聚合包不收录 | ✅ 自带真实 UI 行为，非聚合包 |
-| 规则 8：依赖指向原作者 | ✅ 仅 `@deepseek-ai/*` peerDependencies |
-| 不在 YAML 里手写 `npm:` 字段 | ✅ 映射由 registry 自动采集 |
+| `package.json` 声明 `dsh.bundle`，根目录有 `cordis.patch.yml` | 只声明 `dsh.client` 会被拒 |
+| 仓库公开、有真实代码 | |
+| 仓库创建满 1 天 | CI 检查 `created_at` |
+| 仓库带 `dsh-plugin` topic | 在仓库 Settings 或 API 设置 |
+| `url` 为 `https://github.com/owner/repo` | |
+| `category` 属于允许值 | 本条目用 `ui` |
+| `description.en` 必填、单行、以句号结尾 | |
+| `icon` / `tarball` 必须在 GitHub 托管 | `icon` 用 `assets/icon-180.png`（180×180 PNG） |
+| 一个 PR 最多 3 条、只加一个文件 | 不改生成的 README |
+| 描述属实、分类贴切 | |
+| 非纯依赖清单聚合包 | 自带真实 UI 行为 |
+| 依赖指向原作者 | 仅 `@deepseek-ai/*` peerDependencies |
+| 不在 YAML 里手写 `npm:` 字段 | 映射由 registry 自动采集 |
 
-`description` 里若出现半角 `: ` 必须加引号，否则 YAML 会当成嵌套键；本条目已避开。YAML 里不要写注释。
+`description` 里若出现半角 `: ` 必须加引号，否则 YAML 会当成嵌套键；YAML 里不要写注释。
 
 ## 时间线
 
-1. **现在**：仓库推到 GitHub、设为 public、加 `dsh-plugin` topic。
-2. **创建满 24 小时后**：提收录 PR。
-3. **维护者人工审核**：核对描述与代码、分类、是否与现有条目重复。
-4. **合并后**：目录重新生成 `plugins.json` / 站点，DSH 市场下次拉取即可搜到。
-
-没有即时开关。任何声称「推上去就能在插件市场搜到」的说法都不成立。
+1. 仓库推到 GitHub、设为 public、加 `dsh-plugin` topic。
+2. 创建满 24 小时后：提收录 PR。
+3. 维护者人工审核：核对描述与代码、分类、是否与现有条目重复。
+4. 合并后：目录重新生成 `plugins.json`，DSH 市场下次拉取即可搜到。
 
 ## Token 安全
 
-- GitHub 自 2021-08 起禁用账号密码做 git / API 认证，**密码不能用**。
-- 需要 classic PAT，权限 `public_repo`（仓库私有则 `repo`）。
-- 只从环境变量 `DSH_GITHUB_TOKEN` 读取，**不写进任何文件、远程 URL 或日志**；用完到 <https://github.com/settings/tokens> 手动作废。
+- GitHub 已禁用账号密码做 git / API 认证，需要 classic PAT（权限 `repo`，用于创建仓库、设置 topic、推送、提 PR）。
+- 通过 `DSH_GITHUB_TOKEN_FILE` 指向本地文件读取；token 不进对话、不进命令参数、不进日志、不写 remote。
+- 用完到 <https://github.com/settings/tokens> 手动作废，并删除本地文件。
 - `.gitignore` 已排除 `.github-token*` 与 `*.log`。
 
 ## 命令
@@ -66,7 +58,7 @@
 # 1) 匿名预检（不需要 token，检查本地文件与仓库年龄/topic）
 node scripts/submit-market.mjs --check
 
-# 2) 今天：创建公开仓库 + push + 设置 topic（不要求仓库年龄）
+# 2) 创建公开仓库 + push + 设置 topic（不要求仓库年龄）
 DSH_GITHUB_TOKEN_FILE=<本地 token 文件> node scripts/submit-market.mjs --publish
 
 # 3) 仓库创建满 24h 后：提收录 PR

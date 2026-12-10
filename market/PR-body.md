@@ -24,7 +24,3 @@ It does not call any external service, does not read conversation content, local
 ```bash
 dsh plugin --profile desktop add github:PleasantGoat17/dsh-ore-ui
 ```
-
-## Verification / 验证
-
-`node scripts/selfcheck.mjs` covers 72 checks including CSS generation, config normalization, index injection idempotency, real DSH component selectors, client panel CSS, and market entry shape (`node scripts/submit-market.mjs --check`).
