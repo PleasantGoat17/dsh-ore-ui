@@ -111,6 +111,19 @@ check('composer dropdowns use aria-haspopup not trigger class', composerRules.in
 check('composer rules gated by intensity and borders', composerRules.includes(':is([data-ore-intensity="standard"],[data-ore-intensity="full"])') && composerRules.includes(':not([data-ore-borders="off"])'))
 check('composer does not rely on elevation-soft token', !composerRules.includes('--dsw-elevation-soft'))
 
+const sidebarRules = styleCss.slice(Math.max(0, styleCss.indexOf('侧栏真实结构 GgXflG_*')))
+check('sidebar rules target real module class', sidebarRules.includes('GgXflG_root') && sidebarRules.includes('button[class*="_newSession"]'))
+check('new session button has white text fallback', sidebarRules.includes('color: var(--ore-on-dark) !important') && sidebarRules.includes('button[class*="_newSession"] :is'))
+const fixStart = sidebarRules.indexOf('新会话按钮深底配')
+const fixEnd = sidebarRules.indexOf('html[data-ore-ui="on"]:is([data-ore-intensity', fixStart)
+const sessionTextFix = sidebarRules.slice(fixStart, fixEnd > fixStart ? fixEnd : sidebarRules.length)
+check('new session text fix is unconditional', sessionTextFix.includes('button[class*="_newSession"]') && !sessionTextFix.includes('[data-ore-intensity'))
+check('new session button has ore bevel', sidebarRules.includes('inset 0 2px 0 var(--ore-bevel-hi)') && sidebarRules.includes('0 2px 0 var(--ore-bevel-lo)'))
+check('sidebar nav selected uses accent bar', sidebarRules.includes('inset 3px 0 0 var(--ore-accent)'))
+check('sidebar rows use pixel radius', sidebarRules.includes('border-radius: var(--ore-radius) !important'))
+check('sidebar avoids slot-only selectors', !sidebarRules.includes('[data-slot="sidebar.brand'))
+check('sidebar rules avoid focus ring override', !sidebarRules.includes(':focus-visible'))
+
 const installer = readFileSync(join(root, 'scripts/install.mjs'), 'utf8')
 const uninstaller = readFileSync(join(root, 'scripts/uninstall.mjs'), 'utf8')
 check('installer uses official pnpm', installer.includes('plugin-cli.js') && installer.includes("'add'"))
@@ -118,6 +131,7 @@ check('installer backs up lockfile', installer.includes("'pnpm-lock.yaml'") || i
 check('uninstaller restores lockfile', uninstaller.includes('lockPath') && uninstaller.includes('.bak-ore-ui'))
 check('uninstaller removes tarball', uninstaller.includes('dsh-ore-ui-.*\\.tgz'))
 check('installer verifies four-way state', installer.includes('installState') && installer.includes('INCOMPLETE'))
+check('installer preserves other enabled bundles', installer.includes('preBundles') && installer.includes('restored bundles'))
 
 const host = readFileSync(join(root, 'index.js'), 'utf8')
 const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')

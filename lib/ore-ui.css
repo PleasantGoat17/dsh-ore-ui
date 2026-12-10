@@ -165,3 +165,49 @@ html[data-ore-ui="on"] [data-composer-card] button[aria-haspopup]:not([class*="_
   height: 28px;
 }
 
+/* 侧栏真实结构 GgXflG_* / Xp9Tqq_* CSS Modules
+   data-slot=sidebar 是插槽注册名 不是 DOM 属性 只能按类名定位 */
+html[data-ore-ui="on"] :is([class*="GgXflG_root"],[data-slot="sidebar"]) { box-shadow: inset -2px 0 0 var(--ore-border) }
+
+/* 新会话按钮深底配 label-primary 深字 统一白字兜底 不依赖强度与边框开关 */
+html[data-ore-ui="on"] button[class*="_newSession"],
+html[data-ore-ui="on"] button[class*="_newSession"] :is(span,div,strong,b,em,small,label,p,svg) {
+  color: var(--ore-on-dark) !important;
+}
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]):not([data-ore-borders="off"]) button[class*="_newSession"] {
+  background: var(--ore-btn) !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -4px 0 var(--ore-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] button[class*="_newSession"]:hover:not(:disabled) { background: var(--ore-btn-hover) !important }
+
+/* 导航项与图标按钮 像素小圆角 选中态灰底加绿左条 */
+html[data-ore-ui="on"] :is(button[class*="_panelRow"],button[class*="_iconButton"],[class*="_projectRow"],[class*="_sessionRow"],[class*="_searchResultRow"]) {
+  border-radius: var(--ore-radius) !important;
+}
+html[data-ore-ui="on"] button[class*="_panelRow"]:hover,
+html[data-ore-ui="on"] button[class*="_iconButton"]:hover { background: var(--ore-sidebar-hover) !important }
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]) :is(
+  button[class*="_panelRow"][class*="_panelActive"],
+  button[class*="_panelRow"][aria-current="page"],
+  button[class*="_panelRow"][aria-expanded="true"],
+  [class*="_sessionRow"][class*="_selected"],
+  [class*="_searchResultRow"][class*="_selected"],
+  [role="treeitem"][aria-selected="true"]
+) {
+  background: var(--ore-sidebar-active) !important;
+  box-shadow: inset 3px 0 0 var(--ore-accent) !important;
+}
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]) [class*="_footArea"] {
+  border-top: 2px solid var(--ore-border);
+  padding-top: 6px;
+}
+html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandName"] { font-weight: 700; letter-spacing: .12em }
+html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"] { position: relative }
+html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"]::after {
+  content: ""; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px;
+  background: var(--ore-accent); box-shadow: 0 0 0 1px var(--ore-border);
+}
+
+

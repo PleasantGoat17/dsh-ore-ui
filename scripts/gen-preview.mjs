@@ -123,6 +123,21 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .CHtLlW_primary:disabled{opacity:.4;cursor:default}
 .MMNJpq_trigger,.ciNVKW_trigger{height:28px;border:none;border-radius:var(--dsw-radius-sm);background:0 0;color:var(--dsw-alias-label-secondary);display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 8px;font-size:13px;cursor:pointer}
 .cc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+/* 侧栏验证 复刻 Sidebar / Rows CSS Modules 原生外观 修复前深底深字 */
+.sc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
+.sc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
+.sc-side{width:260px;background:var(--ore-sidebar);padding:12px 10px}
+.sc-brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;padding:4px 6px 12px;color:var(--dsw-alias-label-primary)}
+.sc-brandmark{width:22px;height:22px;border-radius:6px;background:var(--ore-accent);display:inline-block}
+.sc-badge{font-size:10px;letter-spacing:.08em;background:#1e1e1f;color:#fff;padding:2px 5px}
+.GgXflG_newSession{box-sizing:border-box;border:.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-button-elevated-fill);height:38px;color:var(--dsw-alias-label-primary);display:flex;justify-content:center;align-items:center;gap:6px;margin:0 2px 12px;padding:8px 12px;font-size:14px;font-weight:500;cursor:pointer;width:calc(100% - 4px)}
+.GgXflG_panelRow{box-sizing:border-box;border-radius:var(--dsw-radius-md);min-height:36px;color:var(--dsw-alias-label-primary);background:0 0;border:none;display:flex;align-items:center;gap:8px;margin:0 2px;padding:7px 8px;font:inherit;font-size:13px;text-align:left;cursor:pointer;width:calc(100% - 4px)}
+.GgXflG_panelRow.GgXflG_panelActive{background:var(--dsw-alias-interactive-bg-hover)}
+.sc-label{padding:8px 8px 4px;font-size:11px;color:var(--ore-t3);letter-spacing:.08em}
+.Xp9Tqq_projectRow,.Xp9Tqq_sessionRow{border-radius:var(--dsw-radius-md);padding:0 8px;display:flex;align-items:center;gap:6px;height:32px;color:var(--dsw-alias-label-primary);font-size:13px}
+.Xp9Tqq_sessionRow.Xp9Tqq_selected{background:var(--dsw-alias-interactive-bg-hover)}
+.sc-foot{border-top:1px solid var(--dsw-alias-border-l2);margin-top:10px;padding-top:8px}
+.sc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 ${PANEL_CSS}
 </style>
 </head>
@@ -251,6 +266,25 @@ ${PANEL_CSS}
           </div>
         </div>
         <div class="cc-note">卡片是 2px 圆角 + 黑硬描边 + 内斜面；加号灰方块；发送绿方块与灰禁用方块；两个下拉灰方块描边；占位文字仍为浅灰</div>
+      </div>
+      <div class="sc" id="sidebarcheck">
+        <h4>侧栏验证 新会话白字可读 导航绿条 行像素圆角</h4>
+        <div class="sc-side GgXflG_root">
+          <div class="sc-brand"><span class="sc-brandmark GgXflG_brandMark"></span><span class="GgXflG_brandName">deepseek</span><span class="sc-badge">HARNESS</span></div>
+          <button type="button" class="GgXflG_newSession">⊕ <span>新会话</span></button>
+          <div>
+            <button type="button" class="GgXflG_panelRow GgXflG_panelActive" aria-current="page">✧ 插件</button>
+            <button type="button" class="GgXflG_panelRow">◷ 自动化任务</button>
+            <button type="button" class="GgXflG_panelRow">▦ 更多</button>
+          </div>
+          <div class="sc-label">工作区</div>
+          <div class="Xp9Tqq_projectRow" role="treeitem">📁 BRAni</div>
+          <div class="Xp9Tqq_sessionRow Xp9Tqq_selected" role="treeitem" aria-selected="true">拔刀剑冲刺按空格卡空中...</div>
+          <div class="Xp9Tqq_sessionRow" role="treeitem">攻击动画后切第一人称</div>
+          <div class="Xp9Tqq_projectRow" role="treeitem">📁 BRBlade</div>
+          <div class="sc-foot GgXflG_footArea"><button type="button" class="GgXflG_panelRow">··· 更多</button></div>
+        </div>
+        <div class="sc-note">「新会话」应是深灰底白字清晰可读；「插件」选中项灰底加绿左条；分组与会话行 2px 圆角；底部分区有硬分隔线</div>
       </div>
     </div>
     <div class="composer" data-slot="conversation.composer">

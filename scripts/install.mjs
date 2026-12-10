@@ -26,6 +26,9 @@ for (const path of [pkgPath, patchPath, lockPath]) {
   }
 }
 
+// 官方 add 会按自己认识的已装包重建 bundles，先记下原有条目
+const preBundles = (((JSON.parse(readFileSync(pkgPath, 'utf8')).dsh || {}).profile || {}).bundles) || []
+
 const version = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')).version
 const tgzName = `dsh-ore-ui-${version}.tgz`
 const pack = spawnSync('npm', ['pack', '--silent'], {
@@ -81,6 +84,13 @@ pkg.dsh = pkg.dsh || {}
 pkg.dsh.profile = pkg.dsh.profile || {}
 const bundles = pkg.dsh.profile.bundles || []
 if (!bundles.includes('dsh-ore-ui')) bundles.push('dsh-ore-ui')
+// 只补回依赖仍在的条目，用户主动禁用的包不会被强行加回
+const deps = pkg.dependencies || {}
+const restored = preBundles.filter(name => name !== 'dsh-ore-ui' && !bundles.includes(name) && !!deps[name])
+if (restored.length) {
+  bundles.push(...restored)
+  console.log('restored bundles', restored.join(', '))
+}
 pkg.dsh.profile.bundles = bundles
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
 console.log('bundles', bundles.join(', '))
