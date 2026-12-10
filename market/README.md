@@ -66,13 +66,16 @@
 # 1) 匿名预检（不需要 token，检查本地文件与仓库年龄/topic）
 node scripts/submit-market.mjs --check
 
-# 2) 推送主仓库（由调用方在会话里用 git 完成，脚本不碰主仓库）
-# 3) 正式投稿（需要 token）
-export DSH_GITHUB_TOKEN=<classic PAT>
-node scripts/submit-market.mjs
+# 2) 今天：创建公开仓库 + push + 设置 topic（不要求仓库年龄）
+DSH_GITHUB_TOKEN_FILE=<本地 token 文件> node scripts/submit-market.mjs --publish
+
+# 3) 仓库创建满 24h 后：提收录 PR
+DSH_GITHUB_TOKEN_FILE=<本地 token 文件> node scripts/submit-market.mjs
 ```
 
-脚本会：设置 topic → fork 目录仓库 → 在分支 `add/dsh-ore-ui` 上写那一个 YAML → 开 PR → 打印 PR 链接。
+token 也支持 `DSH_GITHUB_TOKEN` 环境变量，但**推荐用 `DSH_GITHUB_TOKEN_FILE` 指向本地文件**：token 不进对话、不进命令参数、不进日志、不写 remote。脚本通过 `GIT_CONFIG_*` 注入 `http.extraHeader` 完成 push，`origin` 始终保持无凭据的干净 URL。
+
+`--publish` 会创建公开仓库（若尚不存在）、推送 `main`、设置 topic；正式投稿模式会设置 topic → fork 目录仓库 → 在分支 `add/dsh-ore-ui` 上写那一个 YAML → 开 PR → 打印 PR 链接。
 
 ## 如果被拒
 

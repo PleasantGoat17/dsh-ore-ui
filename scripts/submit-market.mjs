@@ -8,6 +8,7 @@
  * GitHub 自 2021-08 起禁用账号密码认证，classic PAT 需 public_repo（私有仓库需 repo）。
  */
 import { readFileSync, existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -21,7 +22,9 @@ const ENTRY_PATH = `data/plugins/${ENTRY_NAME}`
 const BRANCH = 'add/dsh-ore-ui'
 const API = 'https://api.github.com'
 const CHECK_ONLY = process.argv.includes('--check')
-const TOKEN = process.env.DSH_GITHUB_TOKEN || ''
+const PUBLISH_ONLY = process.argv.includes('--publish')
+const TOKEN_FILE = process.env.DSH_GITHUB_TOKEN_FILE || ''
+const TOKEN = process.env.DSH_GITHUB_TOKEN || (TOKEN_FILE && existsSync(TOKEN_FILE) ? readFileSync(TOKEN_FILE, 'utf8').trim() : '')
 
 let failures = 0
 function check(label, ok, detail) {
@@ -113,7 +116,69 @@ async function remoteChecks() {
   check('catalog entry is free (HTTP 404)', existing.status === 404, `HTTP ${existing.status}`)
 }
 
-/* ---------- 正式投稿 ---------- */
+/* ---------- 发布主仓库（今天做，不需要仓库年龄） ---------- */
+async function publish() {
+  if (!TOKEN) {
+    console.error('\n需要 DSH_GITHUB_TOKEN 或 DSH_GITHUB_TOKEN_FILE（classic PAT，public_repo 权限）。密码不能用于 GitHub API。')
+    process.exit(1)
+  }
+  const me = (await gh('/user')).data?.login
+  if (!me) { console.error('token 无效或权限不足'); process.exit(1) }
+  note('authenticated as', me)
+  if (me.toLowerCase() !== OWNER.toLowerCase()) {
+    console.error(`token 属于 ${me}，不是 ${OWNER}，拒绝推送`)
+    process.exit(1)
+  }
+
+  const existing = await gh(`/repos/${OWNER}/${REPO}`)
+  if (existing.status === 404) {
+    const created = await gh('/user/repos', {
+      method: 'POST',
+      body: {
+        name: REPO,
+        description: 'Ore UI style theme plugin for DeepSeek Harness (DSH NEXT).',
+        homepage: `https://github.com/${OWNER}/${REPO}#readme`,
+        private: false, has_issues: true, has_wiki: false, has_projects: false, auto_init: false,
+      },
+    })
+    check('repository created', created.ok, `HTTP ${created.status}`)
+    if (!created.ok) { console.error(JSON.stringify(created.data).slice(0, 400)); process.exit(1) }
+  } else {
+    note('repository', 'already exists, skip creation')
+  }
+
+  // token 通过 GIT_CONFIG_* 注入 http.extraHeader：不进命令行参数、不写 remote、不落盘
+  const env = {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: '0',
+    GCM_INTERACTIVE: 'Never',
+    GIT_CONFIG_COUNT: '2',
+    GIT_CONFIG_KEY_0: 'http.extraHeader',
+    GIT_CONFIG_VALUE_0: `AUTHORIZATION: bearer ${TOKEN}`,
+    GIT_CONFIG_KEY_1: 'credential.helper',
+    GIT_CONFIG_VALUE_1: '',
+  }
+  try {
+    const out = execFileSync('git', ['push', 'origin', 'main'], {
+      cwd: root, env, encoding: 'utf8', timeout: 180000, stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    check('git push origin main', true)
+    if (out && out.trim()) note('git', out.trim().slice(0, 200))
+  } catch (error) {
+    check('git push origin main', false, (error.stderr || error.message || '').toString().slice(0, 300))
+    process.exit(1)
+  }
+
+  const topics = await gh(`/repos/${OWNER}/${REPO}/topics`, {
+    method: 'PUT',
+    body: { names: ['dsh-plugin', 'dsh', 'deepseek-harness', 'ore-ui', 'minecraft', 'theme'] },
+  })
+  check('topics set', topics.ok, `HTTP ${topics.status}`)
+  console.log('\nrepository:', `https://github.com/${OWNER}/${REPO}`)
+  console.log('next: after 24h, run  DSH_GITHUB_TOKEN_FILE=<file> node scripts/submit-market.mjs')
+}
+
+/* ---------- 正式投稿（满 24h 后做） ---------- */
 async function submit(yml) {
   if (!TOKEN) {
     console.error('\n需要 DSH_GITHUB_TOKEN（classic PAT，public_repo 权限）。密码不能用于 GitHub API。')
@@ -183,10 +248,12 @@ async function submit(yml) {
 }
 
 const yml = localChecks()
-await remoteChecks()
+if (!PUBLISH_ONLY) await remoteChecks()
 if (CHECK_ONLY) {
   console.log('\n' + (failures ? `PRECHECK FAILED ${failures}` : 'PRECHECK OK (local + anonymous remote)'))
   if (failures) process.exit(1)
+} else if (PUBLISH_ONLY) {
+  await publish()
 } else {
   if (failures) {
     console.error(`\n预检未通过（${failures} 项），先修复再投稿。`)
