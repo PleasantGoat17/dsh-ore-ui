@@ -1,16 +1,108 @@
-MIT License
+Ore UI Enhancements for DeepSeek Harness
+Custom Source-Available License v1.0
 
 Copyright (c) 2026 PleasantGoat17
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+================================================================================
+中文说明（以本中文条款为准）
+================================================================================
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+一、允许的用途
+
+在遵守本协议全部条款的前提下，任何人可以免费：
+
+1. 使用本软件，包括在个人或组织内部的生产环境中使用；
+2. 复制、修改本软件的源代码；
+3. 分发本软件的原始副本或修改后的副本；
+4. 将本软件打包进自己的项目或分发渠道。
+
+二、必须通知作者的义务
+
+以下两种情形，必须事先通过 GitHub Issue 或仓库作者公开的联系方式通知作者，
+并取得作者的书面确认（含 GitHub Issue 回复、邮件等可留存记录的形式）：
+
+1. 二次开发：基于本软件源代码进行修改、衍生、重写、拆分、合并，
+   形成新的作品或新的发行版本（无论是否公开发布）。
+
+2. 商业使用：将本软件（含其修改版本、衍生版本）用于任何直接或间接
+   获取经济利益的场景，包括但不限于：随付费产品分发、作为付费服务的一部分、
+   用于商业外包交付、在应用商店或插件市场以付费形式上架、
+   在商业产品中作为依赖引入。
+
+通知内容应至少包含：使用方名称、联系方式、使用场景说明、是否分发以及分发渠道。
+
+三、保留声明
+
+1. 本软件的全部副本、修改版本、衍生版本，必须完整保留本协议原文，
+   不得删除、修改或隐藏本协议与版权声明。
+2. 修改版本与衍生版本必须在显著位置注明：来源于本仓库及其原始地址
+   <https://github.com/PleasantGoat17/dsh-ore-ui>，并说明已做修改。
+3. 不得使用原作者的名义为本软件的任何修改版本或衍生版本背书。
+
+四、商标与名称
+
+本协议不授予任何商标、商品名称、品牌标识的使用许可。
+未经作者书面许可，不得以本仓库名称或作者名义进行宣传、推广或暗示官方关联。
+
+五、免责声明
+
+本软件按"现状"提供，不附带任何明示或默示的担保，包括但不限于
+对适销性、特定用途适用性和非侵权性的担保。在任何情况下，
+作者或版权持有人均不对因本软件或本软件的使用或其他交易所产生的
+任何索赔、损害或其他责任负责，无论是在合同诉讼、侵权行为还是其他方面。
+
+六、协议终止
+
+违反本协议任一条款的，本协议授予的全部权利立即自动终止。
+终止后应立即停止使用与分发本软件及其衍生版本，并删除全部副本。
+
+================================================================================
+ENGLISH (for reference; the Chinese terms above prevail)
+================================================================================
+
+1. PERMITTED USE
+
+Subject to full compliance with this License, everyone is free to:
+use the Software, including in production within personal or organizational
+settings; copy and modify the source code; distribute original or modified
+copies; and bundle the Software into their own projects or channels.
+
+2. MANDATORY NOTIFICATION
+
+You MUST notify the author in advance, via a GitHub Issue or the author's
+publicly listed contact, and obtain written acknowledgement (a GitHub Issue
+reply or email is sufficient), in either of the following cases:
+
+  (a) Derivative development: modifying, deriving from, rewriting, splitting,
+      or merging the source code to produce a new work or a new release,
+      whether or not it is publicly distributed.
+
+  (b) Commercial use: using the Software (including modified or derived
+      versions) in any context that directly or indirectly yields economic
+      benefit, including but not limited to shipping it with a paid product,
+      using it as part of a paid service, delivering it under a commercial
+      contract, listing it for a fee in an app store or plugin marketplace,
+      or including it as a dependency of a commercial product.
+
+The notice must state at least: the name of the user, contact details,
+intended use, whether it will be distributed, and the distribution channel.
+
+3. ATTRIBUTION
+
+All copies, modifications, and derivative works must retain this License in
+full, without removal, alteration, or concealment of the License or copyright
+notice. Derivative works must prominently state that they originate from this
+repository <https://github.com/PleasantGoat17/dsh-ore-ui> and describe what was
+changed. You may not use the original author's name to endorse any modified or
+derived version.
+
+4. TRADEMARKS
+
+No trademark, trade name, or branding rights are granted. You may not promote
+or imply official affiliation using this repository's name or the author's name
+without prior written permission.
+
+5. DISCLAIMER OF WARRANTY
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -19,3 +111,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+6. TERMINATION
+
+Any violation of these terms immediately and automatically terminates all
+rights granted here. Upon termination you must stop using and distributing the
+Software and all derivative works, and delete all copies.

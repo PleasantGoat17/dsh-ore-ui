@@ -20,6 +20,19 @@ for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'lib/theme.j
 
 const css = theme.buildCss(theme.DEFAULTS)
 check('css non-empty', css.length > 10000, css.length)
+
+/* 预览页会直接截图发到公开仓库 文案必须是中性占位 不能出现真实项目/会话/路径 */
+const previewSource = readFileSync(join(root, 'scripts/gen-preview.mjs'), 'utf8')
+const leakPatterns = [
+  ['windows user path', /C:[\\/]Users[\\/]/],
+  ['repo owner handle', /PleasantGoat/i],
+  ['private svn host', /192\.168\./],
+  ['private repo name', /BRZB|\bBRBlade\b|\bBRAni\b|BRMite/],
+  ['private session titles', /拔刀剑|刀光系统适配|弓附魔机制排查/],
+]
+for (const [name, re] of leakPatterns) {
+  check('preview copy leaks no ' + name, !re.test(previewSource))
+}
 check('runtime css carries component matrix', css.includes('stroke-dasharray=') && css.includes('::-webkit-scrollbar-thumb') && css.includes('background: #8c8d90'))
 check('css has token override', css.includes('--dsw-alias-bg-base:var(--ore-bg-base)'))
 check('css has dark block', css.includes('body[data-ds-dark-theme]{--ore-bg-base'))
@@ -125,8 +138,15 @@ check('sidebar rows use pixel radius', sidebarRules.includes('border-radius: var
 check('sidebar avoids slot-only selectors', !sidebarRules.includes('[data-slot="sidebar.brand'))
 check('sidebar rules avoid global focus ring override', !/html\[data-ore-ui="on"\] :focus-visible\s*\{[^}]*outline/.test(sidebarRules))
 
-check('standard scrollbar props reset to auto', styleCss.includes('scrollbar-width: auto; scrollbar-color: auto') && !styleCss.includes('scrollbar-width: thin'))
-check('webkit scrollbar rules are forced', styleCss.includes('::-webkit-scrollbar-thumb {') && styleCss.includes('border-radius: 0 !important') && styleCss.includes('width: 10px !important'))
+/* DSH 原生全局 scrollbar-width:none 隐藏滚动条 插件不能再改回 auto
+   否则浅色容器上所有隐藏滚动条复活 深色轨道直接变成大块黑条 */
+check('scrollbar runtime stays hidden by default', !/html\[data-ore-ui="on"\]\s*\{[^}]*scrollbar-width:\s*auto/.test(styleCss))
+check('webkit scrollbar keeps native width', styleCss.includes('::-webkit-scrollbar { width: 8px !important') && !styleCss.includes('width: 10px !important'))
+check('scrollbar track is not painted dark', !/::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-deep\)/.test(styleCss))
+check('scrollbar track uses translucent token', /::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-b2\)/.test(styleCss))
+check('scrollbar thumb keeps ore bevel', /::-webkit-scrollbar-thumb\s*\{[^}]*inset 0 1px 0 #ffffff/.test(styleCss))
+check('scrollbar thumb uses ore scroll token', /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-scroll\) !important/.test(styleCss))
+check('sidebar foot area drops the black border', /\[class\*="_footArea"\]\s*\{[^}]*border-top: 0/.test(styleCss))
 check('dsh scrollbar vars aligned', css.includes('--dsh-scrollbar-width:10px') && css.includes('--dsh-scrollbar-thumb-border:2px'))
 check('harness badge fixed for dark theme', styleCss.includes('svg rect[fill="currentColor"][x="129.348"]') && styleCss.includes('svg path[fill="var(--dsw-alias-label-primary-inverted)"]'))
 
@@ -179,6 +199,19 @@ check('fixed-size icon boxes keep their size', subPageRules.includes('.ksE2Aa_ro
 check('sub page strokes respect intensity', subPageRules.includes(':is([data-ore-intensity="standard"],[data-ore-intensity="full"])'))
 check('sub page strokes respect borders switch', subPageRules.includes(':not([data-ore-borders="off"])'))
 check('sub page rules avoid invented tokens', !/var\(--ore-line\)/.test(styleCss))
+
+/* 会话主界面 header 页签 真实前缀 _8YkAhG_ */
+const viewTabRules = styleCss.slice(Math.max(0, styleCss.indexOf('会话主界面 header 页签')))
+check('view tabs target real prefix', viewTabRules.includes('._8YkAhG_tab') && viewTabRules.includes('._8YkAhG_viewTabs'))
+check('view tab underline is removed', /\._8YkAhG_tabActive::after\s*\{\s*display: none !important/.test(viewTabRules))
+check('view tab active uses ore accent face', /\._8YkAhG_tabActive\s*\{[^}]*background: var\(--ore-accent\) !important/.test(viewTabRules))
+check('view tab active has ore bevel', /\._8YkAhG_tabActive\s*\{[^}]*inset 0 2px 0 var\(--ore-accent-hi\)/.test(viewTabRules))
+
+/* 滚动到底部按钮 原生 corner-shape round 纯圆 */
+const toBottomRules = styleCss.slice(Math.max(0, styleCss.indexOf('滚动到底部的浮动按钮')))
+check('to bottom button targets real prefix', toBottomRules.includes('._2XswEq_toBottom'))
+check('to bottom button drops the pill radius', /\._2XswEq_toBottom\s*\{[^}]*corner-shape: square !important/.test(toBottomRules))
+check('to bottom button is squared', /\._2XswEq_toBottom\s*\{[^}]*border-radius: var\(--ore-radius\) !important/.test(toBottomRules))
 check('ore ui checkbox off is solid gray',
   /background: #8c8d90 !important/.test(componentRules) && /2px 2px 0 var\(--ore-deep\)/.test(componentRules))
 check('ore ui range slider', styleCss.includes('::-webkit-slider-runnable-track') && styleCss.includes('linear-gradient(90deg, var(--ore-accent)') && styleCss.includes('::-webkit-slider-thumb'))
@@ -186,10 +219,10 @@ check('range unfilled track is light gray', /linear-gradient\(90deg, var\(--ore-
 check('range fill driven by css variable', client.includes("setProperty('--ore-range'") && client.includes('syncRange(el)') && client.includes('syncRange(range)'))
 check('ore ui select styled', styleCss.includes('select {') && styleCss.includes('background-position: right 4px center'))
 check('select uses light face and dark text', /select\s*\{[^}]*background: var\(--ore-btn-disabled\) !important; color: var\(--ore-on-light\)/.test(styleCss))
-check('scrollbar thumb is light on dark track',
-  /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-btn-disabled\) !important/.test(styleCss) &&
-  /::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-deep\)/.test(styleCss))
-check('scrollbar thumb has bevel', styleCss.includes('::-webkit-scrollbar-thumb {') && styleCss.includes('inset 0 2px 0 #ffffff'))
+check('scrollbar track stays light behind thumb',
+  /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-scroll\) !important/.test(styleCss) &&
+  !/::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-deep\)/.test(styleCss))
+check('scrollbar thumb has bevel', styleCss.includes('::-webkit-scrollbar-thumb {') && styleCss.includes('inset 0 1px 0 #ffffff'))
 check('slider track is segmented into 10 cells', /repeating-linear-gradient\(90deg, transparent 0 calc\(10% - 2px\)/.test(styleCss))
 check('slider focus rings thumb only', styleCss.includes('input[type="range"]:focus-visible::-webkit-slider-thumb') && styleCss.includes('outline: none !important'))
 check('slider disabled track is all grey', styleCss.includes('input[type="range"]:disabled::-webkit-slider-runnable-track') && styleCss.includes('#8c8d90 calc(10% - 2px) 10%'))

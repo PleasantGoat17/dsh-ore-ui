@@ -6,7 +6,8 @@
 
 **English:** Restyles DeepSeek Harness after Minecraft Bedrock's Ore UI — neutral grey panels, double hard outlines, pixel corners and a green accent — applied through DSH design tokens without patching the application itself.
 
-- 仓库：<https://github.com/PleasantGoat17/dsh-ore-ui> · 许可：MIT · 目录分类：`ui` (UI Enhancements)
+- 仓库：<https://github.com/PleasantGoat17/dsh-ore-ui> · 目录分类：`ui` (UI Enhancements)
+- 许可：自定义源码可见协议 —— **二次开发或商用必须事先通知作者并取得确认**，详见 [LICENSE](LICENSE)
 - 暗色预览：[docs/preview-dark.png](docs/preview-dark.png)
 
 ## 视觉映射
@@ -141,3 +142,14 @@ node scripts/uninstall.mjs
 ## 目录收录
 
 `market/` 存放向 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 投稿的单文件 YAML、PR 正文与门槛核对表。收录后本插件才会出现在 DSH 插件市场的搜索结果里；仓库需为公开、带 `dsh-plugin` topic、且创建满 1 天。
+
+## 许可
+
+本项目采用**自定义源码可见协议**（非 MIT）。个人非商业使用、复制、修改与分发均免费；但以下两种情形**必须事先通知作者并取得书面确认**（GitHub Issue 回复或邮件均可作为记录）：
+
+1. **二次开发** —— 基于本项目源码做修改、衍生、重写、拆分或合并，形成新作品或新发行版本，无论是否公开发布；
+2. **商业使用** —— 将本项目或其衍生版本用于任何直接或间接获取经济利益的场景，包括随付费产品分发、作为付费服务的一部分、商业外包交付、在应用商店或插件市场以付费形式上架、作为商业产品依赖引入。
+
+通知内容至少包含使用方名称、联系方式、使用场景、是否分发及分发渠道。衍生作品需保留协议原文并注明来源仓库；协议不授予商标或品牌使用权。
+
+完整条款见 [LICENSE](LICENSE)。

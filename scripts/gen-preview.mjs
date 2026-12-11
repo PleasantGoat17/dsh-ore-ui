@@ -168,6 +168,10 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .cm-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 /* 二级页面验证区 用真实类名承载结构 让插件规则能命中 */
 .sp-row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.hv-row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.hv-head{width:420px;background:#f4f6f9;color:#1e1e1f;padding:8px 10px 0;font-size:12px}
+._8YkAhG_headerLeading{margin-bottom:6px}
+._2XswEq_toBottom{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit}
 .sp-vn{width:420px;background:#242425;border:2px solid #1e1e1f;display:flex;flex-direction:column;overflow:hidden}
 .sp-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;color:#fff;font-size:12px}
 .sp-head button{background:#48494a;color:#fff;border:2px solid #1e1e1f;padding:2px 8px;cursor:pointer;font:inherit;font-size:11px;border-radius:0}
@@ -219,13 +223,13 @@ ${PANEL_CSS}
   <aside class="sidebar" data-slot="sidebar">
     <div class="brand"><span class="brand-mark" data-slot="sidebar.brand.mark"></span><span data-slot="sidebar.brand.name">DeepSeek Harness</span></div>
     <div class="side-label" data-slot="sidebar.workspaces">工作区</div>
-    <div class="side-item active" data-slot="sidebar.workspaces"><span class="side-dot"></span>default-workspace</div>
-    <div class="side-item"><span class="side-dot"></span>BRBlade</div>
-    <div class="side-item"><span class="side-dot"></span>BRAni</div>
+    <div class="side-item active" data-slot="sidebar.workspaces"><span class="side-dot"></span>demo-workspace</div>
+    <div class="side-item"><span class="side-dot"></span>示例项目 A</div>
+    <div class="side-item"><span class="side-dot"></span>示例项目 B</div>
     <div class="side-label">会话</div>
-    <div class="side-item">刀光系统适配</div>
+    <div class="side-item">界面样式调整</div>
     <div class="side-item active">Ore UI 风格讨论</div>
-    <div class="side-item">弓附魔机制排查</div>
+    <div class="side-item">组件状态梳理</div>
     <div class="side-footer" data-slot="sidebar.footer.action"><div class="side-item">设置</div><div class="side-item">插件</div></div>
   </aside>
   <main class="main">
@@ -342,10 +346,10 @@ ${PANEL_CSS}
             <button type="button" class="GgXflG_panelRow">▦ 更多</button>
           </div>
           <div class="sc-label">工作区</div>
-          <div class="Xp9Tqq_projectRow" role="treeitem">📁 BRAni</div>
-          <div class="Xp9Tqq_sessionRow Xp9Tqq_selected" role="treeitem" aria-selected="true">拔刀剑冲刺按空格卡空中...</div>
-          <div class="Xp9Tqq_sessionRow" role="treeitem">攻击动画后切第一人称</div>
-          <div class="Xp9Tqq_projectRow" role="treeitem">📁 BRBlade</div>
+          <div class="Xp9Tqq_projectRow" role="treeitem">📁 示例项目 B</div>
+          <div class="Xp9Tqq_sessionRow Xp9Tqq_selected" role="treeitem" aria-selected="true">界面样式调整的会话...</div>
+          <div class="Xp9Tqq_sessionRow" role="treeitem">组件状态梳理会话</div>
+          <div class="Xp9Tqq_projectRow" role="treeitem">📁 示例项目 A</div>
           <div class="sc-foot GgXflG_footArea"><button type="button" class="GgXflG_panelRow">··· 更多</button></div>
         </div>
         <div class="sc-note">「新会话」应是深灰底白字清晰可读；「插件」选中项灰底加绿左条；分组与会话行 2px 圆角；底部分区有硬分隔线</div>
@@ -452,6 +456,25 @@ ${PANEL_CSS}
           </div>
         </div>
         <div class="cm-note">设置弹窗应是硬描边方角面板、左侧导航选中项带绿色左条、顶部按钮是深灰斜面；插件页两个页签应是分段选择器（容器灰底 + 选中项纯绿白字，不应出现白色药丸指示器双影）；插件图标容器保持 40x40 不涨尺寸，图标在容器里水平垂直都居中。</div>
+      </div>
+
+      <div class="compc" id="headerviewcheck">
+        <h4>会话 header 页签 _8YkAhG_ / 滚动到底部 _2XswEq_</h4>
+        <div class="hv-row">
+          <div class="hv-head _8YkAhG_header">
+            <div class="_8YkAhG_headerLeading">会话标题示例文本</div>
+            <div class="_8YkAhG_tabs">
+              <div class="_8YkAhG_viewTabs">
+                <button type="button" class="_8YkAhG_tab _8YkAhG_tabActive"><span class="_8YkAhG_tabLabel">对话</span></button>
+                <button type="button" class="_8YkAhG_tab"><span class="_8YkAhG_tabLabel">轨迹</span></button>
+                <button type="button" class="_8YkAhG_tab"><span class="_8YkAhG_tabLabel">上下文</span></button>
+              </div>
+              <button type="button" class="_8YkAhG_viewsMore">…</button>
+            </div>
+          </div>
+          <button type="button" class="_2XswEq_toBottom"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div class="cm-note">页签应是方块胶囊：选中项为纯绿底白字带斜面，未选中为透明底灰字，hover 出灰底；原生那条绿色下划线（_8YkAhG_tabActive::after）必须消失，不能和方块叠成两层。右侧更多按钮同样是方角。滚动到底部按钮应为方角斜面深灰块，不能是原生纯圆形（corner-shape round + border-radius 100px）。</div>
       </div>
     </div>
     <div class="composer" data-slot="conversation.composer">

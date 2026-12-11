@@ -4,21 +4,18 @@ html[data-ore-ui="on"] #root { background: var(--ore-bg-base) }
 html[data-ore-ui="on"] ::selection { background: var(--ore-accent); color: var(--ore-on-dark) }
 /* 焦点环交给 DSH 原生内缩 outline 颜色由 --dsw-focus-ring-color 控制 */
 
-/* 滚动条按 Ore UI 组件规范：深色轨道 + 浅灰方块滑块 + 黑硬描边
-   滑块固定 gray-30 浅灰不随主题变化，斜面必须固定白高光灰阴影，否则暗色 token 会把高光反过来压暗 */
-html[data-ore-ui="on"] { scrollbar-width: auto; scrollbar-color: auto }
-html[data-ore-ui="on"] ::-webkit-scrollbar { width: 10px !important; height: 10px !important; background: var(--ore-deep) !important }
-html[data-ore-ui="on"] ::-webkit-scrollbar-track {
-  margin-block: 0 !important; background: var(--ore-deep) !important;
-  box-shadow: inset 0 0 0 2px var(--ore-border) !important;
-}
+/* 滚动条 Ore UI 样式：浅色轨道 + 灰方块滑块
+   DSH 原生用 scrollbar-width:none 隐藏滚动条 这里不能整站改回 auto
+   否则所有隐藏滚动条都会复活 浅容器上就会出现大块黑条 */
+html[data-ore-ui="on"] ::-webkit-scrollbar { width: 8px !important; height: 8px !important; background: transparent !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-track { margin-block: 2px !important; background: var(--ore-b2) !important }
 html[data-ore-ui="on"] ::-webkit-scrollbar-thumb {
-  background: var(--ore-btn-disabled) !important; background-clip: padding-box !important;
-  border: 2px solid var(--ore-border) !important; border-radius: 0 !important;
-  box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #8c8d90 !important;
+  background: var(--ore-scroll) !important; background-clip: padding-box !important;
+  border: 1px solid var(--ore-border) !important; border-radius: 0 !important;
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 var(--ore-lo) !important;
 }
-html[data-ore-ui="on"] ::-webkit-scrollbar-thumb:hover { background-color: #ffffff !important }
-html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: var(--ore-deep) !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-thumb:hover { background-color: var(--ore-scroll-hover) !important }
+html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: transparent !important }
 
 html[data-ore-ui="on"] [data-slot="sidebar"] { background: var(--ore-sidebar); box-shadow: inset -2px 0 0 var(--ore-border) }
 html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.name"] { font-weight: 700; letter-spacing: .12em }
@@ -224,9 +221,10 @@ html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="f
   background: var(--ore-sidebar-active) !important;
   box-shadow: inset 3px 0 0 var(--ore-accent) !important;
 }
+/* 侧栏底部区域原本自带 2px 纯黑上边框 浅色侧栏上像一道黑杠 只留间距 */
 html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"]) [class*="_footArea"] {
-  border-top: 2px solid var(--ore-border);
-  padding-top: 6px;
+  border-top: 0;
+  padding-top: 8px;
 }
 html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandName"] { font-weight: 700; letter-spacing: .12em }
 html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"] { position: relative }
@@ -558,5 +556,61 @@ html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="f
   border: 2px solid var(--ore-border) !important;
   border-radius: var(--ore-radius) !important;
 }
+
+/* ============ 会话主界面 header 页签 真实前缀 _8YkAhG_ ============
+   原生是下划线式 选中态只有一条绿杠 改成 Ore UI 的方块胶囊 */
+html[data-ore-ui="on"] ._8YkAhG_viewTabs { gap: 4px !important; min-height: 26px !important }
+html[data-ore-ui="on"] ._8YkAhG_tab {
+  box-sizing: border-box !important;
+  min-height: 22px !important;
+  padding: 2px 10px !important;
+  border: 2px solid transparent !important;
+  border-radius: var(--ore-radius) !important;
+  color: var(--ore-t2) !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+}
+/* 原生下划线删掉 否则和方块选中态叠成两层 */
+html[data-ore-ui="on"] ._8YkAhG_tabActive::after { display: none !important }
+html[data-ore-ui="on"] ._8YkAhG_tab:hover:not(._8YkAhG_tabActive) {
+  background: var(--ore-sidebar-hover) !important;
+  color: var(--ore-t1) !important;
+}
+html[data-ore-ui="on"] ._8YkAhG_tabActive {
+  border-color: var(--ore-border) !important;
+  background: var(--ore-accent) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo) !important;
+}
+/* 页签栏右侧的更多按钮 同步成方形按钮 */
+html[data-ore-ui="on"] ._8YkAhG_viewsMore {
+  box-sizing: border-box !important;
+  width: 22px !important; height: 22px !important;
+  border: 2px solid transparent !important;
+  border-radius: var(--ore-radius) !important;
+  color: var(--ore-t2) !important;
+}
+html[data-ore-ui="on"] ._8YkAhG_viewsMore:hover { background: var(--ore-sidebar-hover) !important; color: var(--ore-t1) !important }
+html[data-ore-ui="on"] ._8YkAhG_viewsMoreActive {
+  border-color: var(--ore-border) !important;
+  background: var(--ore-bg-l2) !important;
+  color: var(--ore-t1) !important;
+}
+/* header 底部补一条硬线 与侧栏 topStrip 对齐 */
+html[data-ore-ui="on"] ._8YkAhG_header { box-shadow: inset 0 -2px 0 var(--ore-b2) }
+
+/* 会话里滚动到底部的浮动按钮 原生 corner-shape round 纯圆形 改成方块斜面 */
+html[data-ore-ui="on"] ._2XswEq_toBottom {
+  box-sizing: border-box !important;
+  corner-shape: square !important;
+  width: 32px !important; height: 32px !important;
+  border: 2px solid var(--ore-border) !important;
+  border-radius: var(--ore-radius) !important;
+  background: var(--ore-btn) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+}
+html[data-ore-ui="on"] ._2XswEq_toBottom:hover { background: var(--ore-btn-hover) !important }
+
 
 
