@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -233,6 +233,24 @@ check('preview has component state matrix', previewGen.includes('id="componentch
 check('preview covers dashboard widgets', previewGen.includes('cm-widget') && previewGen.includes('type="range"') && previewGen.includes('cm-scroll'))
 check('preview has five slider states', previewGen.includes('cm-sliders') && previewGen.includes('sim-focus-range') && previewGen.includes('sim-press-range') && previewGen.includes('value="3"'))
 check('preview has four-way segmented control', previewGen.includes('data-on="on">一般') && previewGen.includes('data-on="off">困难'))
+
+/* 仓库里只允许存在当前预览页能产出的截图 旧迭代残留图会带着过期文案一起进公开仓库 */
+const SHOT_MANIFEST = [
+  'preview-hero.png',
+  'preview-light.png',
+  'preview-dark.png',
+  'preview-componentcheck.png',
+  'preview-componentcheck-dark.png',
+  'preview-subpage.png',
+]
+const docsShots = readdirSync(join(root, 'docs')).filter(f => f.endsWith('.png')).sort()
+check('docs holds only manifest screenshots', JSON.stringify(docsShots) === JSON.stringify(SHOT_MANIFEST.slice().sort()), docsShots.join(','))
+for (const shot of SHOT_MANIFEST) {
+  check('screenshot present ' + shot, docsShots.includes(shot))
+}
+/* README 只引用清单内的图 防止引用到已删除或未重生图的文件 */
+const readmeShots = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/([A-Za-z0-9-]+\.png)/g)].map(m => m[1])
+check('readme only cites manifest screenshots', readmeShots.every(s => SHOT_MANIFEST.includes(s)), readmeShots.join(','))
 const formBlock = client.match(/var FORM_RULES = \[([\s\S]*?)\]\.join\(''\)/)
 const formRules = formBlock ? eval('[' + formBlock[1] + ']').join('') : ''
 check('form rules use bare placeholder', formRules.includes('{S}') && !formRules.includes('#{S}'))

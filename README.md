@@ -127,7 +127,9 @@ node --check lib/client.js
 node -e "import('./lib/theme.js').then(m=>console.log(m.buildCss({}).length, m.transformIndex('<html lang=\"en\"><head></head><body></body></html>',{}).includes('data-ore-ui')))"
 ```
 
-安装后可在浏览器打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查宿主半部是否激活。`docs/preview.html` 是 27 种配置组合的交互预览，内含 `#componentcheck` 组件状态矩阵与滑块五态验证区、`#subpagecheck` 二级页面验证区、`#panelcheck` 分段选择器验证区；`docs/preview-light.png` / `docs/preview-dark.png` 为亮暗全页截图，`docs/preview-componentcheck.png` / `docs/preview-componentcheck-dark.png` 为组件规范亮暗定点图，`docs/preview-subpage.png` 为二级页面定点图。
+安装后可在浏览器打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查宿主半部是否激活。`docs/preview.html` 是 27 种配置组合的交互预览，内含 `#componentcheck` 组件状态矩阵与滑块五态验证区、`#subpagecheck` 二级页面验证区、`#headerviewcheck` 会话页签与滚动按钮验证区、`#panelcheck` 分段选择器验证区。
+
+仓库只保留 6 张由当前预览页产出的截图：`docs/preview-hero.png` 首屏、`docs/preview-light.png` / `docs/preview-dark.png` 亮暗全页、`docs/preview-componentcheck.png` / `docs/preview-componentcheck-dark.png` 组件规范亮暗定点、`docs/preview-subpage.png` 二级页面定点。所有侧栏、标题与气泡文案均为中性占位（`demo-workspace`、示例项目 A/B），不含任何真实项目或会话信息。
 
 ## 回滚
 
