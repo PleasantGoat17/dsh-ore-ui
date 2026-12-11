@@ -138,6 +138,14 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .Xp9Tqq_sessionRow.Xp9Tqq_selected{background:var(--dsw-alias-interactive-bg-hover)}
 .sc-foot{border-top:1px solid var(--dsw-alias-border-l2);margin-top:10px;padding-top:8px}
 .sc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+/* 宽泛选择器回归区 用真实 dockkit 类名承载整块布局容器
+   这类容器是 flex:1 的全尺寸面板 一旦被斜面规则命中 顶部会多出一条 2px 高光横线 */
+.lc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
+.lc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
+.lc-stack{display:flex;flex-direction:column;gap:10px}
+._surface_6nhg2_125{display:flex;flex:1 1 auto;min-width:0;min-height:0;background:var(--ore-bg-l2);color:var(--dsw-alias-label-primary);padding:14px 16px;font-size:12px}
+._pane_6nhg2_130{display:flex;flex:1 1 auto;min-width:0;background:var(--ore-bg-l1);color:var(--dsw-alias-label-primary);padding:14px 16px;font-size:12px}
+.lc-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 /* HARNESS 徽标与滚动条验证 复刻 BrandWordmark 的 currentColor / inverted 双色结构 */
 .bc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
 .bc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
@@ -354,6 +362,14 @@ ${PANEL_CSS}
         </div>
         <div class="sc-note">「新会话」应是深灰底白字清晰可读；「插件」选中项灰底加绿左条；分组与会话行 2px 圆角；底部分区有硬分隔线</div>
       </div>
+      <div class="lc" id="layoutcheck">
+        <h4>宽泛选择器回归 整块面板容器不应出现顶部高光横线</h4>
+        <div class="lc-stack">
+          <div class="_surface_6nhg2_125">_surface_ 全尺寸面板容器 顶边不应有 2px 高光</div>
+          <div class="_pane_6nhg2_130">_pane_ 全尺寸面板容器 不应出现圆角与描边</div>
+        </div>
+        <div class="lc-note">这两块用真实 dockkit 布局类名承载，插件不应给它们加斜面、描边或圆角；一旦命中就会在顶上出现一条贯穿的灰线</div>
+      </div>
       <div class="bc" id="brandcheck">
         <h4>HARNESS 徽标与滚动条验证 暗色下徽标白字清晰 滚动条方块灰阶</h4>
         <div class="bc-row">
@@ -369,7 +385,7 @@ ${PANEL_CSS}
           </div>
           <div class="bc-box"><i></i>可滚动内容</div>
         </div>
-        <div class="bc-note">徽标应是深底白字（不是白底白字）；右侧容器滚动条应是 10px 灰阶方块，无圆角</div>
+        <div class="bc-note">徽标应是深底白字（不是白底白字）；右侧容器滚动条应是 5px 灰阶方块，无描边无高光</div>
       </div>
       <div class="compc" id="componentcheck">
         <h4>Ore UI 组件状态矩阵 On 绿底白虚线勾 / Off 实心灰方块 / Focused 白外框 / Pressed 压暗 / Disabled 浅灰灰勾</h4>

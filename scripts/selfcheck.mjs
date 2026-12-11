@@ -74,7 +74,7 @@ const close = (styleCss.match(/\}/g) || []).length
 check('css braces balanced', open === close, open + ' / ' + close)
 check('css has no style close tag', !styleCss.includes('</style'))
 
-const moduleClasses = ['_bubble_', '_card_', '_dialog_', '_button_', '_tabActive_', '_tooltip_', '_toast_', '_input_', '_checkbox_', '_pill_', '_surface_', '_menu_']
+const moduleClasses = ['_bubble_', '_card_', '_dialog_', '_button_', '_tabActive_', '_tooltip_', '_toast_', '_input_', '_checkbox_', '_pill_', '_menu_']
 check('css covers real css modules classes', moduleClasses.every(s => styleCss.includes('[class*="' + s + '"]')), moduleClasses.filter(s => !styleCss.includes('[class*="' + s + '"]')).join(','))
 check('css covers camelCase button classes', styleCss.includes('[class*="Button_"]'))
 check('css covers native ui semantic classes', ['.bg-card', '.border-input', '.shadow-md', '[data-slot="dialog-content"]', '[data-slot="radio-group-item"]'].every(s => styleCss.includes(s)))
@@ -94,6 +94,12 @@ check('selected state excludes tabs', selectedRule.length > 0
   && !/^\s*\[data-selected="true"\]/m.test(selectedRule)
   && selectedRule.includes('[role="option"][aria-selected="true"]'))
 check('no overly broad module selectors', ['_root_', '_item_', '_body_', '_header_', '_content_', '_row_', '_block_', '_container_'].every(s => !styleCss.includes('[class*="' + s + '"]')))
+/* _surface_ 等既是浮层类名也是 dockkit 整块布局容器类名 命中后者会让面板顶边多出一条灰线 */
+const layoutContainers = ['_surface_', '_pane_', '_paneBody_', '_floatBody_', '_wrap_', '_field_', '_answer_', '_list_']
+check('broad selectors exclude layout containers', layoutContainers.every(s => !styleCss.includes('[class*="' + s + '"]')), layoutContainers.filter(s => styleCss.includes('[class*="' + s + '"]')).join(','))
+check('scrollbar thumb has no colored border', !/::-webkit-scrollbar-thumb\s*\{[^}]*border:\s*[1-9]/.test(styleCss))
+check('scrollbar thumb has no inset black shadow', !/::-webkit-scrollbar-thumb\s*\{[^}]*box-shadow\s*:\s*inset/.test(styleCss))
+check('scrollbar uses native width', /::-webkit-scrollbar\s*\{\s*width:\s*5px/.test(styleCss))
 check('no stroke on full screen overlays', !styleCss.includes('[class*="_backdrop_"]') && !styleCss.includes('[class*="_mask_"]'))
 
 check('inverted tokens use light text', [
@@ -136,16 +142,36 @@ check('new session button has ore bevel', sidebarRules.includes('inset 0 2px 0 v
 check('sidebar nav selected uses accent bar', sidebarRules.includes('inset 3px 0 0 var(--ore-accent)'))
 check('sidebar rows use pixel radius', sidebarRules.includes('border-radius: var(--ore-radius) !important'))
 check('sidebar avoids slot-only selectors', !sidebarRules.includes('[data-slot="sidebar.brand'))
+/* 侧栏渐隐层要让到滚动条外 否则 8px 条会在 12px 让位边缘截出硬边 */
+check('sidebar fade extends past scrollbar', sidebarRules.includes('[class*="_9dHiBa_fade"]') && sidebarRules.includes('right: 0 !important'))
+/* role=treeitem 与 _sessionRow selected 会命中同一行 绿条叠两层 */
+check('selected state has no duplicate treeitem fallback', !sidebarRules.includes('[role="treeitem"][aria-selected="true"]'))
+check('sidebar rows are square so accent bar keeps corners', sidebarRules.includes('Xp9Tqq_sessionRow') && sidebarRules.includes('border-radius: 0 !important'))
 check('sidebar rules avoid global focus ring override', !/html\[data-ore-ui="on"\] :focus-visible\s*\{[^}]*outline/.test(sidebarRules))
 
 /* DSH 原生全局 scrollbar-width:none 隐藏滚动条 插件不能再改回 auto
    否则浅色容器上所有隐藏滚动条复活 深色轨道直接变成大块黑条 */
 check('scrollbar runtime stays hidden by default', !/html\[data-ore-ui="on"\]\s*\{[^}]*scrollbar-width:\s*auto/.test(styleCss))
-check('webkit scrollbar keeps native width', styleCss.includes('::-webkit-scrollbar { width: 8px !important') && !styleCss.includes('width: 10px !important'))
+/* 5px 与 DSH 原生 --dsh-scrollbar-width 对齐 8px 会溢出列表右侧 5px 让位区 */
+check('webkit scrollbar keeps native width', /::-webkit-scrollbar\s*\{\s*width:\s*5px !important/.test(styleCss) && !styleCss.includes('width: 10px !important'))
+check('scrollbar track is transparent', /::-webkit-scrollbar-track\s*\{[^}]*background: transparent/.test(styleCss))
 check('scrollbar track is not painted dark', !/::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-deep\)/.test(styleCss))
-check('scrollbar track uses translucent token', /::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-b2\)/.test(styleCss))
-check('scrollbar thumb keeps ore bevel', /::-webkit-scrollbar-thumb\s*\{[^}]*inset 0 1px 0 #ffffff/.test(styleCss))
+/* 暗色下 --ore-border 是 #1e1e1f 近黑 1px 边框会把 5px 条吃掉 只剩黑杠 */
+check('scrollbar thumb has no border ring', /::-webkit-scrollbar-thumb\s*\{[^}]*border: 0 !important/.test(styleCss))
+check('scrollbar thumb has no highlight bevel', /::-webkit-scrollbar-thumb\s*\{[^}]*box-shadow: none !important/.test(styleCss))
 check('scrollbar thumb uses ore scroll token', /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-scroll\) !important/.test(styleCss))
+/* 滚动条贴在侧栏底上 同色就等于没有 暗色旧值 #58585a 只有 2.18:1
+   生成结果同时含浅色与暗色两段 必须按选择器切出暗色块再取值 */
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+const darkBlock = (() => {
+  const at = css.indexOf('body[data-ds-dark-theme]{--ore-bg-base')
+  const cut = css.indexOf('}', at)
+  return at >= 0 ? css.slice(at, cut) : ''
+})()
+const grab = (text, key) => { const m = text.match(new RegExp('--ore-' + key + ':(#[0-9a-f]{6})')); return m ? m[1] : '#000000' }
+check('scrollbar thumb readable on dark sidebar', contrast(grab(darkBlock, 'scroll'), grab(darkBlock, 'sidebar')) >= 2.8, contrast(grab(darkBlock, 'scroll'), grab(darkBlock, 'sidebar')).toFixed(2))
+check('scrollbar thumb readable on light sidebar', contrast(grab(css, 'scroll'), grab(css, 'sidebar')) >= 2.4, contrast(grab(css, 'scroll'), grab(css, 'sidebar')).toFixed(2))
 check('sidebar foot area drops the black border', /\[class\*="_footArea"\]\s*\{[^}]*border-top: 0/.test(styleCss))
 check('dsh scrollbar vars aligned', css.includes('--dsh-scrollbar-width:10px') && css.includes('--dsh-scrollbar-thumb-border:2px'))
 check('harness badge fixed for dark theme', styleCss.includes('svg rect[fill="currentColor"][x="129.348"]') && styleCss.includes('svg path[fill="var(--dsw-alias-label-primary-inverted)"]'))
@@ -221,8 +247,9 @@ check('ore ui select styled', styleCss.includes('select {') && styleCss.includes
 check('select uses light face and dark text', /select\s*\{[^}]*background: var\(--ore-btn-disabled\) !important; color: var\(--ore-on-light\)/.test(styleCss))
 check('scrollbar track stays light behind thumb',
   /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-scroll\) !important/.test(styleCss) &&
-  !/::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-deep\)/.test(styleCss))
-check('scrollbar thumb has bevel', styleCss.includes('::-webkit-scrollbar-thumb {') && styleCss.includes('inset 0 1px 0 #ffffff'))
+  /::-webkit-scrollbar-track\s*\{[^}]*background: transparent/.test(styleCss))
+/* thumb 不能有描边与高光 暗色下 1px 黑边会让 5px 条只剩黑杠 */
+check('scrollbar thumb is flat neutral grey', /::-webkit-scrollbar-thumb\s*\{[^}]*border: 0 !important/.test(styleCss) && !styleCss.includes('inset 0 1px 0 #ffffff'))
 check('slider track is segmented into 10 cells', /repeating-linear-gradient\(90deg, transparent 0 calc\(10% - 2px\)/.test(styleCss))
 check('slider focus rings thumb only', styleCss.includes('input[type="range"]:focus-visible::-webkit-slider-thumb') && styleCss.includes('outline: none !important'))
 check('slider disabled track is all grey', styleCss.includes('input[type="range"]:disabled::-webkit-slider-runnable-track') && styleCss.includes('#8c8d90 calc(10% - 2px) 10%'))
