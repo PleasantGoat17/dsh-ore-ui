@@ -1,14 +1,59 @@
 # dsh-ore-ui
 
+<p align="center">
+  <img src="assets/icon-180.png" width="96" height="96" alt="dsh-ore-ui">
+</p>
+
+<p align="center">
+  <b>把 DeepSeek Harness 换成 Minecraft 基岩版 Ore UI 风格</b><br>
+  中性灰阶 · 双层硬描边 · 像素小圆角 · 绿色强调
+</p>
+
+<p align="center">
+  <a href="https://github.com/PleasantGoat17/dsh-ore-ui/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/PleasantGoat17/dsh-ore-ui?style=flat-square&label=stars&color=3c8527&labelColor=48494a"></a>
+  <a href="https://github.com/PleasantGoat17/dsh-ore-ui/commits/main"><img alt="last commit" src="https://img.shields.io/github/last-commit/PleasantGoat17/dsh-ore-ui?style=flat-square&label=last%20commit&color=3c8527&labelColor=48494a"></a>
+  <a href="https://github.com/PleasantGoat17/dsh-ore-ui/issues"><img alt="issues" src="https://img.shields.io/github/issues/PleasantGoat17/dsh-ore-ui?style=flat-square&label=issues&color=3c8527&labelColor=48494a"></a>
+  <img alt="version" src="https://img.shields.io/badge/version-1.0.0-3c8527?style=flat-square&labelColor=48494a">
+</p>
+
+<p align="center">
+  <img alt="license" src="https://img.shields.io/badge/license-custom%20source--available-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="notify" src="https://img.shields.io/badge/license-derivative%20%26%20commercial%20must%20notify-1d4d13?style=flat-square">
+  <img alt="platform" src="https://img.shields.io/badge/platform-DSH%20NEXT-4a7c59?style=flat-square">
+  <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A522.19-339933?style=flat-square&logo=nodedotjs&logoColor=white">
+</p>
+
+<p align="center">
+  <img alt="style" src="https://img.shields.io/badge/style-Ore%20UI-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="screenshots" src="https://img.shields.io/badge/screenshots-6-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="selfcheck" src="https://img.shields.io/badge/selfcheck-176%20checks-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="category" src="https://img.shields.io/badge/category-ui-3c8527?style=flat-square&labelColor=48494a">
+</p>
+
 ![Ore UI 亮色预览](docs/preview-hero.png)
 
 把 DeepSeek Harness（DSH NEXT）的界面换成 Minecraft 基岩版 Ore UI 风格：中性灰阶面板、双层硬描边、像素小圆角、绿色强调。参考 `Ore_UI-ify_v1.1` 资源包与 [katorlys/OreUI](https://katorly.dev/OreUI/zh-CN/docs/) 的官方 token 表，通过 DSH 设计 token 落地，不改动应用本体。
 
 **English:** Restyles DeepSeek Harness after Minecraft Bedrock's Ore UI — neutral grey panels, double hard outlines, pixel corners and a green accent — applied through DSH design tokens without patching the application itself.
 
-- 仓库：<https://github.com/PleasantGoat17/dsh-ore-ui> · 目录分类：`ui` (UI Enhancements)
-- 许可：自定义源码可见协议 —— **二次开发或商用必须事先通知作者并取得确认**，详见 [LICENSE](LICENSE)
-- 暗色预览：[docs/preview-dark.png](docs/preview-dark.png)
+> **许可提醒**：本项目为自定义源码可见协议，**二次开发或商用必须事先通知作者并取得确认**，详见 [LICENSE](LICENSE)。
+
+<table>
+<tr><td width="50%"><b>亮色</b><br><img src="docs/preview-light.png" alt="亮色全页"></td><td width="50%"><b>暗色</b><br><img src="docs/preview-dark.png" alt="暗色全页"></td></tr>
+<tr><td><b>组件规范</b><br><img src="docs/preview-componentcheck.png" alt="组件状态矩阵"></td><td><b>二级页面</b><br><img src="docs/preview-subpage.png" alt="设置弹窗与插件页"></td></tr>
+</table>
+
+## 目录
+
+- [视觉映射](#视觉映射)
+- [安装](#安装)
+- [配置](#配置)
+- [权限与隐私](#权限与隐私)
+- [工作原理](#工作原理)
+- [验证](#验证)
+- [回滚](#回滚)
+- [目录收录](#目录收录)
+- [许可](#许可)
 
 ## 视觉映射
 

@@ -249,8 +249,17 @@ for (const shot of SHOT_MANIFEST) {
   check('screenshot present ' + shot, docsShots.includes(shot))
 }
 /* README 只引用清单内的图 防止引用到已删除或未重生图的文件 */
-const readmeShots = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/([A-Za-z0-9-]+\.png)/g)].map(m => m[1])
+const readmeText = readFileSync(join(root, 'README.md'), 'utf8')
+const readmeShots = [...readmeText.matchAll(/docs\/([A-Za-z0-9-]+\.png)/g)].map(m => m[1])
 check('readme only cites manifest screenshots', readmeShots.every(s => SHOT_MANIFEST.includes(s)), readmeShots.join(','))
+
+/* README 里的 shields 徽章必须指向本仓库 且许可徽章不能靠 github/license 自动识别 */
+const badgeUrls = [...readmeText.matchAll(/https:\/\/img\.shields\.io\/[^\s"')]+/g)].map(m => m[0])
+check('readme has shields badges', badgeUrls.length >= 8, String(badgeUrls.length))
+check('badges point at this repo', badgeUrls.filter(u => u.includes('/github/')).every(u => u.includes('PleasantGoat17/dsh-ore-ui')))
+check('no auto license badge that reads unknown', !badgeUrls.some(u => /\/github\/license\//.test(u)))
+check('no release badge without tags', !badgeUrls.some(u => /\/github\/v\/release\//.test(u)))
+check('readme warns about license terms', /二次开发或商用必须事先通知作者/.test(readmeText))
 const formBlock = client.match(/var FORM_RULES = \[([\s\S]*?)\]\.join\(''\)/)
 const formRules = formBlock ? eval('[' + formBlock[1] + ']').join('') : ''
 check('form rules use bare placeholder', formRules.includes('{S}') && !formRules.includes('#{S}'))
