@@ -238,37 +238,46 @@ html[data-ore-ui="on"] button[class*="GgXflG_newSession"]:active:not(:disabled) 
   transform: translateY(1px);
 }
 
-/* 导航行（插件/自动化任务/字体/更多）：2px 硬描边只在悬停与选中出现 */
+/* 导航行（插件/自动化任务/字体/更多）：Ore UI 斜面按钮 深底白字 */
 html[data-ore-ui="on"] button[class*="GgXflG_panelRow"] {
   box-sizing: border-box !important;
-  border: 2px solid transparent !important;
+  border: 2px solid var(--ore-border) !important;
   border-radius: var(--ore-radius) !important;
-  color: var(--ore-t2) !important;
+  background: var(--ore-btn) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+  font-weight: 600 !important;
 }
-html[data-ore-ui="on"] button[class*="GgXflG_panelRow"]:hover {
-  background: var(--ore-sidebar-hover) !important;
-  border-color: var(--ore-border) !important;
-  box-shadow: inset 0 2px 0 var(--ore-bevel-hi) !important;
-  color: var(--ore-t1) !important;
+html[data-ore-ui="on"] button[class*="GgXflG_panelRow"] :is(span,div,strong,b,em,small,label,p,svg) { color: inherit !important }
+html[data-ore-ui="on"] button[class*="GgXflG_panelRow"]:hover:not(:disabled) { background: var(--ore-btn-hover) !important }
+html[data-ore-ui="on"] button[class*="GgXflG_panelRow"]:active:not(:disabled) {
+  box-shadow: inset 0 -2px 0 var(--ore-bevel-hi), inset 0 3px 0 var(--ore-bevel-lo) !important;
+  transform: translateY(1px);
 }
+/* 当前导航项：绿面 + 白色文字 与设置页选中卡同一套配色 */
 html[data-ore-ui="on"] :is(
   button[class*="GgXflG_panelRow"][class*="GgXflG_panelActive"],
   button[class*="GgXflG_panelRow"][aria-current="page"],
   button[class*="GgXflG_panelRow"][aria-expanded="true"]
 ) {
-  background: var(--ore-sidebar-active) !important;
+  background: var(--ore-accent-lo) !important;
   border-color: var(--ore-border) !important;
-  box-shadow: inset 3px 0 0 var(--ore-accent), inset 0 2px 0 var(--ore-bevel-hi) !important;
-  color: var(--ore-t1) !important;
-  font-weight: 600 !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+  color: var(--ore-on-dark) !important;
+}
+/* 折叠成图标栏时 按钮回 36px 正方 内边距归零才能居中 */
+html[data-ore-ui="on"] [class*="GgXflG_collapsed"] button[class*="GgXflG_panelRow"] {
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-content: center;
 }
 
-/* 工作区分组头：36px 收到 30px 标签压成像素小字 加一条 b2 硬底边
-   右侧搜索/筛选/新建三个图标按钮统一方块描边 */
+/* 工作区分组头：30px 分区标题 + b2 硬底边；右侧搜索/筛选/新建统一 Ore 方钮 */
 html[data-ore-ui="on"] [class*="_9dHiBa_sectionHeader"] {
   box-sizing: border-box !important;
   height: 30px !important;
-  box-shadow: inset 0 -2px 0 var(--ore-b2);
+  margin-top: 6px !important;
+  box-shadow: inset 0 -2px 0 var(--ore-border) !important;
 }
 html[data-ore-ui="on"] [class*="_9dHiBa_sectionLabel"] {
   font-size: 11px !important;
@@ -278,34 +287,66 @@ html[data-ore-ui="on"] [class*="_9dHiBa_sectionLabel"] {
   color: var(--ore-t3) !important;
   text-transform: uppercase;
 }
-html[data-ore-ui="on"] [class*="_9dHiBa_iconButton"] {
+html[data-ore-ui="on"] [class*="_9dHiBa_iconButton"],
+html[data-ore-ui="on"] [class*="_9dHiBa_searchButton"] {
   box-sizing: border-box !important;
-  border: 2px solid transparent !important;
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  justify-content: center;
+  border: 2px solid var(--ore-border) !important;
   border-radius: var(--ore-radius) !important;
-  color: var(--ore-t2) !important;
+  background: var(--ore-btn) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -2px 0 var(--ore-bevel-lo) !important;
 }
-html[data-ore-ui="on"] [class*="_9dHiBa_iconButton"]:hover {
-  background: var(--ore-sidebar-hover) !important;
-  border-color: var(--ore-border) !important;
-  color: var(--ore-t1) !important;
-}
-html[data-ore-ui="on"] [class*="_9dHiBa_search"] {
+html[data-ore-ui="on"] [class*="_9dHiBa_iconButton"]:hover,
+html[data-ore-ui="on"] [class*="_9dHiBa_searchButton"]:hover { background: var(--ore-btn-hover) !important }
+html[data-ore-ui="on"] :is([class*="_9dHiBa_iconButton"],[class*="_9dHiBa_searchButton"]) :is(svg,span) { color: inherit !important }
+/* 展开成输入框：容器内凹 放大镜不再是外框里的第二层按钮 */
+html[data-ore-ui="on"] [class*="_9dHiBa_searchExpanded"] {
+  box-sizing: border-box !important;
   border: 2px solid var(--ore-border) !important;
   border-radius: var(--ore-radius) !important;
   background: var(--ore-input) !important;
   box-shadow: inset 0 2px 0 var(--ore-bevel-lo) !important;
 }
+html[data-ore-ui="on"] [class*="_9dHiBa_searchExpanded"] [class*="_9dHiBa_searchButton"] {
+  width: 24px !important;
+  height: 24px !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ore-t3) !important;
+}
 html[data-ore-ui="on"] [class*="_9dHiBa_list"]::-webkit-scrollbar-track { margin-block: 0 }
 
-/* 项目行/会话行：透明 2px 描边占位 悬停浮起 选中变浅灰块 + 绿左条 */
+/* 项目行/会话行：透明 2px 描边占位 方角 悬停浮起 选中变浅灰块 + 绿左条 */
 html[data-ore-ui="on"] :is([class*="Xp9Tqq_projectRow"],[class*="Xp9Tqq_sessionRow"],[class*="_searchResultRow"]) {
   box-sizing: border-box !important;
   border: 2px solid transparent !important;
-  border-radius: var(--ore-radius) !important;
+  border-radius: 0 !important;
+}
+html[data-ore-ui="on"] [class*="Xp9Tqq_projectRow"] {
+  height: 30px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  gap: 6px !important;
+  color: var(--ore-t1) !important;
+  font-weight: 600 !important;
+}
+html[data-ore-ui="on"] [class*="Xp9Tqq_sessionRow"] {
+  height: 30px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  color: var(--ore-t2) !important;
+  font-size: 13px !important;
 }
 html[data-ore-ui="on"] :is([class*="Xp9Tqq_projectRow"],[class*="Xp9Tqq_sessionRow"],[class*="_searchResultRow"]):hover {
   background: var(--ore-sidebar-hover) !important;
   border-color: var(--ore-border) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi) !important;
+  color: var(--ore-t1) !important;
 }
 /* 选中态一组到底 不再用 role=treeitem 兜底
    Xp9Tqq_sessionRow.Xp9Tqq_selected 本身就带 treeitem 会重复命中 绿条叠两层 */
@@ -1105,66 +1146,3 @@ html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]) [class*="_thumb_
 html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]):is([aria-checked="true"],[data-state="checked"],[class*="_checked_"]) [class*="_thumb_"] {
   transform: translateX(16px) !important;
 }
-
-/* ============ 侧栏（左侧红框区域） ============
-   工作区标题做成分区标题 项目行加重 会话行加深色 hover 与绿色选中条 */
-html[data-ore-ui="on"] ._9dHiBa_sectionHeader {
-  box-sizing: border-box !important;
-  min-height: 30px !important;
-  margin-top: 6px !important;
-  padding-top: 2px !important;
-  border-top: 2px solid rgba(0, 0, 0, .4) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05) !important;
-}
-html[data-ore-ui="on"] ._9dHiBa_sectionLabel {
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  letter-spacing: .16em !important;
-  text-transform: uppercase;
-  color: var(--ore-t3) !important;
-}
-html[data-ore-ui="on"] ._9dHiBa_iconButton {
-  box-sizing: border-box !important;
-  width: 24px !important; height: 24px !important;
-  border-radius: 0 !important;
-  color: var(--ore-t3) !important;
-}
-html[data-ore-ui="on"] ._9dHiBa_iconButton:hover {
-  background: var(--ore-sidebar-hover) !important;
-  color: var(--ore-t1) !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_projectRow {
-  box-sizing: border-box !important;
-  height: 30px !important;
-  padding: 0 6px !important;
-  gap: 6px !important;
-  border: 2px solid transparent !important;
-  border-radius: 0 !important;
-  color: var(--ore-t1) !important;
-  font-weight: 600 !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_projectRow:hover { background: var(--ore-sidebar-hover) !important }
-html[data-ore-ui="on"] .Xp9Tqq_sessionRow {
-  box-sizing: border-box !important;
-  height: 30px !important;
-  padding: 0 6px !important;
-  border: 2px solid transparent !important;
-  border-radius: 0 !important;
-  color: var(--ore-t2) !important;
-  font-size: 13px !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_sessionRow:hover {
-  background: var(--ore-sidebar-hover) !important;
-  color: var(--ore-t1) !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_sessionRow.Xp9Tqq_selected,
-html[data-ore-ui="on"] .Xp9Tqq_sessionRow[class*="_selected"] {
-  background: rgba(108, 195, 73, .15) !important;
-  border-color: rgba(108, 195, 73, .4) !important;
-  color: var(--ore-t1) !important;
-  box-shadow: inset 3px 0 0 var(--ore-accent) !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_time { font-size: 10px !important; color: var(--ore-t3) !important }
-
-
-

@@ -67,6 +67,11 @@ const twice = theme.transformIndex(transformed, theme.DEFAULTS)
 const htmlTag = twice.match(/<html[^>]*>/i)[0]
 check('no duplicate attrs', (htmlTag.match(/data-ore-ui=/g) || []).length === 1 && (htmlTag.match(/data-ore-theme=/g) || []).length === 1)
 check('transform is idempotent', (twice.match(/<style id="dsh-ore-ui-style"/g) || []).length === 1)
+/* 明确主题同步给 DSH 的 body[data-ds-dark-theme] 否则 deliveries 卡片白底白字 */
+check('theme sync script injected', transformed.includes('id="dsh-ore-ui-theme-sync"') && transformed.includes('data-ds-dark-theme') && transformed.includes('data-ds-theme-source'))
+check('theme sync script is idempotent', (twice.match(/id="dsh-ore-ui-theme-sync"/g) || []).length === 1)
+check('theme sync script before body close', transformed.indexOf('dsh-ore-ui-theme-sync') > transformed.indexOf('<div id="root"></div>'))
+check('forced theme sets color-scheme', css.includes('html[data-ore-ui="on"][data-ore-theme="dark"]{color-scheme:dark}') && css.includes('html[data-ore-ui="on"][data-ore-theme="light"]{color-scheme:light}'))
 
 const styleCss = readFileSync(join(root, 'lib', 'ore-ui.css'), 'utf8')
 const open = (styleCss.match(/\{/g) || []).length
@@ -147,6 +152,9 @@ check('sidebar fade extends past scrollbar', sidebarRules.includes('[class*="_9d
 /* role=treeitem 与 _sessionRow selected 会命中同一行 绿条叠两层 */
 check('selected state has no duplicate treeitem fallback', !sidebarRules.includes('[role="treeitem"][aria-selected="true"]'))
 check('sidebar rows are square so accent bar keeps corners', sidebarRules.includes('Xp9Tqq_sessionRow') && sidebarRules.includes('border-radius: 0 !important'))
+check('sidebar nav rows are ore bevel buttons', sidebarRules.includes('button[class*="GgXflG_panelRow"]') && sidebarRules.includes('background: var(--ore-btn) !important') && sidebarRules.includes('--ore-accent-lo'))
+check('sidebar section icon buttons are ore bevels', sidebarRules.includes('_9dHiBa_iconButton') && sidebarRules.includes('_9dHiBa_searchButton'))
+check('sidebar search expansion uses recessed field', sidebarRules.includes('_9dHiBa_searchExpanded'))
 check('sidebar rules avoid global focus ring override', !/html\[data-ore-ui="on"\] :focus-visible\s*\{[^}]*outline/.test(sidebarRules))
 
 /* DSH 原生全局 scrollbar-width:none 隐藏滚动条 插件不能再改回 auto

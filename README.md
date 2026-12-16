@@ -145,7 +145,7 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 | 字段 | 默认 | 含义 |
 | --- | --- | --- |
 | `enabled` | `true` | 总开关，关闭后所有 Ore 规则失效 |
-| `theme` | `auto` | `auto` 跟随 DSH 明暗，`dark`/`light` 强制 |
+| `theme` | `auto` | `auto` 跟随 DSH 明暗，`dark`/`light` 强制；强制时同步 DSH 的 `body[data-ds-dark-theme]`，避免交付物卡片等按静态色渲染的组件取错底色 |
 | `accent` | `green` | `green` / `blue` / `amber` |
 | `intensity` | `standard` | `subtle` 只换配色，`standard` 给主容器与真实组件加描边，`full` 再加按钮斜面与像素网格 |
 | `radius` | `2` | 圆角像素，0 为纯直角 |
@@ -157,6 +157,8 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 ## 工作原理
 
 `index.js`（host 半部）用 `webServer.tapIndex` 在 `</head>` 前注入 `<style id="dsh-ore-ui-style">`，同时把配置写到 `<html>` 的 `data-ore-*` 属性。样式在任何应用脚本运行前就位，无闪烁。
+
+强制 `dark`/`light` 主题时，`index.js` 还会在 `</body>` 前注入 `<script id="dsh-ore-ui-theme-sync">`：把插件主题同步到 DSH 自己的 `body[data-ds-dark-theme]`，让交付物卡片等按该属性读取静态中性色的组件拿到正确的底色与文字对比；DSH 运行时切主题或插件改回 `auto` 时，脚本会跟随或把属性交还给 DSH。
 
 `lib/client.js`（client 半部）通过 `window.__ModuleLoader__` 注册。除了右下角快捷面板，还用 `ctx.get('slots')` 往 `plugins.bundle.config` 注册一张设置卡片，key 为包名 `dsh-ore-ui`；两者复用同一份表单逻辑。快捷面板的开关只控制那个「O」是否显示，不控制设置页，所以关掉后仍能改回来。设置卡片把快捷面板重新打开时会即时挂回按钮，无需刷新。
 
