@@ -75,7 +75,7 @@
 
 色值全部取自 `oreui-web` 的 `dist/styles.css`：gray / green / blue / red / orange 系列与 `--ore-color-*` 语义 token；按钮参照其 `ore-button` 的 background / highlight / shadow / border / face-offset 五层结构，用 box-shadow 等价还原。
 
-样式分三层：覆盖 `--dsw-alias-*` 设计 token 换色，用 `data-slot` / ARIA 选择器处理插槽，再按真实组件类名补硬描边与斜面。真实界面有两套类名：web frontend 的 CSS Modules（`_bubble_哈希_行号`）与 native-ui 的 Tailwind 语义类（`.bg-card` / `.border-input`），都已覆盖。底部输入区另有内联 CSS Modules，按 `[data-composer-card]` 与 `button[aria-haspopup]` 定位，直接补方角与五层斜面。侧栏同理按 `GgXflG_*` / `Xp9Tqq_*` 类名定位——`data-slot="sidebar"` 是插槽注册名，不是 DOM 属性。
+样式分三层：覆盖 `--dsw-alias-*` 设计 token 换色，用 `data-slot` / ARIA 选择器处理插槽，再按真实组件类名补硬描边与斜面。真实界面有两套类名：web frontend 的 CSS Modules（`_bubble_哈希_行号`）与 native-ui 的 Tailwind 语义类（`.bg-card` / `.border-input`）——语义工具类只做去装饰，不画描边与斜面，因为这类类名常挂在透明布局容器上，描边会凭空长出多余的边。底部输入区另有内联 CSS Modules，按 `[data-composer-card]` 与 `button[aria-haspopup]` 定位，直接补方角与五层斜面。侧栏按 `GgXflG_*`（骨架 / 新会话 / 导航行 / 品牌行）、`_9dHiBa_*`（工作区头部 / 搜索 / 列表）、`Xp9Tqq_*`（项目行 / 会话行 / 时间）三组真实类名定位——`data-slot="sidebar"` 是插槽注册名，不是 DOM 属性。
 
 二级页面（设置弹窗、插件页、插件市场、模型页、插件清单）的类名是第三种格式：`前缀_名称`，例如 `Vn-AbG_panel`、`ksE2Aa_card`、`rUtOgW_marketButton`、`WbUi7W_input`、`bLki0W_card`。它们由各子包自己在运行时注入 `<style data-plugin-css>`，因此必须按真实前缀逐类命中，不能用 `[class*="_card_"]` 这类通配去猜——通配只匹配 web frontend 的 `_名称_哈希` 形态，对 `前缀_名称` 完全失效。
 
