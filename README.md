@@ -26,7 +26,7 @@
 <p align="center">
   <img alt="style" src="https://img.shields.io/badge/style-Ore%20UI-3c8527?style=flat-square&labelColor=48494a">
   <img alt="screenshots" src="https://img.shields.io/badge/screenshots-6-3c8527?style=flat-square&labelColor=48494a">
-  <img alt="selfcheck" src="https://img.shields.io/badge/selfcheck-211%20checks-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="selfcheck" src="https://img.shields.io/badge/selfcheck-212%20checks-3c8527?style=flat-square&labelColor=48494a">
   <img alt="category" src="https://img.shields.io/badge/category-ui-3c8527?style=flat-square&labelColor=48494a">
 </p>
 
@@ -72,7 +72,7 @@
 | 组件状态矩阵 | 官方 checkbox / slider / select 规范图 | checkbox 五态；slider 10 格分段轨道、白色方块手柄、Focused 手柄白框、Disabled 全灰 |
 | 开关 | 官方 Switch 36×20 | 方角轨道 + 白色方块 thumb，位移 16px，thumb 绝对定位不溢出 |
 | 二级页面 | 设置弹窗 / 插件页 / 插件市场 / 模型页 | 硬描边面板、绿左条导航、分段页签、方角卡片与状态标签 |
-| 丝滑动效 | 按钮按下与弹层出现 | hover 抬升、按下回弹、列表横移、卡片抬起、弹层 pop-in、开关弹性缓动；`motion:false` 或系统减少动效时全部关闭 |
+| 丝滑动效 | 按钮按下与弹层出现 | hover 抬升、按下回弹、列表横移、卡片抬起、弹层 pop-in、开关弹性缓动；位移动画只走 transform / opacity，颜色补间仅限小型控件，60fps 不卡顿；`motion:false` 或系统减少动效时全部关闭 |
 
 色值全部取自 `oreui-web` 的 `dist/styles.css`：gray / green / blue / red / orange 系列与 `--ore-color-*` 语义 token；按钮参照其 `ore-button` 的 background / highlight / shadow / border / face-offset 五层结构，用 box-shadow 等价还原。
 
@@ -152,7 +152,7 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 | `radius` | `2` | 圆角像素，0 为纯直角 |
 | `borders` | `true` | 双层硬描边 |
 | `flatShadows` | `true` | 用描边替代柔和阴影 |
-| `compact` / `brandMark` / `motion` | `false` / `true` / `true` | 紧凑、品牌角标、悬停/按压/弹层过渡动画 |
+| `compact` / `brandMark` / `motion` | `false` / `true` / `true` | 紧凑、品牌角标、悬停/按压/弹层 60fps 过渡动画 |
 | `quickPanel` | `true` | 右下角快捷面板 |
 
 ## 工作原理

@@ -190,11 +190,13 @@ check('harness badge fixed for dark theme', styleCss.includes('svg rect[fill="cu
 
 /* 动效层：悬停/按压/弹层过渡 关闭开关与系统减少动效都必须能彻底停掉 */
 const motionRules = styleCss.slice(Math.max(0, styleCss.indexOf('============ 动效层')))
+const motionProps = [...motionRules.matchAll(/transition-property:\s*([^;]+);/g)].flatMap((m) => m[1].split(',').map((p) => p.trim()))
+const compositorProps = ['transform', 'opacity', 'background-color', 'border-color', 'color']
 check('motion layer exists and is switched', motionRules.length > 1000 && motionRules.includes('[data-ore-motion="on"]') && styleCss.includes('[data-ore-motion="off"]'))
 check('motion layer defines easing tokens', motionRules.includes('--ore-ease-spring') && motionRules.includes('--ore-dur-fast') && motionRules.includes('--ore-dur-slow'))
 check('motion off stops transitions and animations', /\[data-ore-motion="off"\]\s*\*::after\s*\{[^}]*transition: none !important[^}]*animation: none !important/.test(styleCss))
 check('buttons lift on hover and press back', motionRules.includes('transform: translateY(-1px)') && motionRules.includes('translateY(1px) scale(.98)'))
-check('primary buttons brighten on hover', motionRules.includes('filter: brightness(1.12)'))
+check('motion transitions avoid layout and paint-heavy properties', motionProps.length > 0 && motionProps.every((p) => compositorProps.includes(p)), motionProps.filter((p) => !compositorProps.includes(p)).join(','))
 check('list rows nudge on hover', motionRules.includes('transform: translateX(2px)'))
 check('cards lift on hover and settle on click', motionRules.includes('scale(.995)'))
 check('overlays animate in', /@keyframes ore-pop-in/.test(motionRules) && /animation: ore-pop-in var\(--ore-dur-slow\)/.test(motionRules))
@@ -202,7 +204,8 @@ check('switch thumb slides with spring easing', /\[class\*="_thumb_"\]\s*\{[^}]*
 check('no stepped motion left', !styleCss.includes('steps('))
 check('reduced motion turns animation off', /@media \(prefers-reduced-motion: reduce\)/.test(styleCss) && motionRules.includes('animation-duration: .01ms !important'))
 check('motion defaults on and is injected', theme.DEFAULTS.motion === true && transformed.includes('data-ore-motion="on"'))
-check('motion layer only animates graphic properties', !/transition-property:[^;]*(?:width|height|top|left|right|bottom|margin|padding)/.test(motionRules))
+check('motion layer only animates graphic properties', !/transition-property:[^;]*(?:width|height|top|left|right|bottom|margin|padding|box-shadow|filter|background-image)/.test(motionRules))
+check('no paint-heavy filter or shadow tweens', !motionRules.includes('filter: brightness') && !/transition-property:[^;]*(?:box-shadow|filter)/.test(motionRules))
 
 const installer = readFileSync(join(root, 'scripts/install.mjs'), 'utf8')
 const uninstaller = readFileSync(join(root, 'scripts/uninstall.mjs'), 'utf8')
