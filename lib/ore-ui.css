@@ -20,8 +20,14 @@ html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: transparent !imp
 
 html[data-ore-ui="on"] [data-slot="sidebar"] { background: var(--ore-sidebar); box-shadow: inset -2px 0 0 var(--ore-border) }
 html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.name"] { font-weight: 700; letter-spacing: .12em }
-html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.mark"] { position: relative }
-html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.mark"]::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px; background: var(--ore-accent); box-shadow: 0 0 0 1px var(--ore-border) }
+html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"]) { position: relative }
+html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"]) [data-slot] svg { display: none !important }
+/* 品牌位换 vanilla 工作台图标；关闭 brandMark 后恢复 DSH 原生鱼标 */
+html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"])::after {
+  content: ""; display: block; width: 24px; height: 24px; flex: none;
+  background: url("/api/dsh-ore-ui/assets/tex/brand.png") center / contain no-repeat;
+  image-rendering: pixelated;
+}
 
 html[data-ore-ui="on"] [data-slot="conversation.session.header"] { letter-spacing: .04em }
 html[data-ore-ui="on"] hr { border: 0; border-top: 2px solid var(--ore-border) }
@@ -59,7 +65,7 @@ html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="f
 }
 html[data-ore-ui="on"] [data-slot="input.send"] button[disabled] { background: var(--ore-btn-disabled) !important; color: var(--ore-t1) !important }
 
-html[data-ore-ui="on"][data-ore-intensity="full"] button { border-radius: var(--ore-radius) !important; transition: filter .12s steps(2, end) }
+html[data-ore-ui="on"][data-ore-intensity="full"] button { border-radius: var(--ore-radius) !important }
 html[data-ore-ui="on"][data-ore-intensity="full"] button:hover:not([disabled]) { filter: brightness(1.12) }
 html[data-ore-ui="on"][data-ore-intensity="full"] [data-slot="sidebar.workspaces"] :is(button,[role="button"],a):hover { box-shadow: inset 3px 0 0 var(--ore-accent) }
 html[data-ore-ui="on"][data-ore-intensity="full"] [data-slot="sidebar.footer.action"] button { box-shadow: 0 0 0 2px var(--ore-border), inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo) }
@@ -67,7 +73,13 @@ html[data-ore-ui="on"][data-ore-intensity="full"] [data-slot="sidebar"] { backgr
 
 html[data-ore-ui="on"][data-ore-compact="on"] [data-slot="sidebar"] { font-size: 12px }
 html[data-ore-ui="on"][data-ore-compact="on"] [data-slot="conversation.session.header"] { padding-top: 4px; padding-bottom: 4px }
-html[data-ore-ui="on"][data-ore-motion="off"] * { transition: none !important }
+html[data-ore-ui="on"][data-ore-motion="off"] *,
+html[data-ore-ui="on"][data-ore-motion="off"] *::before,
+html[data-ore-ui="on"][data-ore-motion="off"] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
 
 /* 真实组件 CSS Modules 类名格式 _名称_哈希_行号 */
 html[data-ore-ui="on"] :is(.rounded-sm,.rounded-md,.rounded-lg,.rounded-xl,.rounded-2,[class*="_button_"],[class*="Button_"],[class*="_pill_"],[class*="_tag_"],[class*="Chip_"],[class*="_tab_"],[class*="_tabActive_"],[class*="_checkbox_"],[class*="_switch_"],[class*="_thumb_"],[class*="_toggle_"],[class*="_code_"],[class*="_shiki_"],[class*="_copyable_"],[class*="_markdown_"]) {
@@ -238,37 +250,46 @@ html[data-ore-ui="on"] button[class*="GgXflG_newSession"]:active:not(:disabled) 
   transform: translateY(1px);
 }
 
-/* 导航行（插件/自动化任务/字体/更多）：2px 硬描边只在悬停与选中出现 */
+/* 导航行（插件/自动化任务/字体/更多）：Ore UI 斜面按钮 深底白字 */
 html[data-ore-ui="on"] button[class*="GgXflG_panelRow"] {
   box-sizing: border-box !important;
-  border: 2px solid transparent !important;
+  border: 2px solid var(--ore-border) !important;
   border-radius: var(--ore-radius) !important;
-  color: var(--ore-t2) !important;
+  background: var(--ore-btn) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -3px 0 var(--ore-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+  font-weight: 600 !important;
 }
-html[data-ore-ui="on"] button[class*="GgXflG_panelRow"]:hover {
-  background: var(--ore-sidebar-hover) !important;
-  border-color: var(--ore-border) !important;
-  box-shadow: inset 0 2px 0 var(--ore-bevel-hi) !important;
-  color: var(--ore-t1) !important;
+html[data-ore-ui="on"] button[class*="GgXflG_panelRow"] :is(span,div,strong,b,em,small,label,p,svg) { color: inherit !important }
+html[data-ore-ui="on"] button[class*="GgXflG_panelRow"]:hover:not(:disabled) { background: var(--ore-btn-hover) !important }
+html[data-ore-ui="on"] button[class*="GgXflG_panelRow"]:active:not(:disabled) {
+  box-shadow: inset 0 -2px 0 var(--ore-bevel-hi), inset 0 3px 0 var(--ore-bevel-lo) !important;
+  transform: translateY(1px);
 }
+/* 当前导航项：绿面 + 白色文字 与设置页选中卡同一套配色 */
 html[data-ore-ui="on"] :is(
   button[class*="GgXflG_panelRow"][class*="GgXflG_panelActive"],
   button[class*="GgXflG_panelRow"][aria-current="page"],
   button[class*="GgXflG_panelRow"][aria-expanded="true"]
 ) {
-  background: var(--ore-sidebar-active) !important;
+  background: var(--ore-accent-lo) !important;
   border-color: var(--ore-border) !important;
-  box-shadow: inset 3px 0 0 var(--ore-accent), inset 0 2px 0 var(--ore-bevel-hi) !important;
-  color: var(--ore-t1) !important;
-  font-weight: 600 !important;
+  box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo), 0 2px 0 var(--ore-bevel-lo) !important;
+  color: var(--ore-on-dark) !important;
+}
+/* 折叠成图标栏时 按钮回 36px 正方 内边距归零才能居中 */
+html[data-ore-ui="on"] [class*="GgXflG_collapsed"] button[class*="GgXflG_panelRow"] {
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-content: center;
 }
 
-/* 工作区分组头：36px 收到 30px 标签压成像素小字 加一条 b2 硬底边
-   右侧搜索/筛选/新建三个图标按钮统一方块描边 */
+/* 工作区分组头：30px 分区标题 + b2 硬底边；右侧搜索/筛选/新建统一 Ore 方钮 */
 html[data-ore-ui="on"] [class*="_9dHiBa_sectionHeader"] {
   box-sizing: border-box !important;
   height: 30px !important;
-  box-shadow: inset 0 -2px 0 var(--ore-b2);
+  margin-top: 6px !important;
+  box-shadow: inset 0 -2px 0 var(--ore-border) !important;
 }
 html[data-ore-ui="on"] [class*="_9dHiBa_sectionLabel"] {
   font-size: 11px !important;
@@ -278,34 +299,66 @@ html[data-ore-ui="on"] [class*="_9dHiBa_sectionLabel"] {
   color: var(--ore-t3) !important;
   text-transform: uppercase;
 }
-html[data-ore-ui="on"] [class*="_9dHiBa_iconButton"] {
+html[data-ore-ui="on"] [class*="_9dHiBa_iconButton"],
+html[data-ore-ui="on"] [class*="_9dHiBa_searchButton"] {
   box-sizing: border-box !important;
-  border: 2px solid transparent !important;
+  width: 24px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  justify-content: center;
+  border: 2px solid var(--ore-border) !important;
   border-radius: var(--ore-radius) !important;
-  color: var(--ore-t2) !important;
+  background: var(--ore-btn) !important;
+  color: var(--ore-on-dark) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi), inset 0 -2px 0 var(--ore-bevel-lo) !important;
 }
-html[data-ore-ui="on"] [class*="_9dHiBa_iconButton"]:hover {
-  background: var(--ore-sidebar-hover) !important;
-  border-color: var(--ore-border) !important;
-  color: var(--ore-t1) !important;
-}
-html[data-ore-ui="on"] [class*="_9dHiBa_search"] {
+html[data-ore-ui="on"] [class*="_9dHiBa_iconButton"]:hover,
+html[data-ore-ui="on"] [class*="_9dHiBa_searchButton"]:hover { background: var(--ore-btn-hover) !important }
+html[data-ore-ui="on"] :is([class*="_9dHiBa_iconButton"],[class*="_9dHiBa_searchButton"]) :is(svg,span) { color: inherit !important }
+/* 展开成输入框：容器内凹 放大镜不再是外框里的第二层按钮 */
+html[data-ore-ui="on"] [class*="_9dHiBa_searchExpanded"] {
+  box-sizing: border-box !important;
   border: 2px solid var(--ore-border) !important;
   border-radius: var(--ore-radius) !important;
   background: var(--ore-input) !important;
   box-shadow: inset 0 2px 0 var(--ore-bevel-lo) !important;
 }
+html[data-ore-ui="on"] [class*="_9dHiBa_searchExpanded"] [class*="_9dHiBa_searchButton"] {
+  width: 24px !important;
+  height: 24px !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ore-t3) !important;
+}
 html[data-ore-ui="on"] [class*="_9dHiBa_list"]::-webkit-scrollbar-track { margin-block: 0 }
 
-/* 项目行/会话行：透明 2px 描边占位 悬停浮起 选中变浅灰块 + 绿左条 */
+/* 项目行/会话行：透明 2px 描边占位 方角 悬停浮起 选中变浅灰块 + 绿左条 */
 html[data-ore-ui="on"] :is([class*="Xp9Tqq_projectRow"],[class*="Xp9Tqq_sessionRow"],[class*="_searchResultRow"]) {
   box-sizing: border-box !important;
   border: 2px solid transparent !important;
-  border-radius: var(--ore-radius) !important;
+  border-radius: 0 !important;
+}
+html[data-ore-ui="on"] [class*="Xp9Tqq_projectRow"] {
+  height: 30px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  gap: 6px !important;
+  color: var(--ore-t1) !important;
+  font-weight: 600 !important;
+}
+html[data-ore-ui="on"] [class*="Xp9Tqq_sessionRow"] {
+  height: 30px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  color: var(--ore-t2) !important;
+  font-size: 13px !important;
 }
 html[data-ore-ui="on"] :is([class*="Xp9Tqq_projectRow"],[class*="Xp9Tqq_sessionRow"],[class*="_searchResultRow"]):hover {
   background: var(--ore-sidebar-hover) !important;
   border-color: var(--ore-border) !important;
+  box-shadow: inset 0 2px 0 var(--ore-bevel-hi) !important;
+  color: var(--ore-t1) !important;
 }
 /* 选中态一组到底 不再用 role=treeitem 兜底
    Xp9Tqq_sessionRow.Xp9Tqq_selected 本身就带 treeitem 会重复命中 绿条叠两层 */
@@ -339,11 +392,6 @@ html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="f
   padding-top: 8px;
 }
 html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandName"] { font-weight: 700; letter-spacing: .12em }
-html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"] { position: relative }
-html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"]::after {
-  content: ""; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px;
-  background: var(--ore-accent); box-shadow: 0 0 0 1px var(--ore-border);
-}
 
 /* HARNESS 徽标 rect 用 currentColor 暗色下翻白 与白字撞色 固定深底白字 */
 html[data-ore-ui="on"] svg rect[fill="currentColor"][x="129.348"] { fill: var(--ore-deep) !important }
@@ -361,10 +409,11 @@ html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]):checked {
   background: var(--ore-accent) !important; border-color: var(--ore-border) !important;
   box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo) !important;
 }
-/* 官方矩阵的勾是虚线点状 不是一条实线 */
+/* vanilla checkbox_check.png 白勾 */
 html[data-ore-ui="on"] input[type="checkbox"]:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='square' stroke-dasharray='2.2 1.8'/%3E%3C/svg%3E") !important;
-  background-size: 100% 100% !important; background-repeat: no-repeat !important;
+  background-image: url("/api/dsh-ore-ui/assets/tex/check.png") !important;
+  background-size: 10px 10px !important; background-position: center !important; background-repeat: no-repeat !important;
+  image-rendering: pixelated;
 }
 html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"],input[type="range"]):focus-visible {
   outline: 2px solid var(--ore-on-dark) !important; outline-offset: 2px;
@@ -375,10 +424,12 @@ html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]):disabled 
   background: var(--ore-btn-disabled) !important; border-color: #8c8d90 !important;
   opacity: 1 !important; cursor: default; box-shadow: none !important;
 }
-/* Disabled On 用灰虚线勾 而不是白勾整体降透明度 */
+/* Disabled On：白勾与浅灰底做差集混合，得到深灰勾而不是整体降透明度 */
 html[data-ore-ui="on"] input[type="checkbox"]:disabled:checked {
   background: var(--ore-btn-disabled) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%2358585a' stroke-width='2.4' stroke-linecap='square' stroke-dasharray='2.2 1.8'/%3E%3C/svg%3E") !important;
+  background-image: url("/api/dsh-ore-ui/assets/tex/check.png") !important;
+  background-size: 10px 10px !important; background-position: center !important; background-repeat: no-repeat !important;
+  background-blend-mode: difference !important;
 }
 
 /* 自定义复选框：灰方块与绿方块 */
@@ -483,9 +534,10 @@ html[data-ore-ui="on"] select {
   border: 2px solid var(--ore-border) !important; border-radius: var(--ore-radius) !important;
   box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #8c8d90, 0 2px 0 var(--ore-deep) !important;
   padding: 4px 22px 4px 8px !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' fill='none' stroke='%231e1e1f' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+  background-image: url("/api/dsh-ore-ui/assets/tex/chevron.png") !important;
   background-repeat: no-repeat !important; background-position: right 4px center !important;
-  background-size: 12px 12px !important;
+  background-size: 11px 11px !important;
+  image-rendering: pixelated;
 }
 html[data-ore-ui="on"] select:hover:not(:disabled) { filter: brightness(1.06) }
 html[data-ore-ui="on"] select:disabled { opacity: .55; cursor: default }
@@ -1100,71 +1152,264 @@ html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]) [class*="_thumb_
   background: var(--ore-on-dark) !important;
   box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 rgba(0, 0, 0, .18) !important;
   transform: translateX(0) !important;
-  transition: transform .08s steps(2) !important;
 }
 html[data-ore-ui="on"] :is([class*="_switch_"],[role="switch"]):is([aria-checked="true"],[data-state="checked"],[class*="_checked_"]) [class*="_thumb_"] {
   transform: translateX(16px) !important;
 }
 
-/* ============ 侧栏（左侧红框区域） ============
-   工作区标题做成分区标题 项目行加重 会话行加深色 hover 与绿色选中条 */
-html[data-ore-ui="on"] ._9dHiBa_sectionHeader {
-  box-sizing: border-box !important;
-  min-height: 30px !important;
-  margin-top: 6px !important;
-  padding-top: 2px !important;
-  border-top: 2px solid rgba(0, 0, 0, .4) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+/* ============ 动效层 ============
+   60fps 约束：位移/缩放只补间 transform 与 opacity（合成器属性）
+   颜色过渡只留在小型控件，不补间 box-shadow / filter / 尺寸，避免逐帧重绘
+   data-ore-motion="off" 与系统减少动效由规则统一关闭 */
+html[data-ore-ui="on"] {
+  --ore-ease: cubic-bezier(.2, .8, .2, 1);
+  --ore-ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ore-ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+  --ore-dur-fast: 110ms;
+  --ore-dur: 180ms;
+  --ore-dur-slow: 260ms;
 }
-html[data-ore-ui="on"] ._9dHiBa_sectionLabel {
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  letter-spacing: .16em !important;
-  text-transform: uppercase;
-  color: var(--ore-t3) !important;
-}
-html[data-ore-ui="on"] ._9dHiBa_iconButton {
-  box-sizing: border-box !important;
-  width: 24px !important; height: 24px !important;
-  border-radius: 0 !important;
-  color: var(--ore-t3) !important;
-}
-html[data-ore-ui="on"] ._9dHiBa_iconButton:hover {
-  background: var(--ore-sidebar-hover) !important;
-  color: var(--ore-t1) !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_projectRow {
-  box-sizing: border-box !important;
-  height: 30px !important;
-  padding: 0 6px !important;
-  gap: 6px !important;
-  border: 2px solid transparent !important;
-  border-radius: 0 !important;
-  color: var(--ore-t1) !important;
-  font-weight: 600 !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_projectRow:hover { background: var(--ore-sidebar-hover) !important }
-html[data-ore-ui="on"] .Xp9Tqq_sessionRow {
-  box-sizing: border-box !important;
-  height: 30px !important;
-  padding: 0 6px !important;
-  border: 2px solid transparent !important;
-  border-radius: 0 !important;
-  color: var(--ore-t2) !important;
-  font-size: 13px !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_sessionRow:hover {
-  background: var(--ore-sidebar-hover) !important;
-  color: var(--ore-t1) !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_sessionRow.Xp9Tqq_selected,
-html[data-ore-ui="on"] .Xp9Tqq_sessionRow[class*="_selected"] {
-  background: rgba(108, 195, 73, .15) !important;
-  border-color: rgba(108, 195, 73, .4) !important;
-  color: var(--ore-t1) !important;
-  box-shadow: inset 3px 0 0 var(--ore-accent) !important;
-}
-html[data-ore-ui="on"] .Xp9Tqq_time { font-size: 10px !important; color: var(--ore-t3) !important }
 
+@keyframes ore-pop-in {
+  from { opacity: 0; translate: 0 8px; scale: .97 }
+  to { opacity: 1; translate: 0 0; scale: 1 }
+}
+@keyframes ore-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes ore-toast-in {
+  from { opacity: 0; translate: 0 14px; scale: .96 }
+  to { opacity: 1; translate: 0 0; scale: 1 }
+}
+@keyframes ore-slide-down {
+  from { opacity: 0; translate: 0 -8px }
+  to { opacity: 1; translate: 0 0 }
+}
 
+/* 基础过渡：只给小型控件补间颜色，不碰大容器与阴影/滤镜 */
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  button, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="treeitem"],
+  a[href], summary, select, input, textarea,
+  [class*="_button_"], [class*="Button_"], [class*="_iconButton_"], [class*="IconButton"],
+  [class*="_actionButton_"], [class*="_copyButton_"], [class*="_tab_"], [class*="_navCell_"],
+  [class*="_panelRow"], [class*="_selector_"], [class*="_themeCube_"], [class*="_marketButton_"],
+  [class*="_addButton"], [class*="_addPrimary"], [class*="_expander"], [class*="_trigger"],
+  [class*="_split"], [class*="_switch_"], [class*="_checkbox_"], [class*="_thumb_"]
+) {
+  transition-property: background-color, border-color, color, opacity;
+  transition-duration: var(--ore-dur);
+  transition-timing-function: var(--ore-ease);
+}
 
+/* 所有按钮按下都有回弹：1px 下沉 + 轻微缩放 */
+html[data-ore-ui="on"][data-ore-motion="on"] button,
+html[data-ore-ui="on"][data-ore-motion="on"] [role="button"] {
+  transition-property: transform, opacity, background-color, border-color, color;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] button:active:not(:disabled):not([aria-disabled="true"]),
+html[data-ore-ui="on"][data-ore-motion="on"] [role="button"]:active:not([aria-disabled="true"]) {
+  transform: translateY(1px) scale(.98);
+  transition-duration: var(--ore-dur-fast);
+}
+
+/* 悬浮浮起：侧栏、顶栏、设置、市场、交付物卡片的主要按钮与页签 */
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .GgXflG_newSession, .GgXflG_panelRow, ._9dHiBa_iconButton, ._9dHiBa_searchButton,
+  .jtFJTa_trigger, ._5QYUka_button, ._2XswEq_toBottom, .Vn-AbG_close,
+  .v-LRYa_selector, .xiIGFG_selector, ._0Fxw2W_selector, .tTeWhW_themeCube, ._6d-FvG_expander,
+  .ksE2Aa_addButton, .ksE2Aa_addPrimary, .rUtOgW_marketButton,
+  .WbUi7W_primaryButton, .lpBtDW_primaryButton, .xHA4mq_primary, .bXhOoq_primary,
+  .WbUi7W_secondaryButton, .lpBtDW_secondaryButton,
+  ._8YkAhG_tab, ._8YkAhG_viewsMore, .xjY9uG_actions button, [class*="_rowActions"] button,
+  [class*="_iconButton_"]
+) {
+  transition-property: transform, opacity, background-color, border-color, color;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .GgXflG_newSession, .GgXflG_panelRow, ._9dHiBa_iconButton, ._9dHiBa_searchButton,
+  .jtFJTa_trigger, ._5QYUka_button, ._2XswEq_toBottom, .Vn-AbG_close,
+  .v-LRYa_selector, .xiIGFG_selector, ._0Fxw2W_selector, .tTeWhW_themeCube, ._6d-FvG_expander,
+  .ksE2Aa_addButton, .ksE2Aa_addPrimary, .rUtOgW_marketButton,
+  .WbUi7W_primaryButton, .lpBtDW_primaryButton, .xHA4mq_primary, .bXhOoq_primary,
+  .WbUi7W_secondaryButton, .lpBtDW_secondaryButton,
+  ._8YkAhG_tab, ._8YkAhG_viewsMore, .xjY9uG_actions button, [class*="_rowActions"] button,
+  [class*="_iconButton_"]
+):hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(-1px);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .GgXflG_newSession, .GgXflG_panelRow, ._9dHiBa_iconButton, ._9dHiBa_searchButton,
+  .jtFJTa_trigger, ._5QYUka_button, ._2XswEq_toBottom, .Vn-AbG_close,
+  .v-LRYa_selector, .xiIGFG_selector, ._0Fxw2W_selector, .tTeWhW_themeCube, ._6d-FvG_expander,
+  .ksE2Aa_addButton, .ksE2Aa_addPrimary, .rUtOgW_marketButton,
+  .WbUi7W_primaryButton, .lpBtDW_primaryButton, .xHA4mq_primary, .bXhOoq_primary,
+  .WbUi7W_secondaryButton, .lpBtDW_secondaryButton,
+  ._8YkAhG_tab, ._8YkAhG_viewsMore, .xjY9uG_actions button, [class*="_rowActions"] button,
+  [class*="_iconButton_"]
+):active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(1px) scale(.98);
+  transition-duration: var(--ore-dur-fast);
+}
+
+/* 按钮里的图标随悬浮 / 按压轻微呼吸 */
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .GgXflG_newSession, .GgXflG_panelRow, ._9dHiBa_iconButton, ._9dHiBa_searchButton,
+  .jtFJTa_trigger, ._5QYUka_button, ._2XswEq_toBottom, .Vn-AbG_close, .Vn-AbG_navCell,
+  .v-LRYa_selector, .xiIGFG_selector, ._0Fxw2W_selector, .tTeWhW_themeCube, ._6d-FvG_expander,
+  ._8YkAhG_tab, ._8YkAhG_viewsMore, .rUtOgW_marketButton, .ksE2Aa_addButton
+) svg {
+  transition-property: transform;
+  transition-duration: var(--ore-dur);
+  transition-timing-function: var(--ore-ease-out);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .GgXflG_newSession, .GgXflG_panelRow, ._9dHiBa_iconButton, ._9dHiBa_searchButton,
+  .jtFJTa_trigger, ._5QYUka_button, ._2XswEq_toBottom, .Vn-AbG_close, .Vn-AbG_navCell,
+  .v-LRYa_selector, .xiIGFG_selector, ._0Fxw2W_selector, .tTeWhW_themeCube, ._6d-FvG_expander,
+  ._8YkAhG_tab, ._8YkAhG_viewsMore, .rUtOgW_marketButton, .ksE2Aa_addButton
+):hover:not(:disabled):not([aria-disabled="true"]) svg { transform: scale(1.08); }
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .GgXflG_newSession, .GgXflG_panelRow, ._9dHiBa_iconButton, ._9dHiBa_searchButton,
+  .jtFJTa_trigger, ._5QYUka_button, ._2XswEq_toBottom, .Vn-AbG_close, .Vn-AbG_navCell,
+  .v-LRYa_selector, .xiIGFG_selector, ._0Fxw2W_selector, .tTeWhW_themeCube, ._6d-FvG_expander,
+  ._8YkAhG_tab, ._8YkAhG_viewsMore, .rUtOgW_marketButton, .ksE2Aa_addButton
+):active:not(:disabled):not([aria-disabled="true"]) svg { transform: scale(.94); }
+
+/* 行悬浮时向右滑一步 选中绿条与底色切换跟着缓动 */
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  [class*="Xp9Tqq_projectRow"], [class*="Xp9Tqq_sessionRow"], [class*="_searchResultRow"],
+  .Vn-AbG_navCell, [class*="_addMenuItem"], [class*="_registryOption"], [role="option"], [role="menuitem"]
+) {
+  transition-property: transform, background-color, border-color, color;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  [class*="Xp9Tqq_projectRow"], [class*="Xp9Tqq_sessionRow"], [class*="_searchResultRow"],
+  .Vn-AbG_navCell, [class*="_addMenuItem"], [class*="_registryOption"], [role="option"], [role="menuitem"]
+):hover:not([aria-disabled="true"]) { transform: translateX(2px); }
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  [class*="Xp9Tqq_projectRow"], [class*="Xp9Tqq_sessionRow"], [class*="_searchResultRow"],
+  .Vn-AbG_navCell, [class*="_addMenuItem"], [class*="_registryOption"], [role="option"], [role="menuitem"]
+):active:not([aria-disabled="true"]) {
+  transform: translateX(1px);
+  transition-duration: var(--ore-dur-fast);
+}
+
+/* 卡片：悬浮抬起 1px 卡片内按钮同步有按压反馈 */
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .ksE2Aa_card, .ksE2Aa_rowCard, .WbUi7W_rowCard, .WbUi7W_modelRow, .WbUi7W_setupCard,
+  .WbUi7W_addCard, .bLki0W_card, .rUtOgW_card, .xjY9uG_file
+) {
+  transition-property: transform;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .ksE2Aa_card, .ksE2Aa_rowCard, .WbUi7W_rowCard, .WbUi7W_modelRow, .WbUi7W_setupCard,
+  .WbUi7W_addCard, .bLki0W_card, .rUtOgW_card, .xjY9uG_file
+):hover { transform: translateY(-1px); }
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  .ksE2Aa_card, .ksE2Aa_rowCard, .WbUi7W_rowCard, .WbUi7W_modelRow, .WbUi7W_setupCard,
+  .WbUi7W_addCard, .bLki0W_card, .rUtOgW_card, .xjY9uG_file
+):active { transform: translateY(0) scale(.995); }
+
+/* 底部输入区：大卡片不改色做补间，只补间按钮的位移与颜色 */
+html[data-ore-ui="on"][data-ore-motion="on"] [data-composer-card] :is(
+  button[class*="_add"], button[class*="_primary"], button[aria-haspopup]:not([class*="_add"]), button[class*="_retry"]
+) {
+  transition-property: transform, opacity, background-color, border-color, color;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] [data-composer-card] :is(
+  button[class*="_add"], button[class*="_primary"], button[aria-haspopup]:not([class*="_add"]), button[class*="_retry"]
+):hover:not(:disabled) { transform: translateY(-1px) !important; }
+html[data-ore-ui="on"][data-ore-motion="on"] [data-composer-card] :is(
+  button[class*="_add"], button[class*="_primary"], button[aria-haspopup]:not([class*="_add"]), button[class*="_retry"]
+):active:not(:disabled) {
+  transform: translateY(1px) scale(.96) !important;
+  transition-duration: var(--ore-dur-fast);
+}
+
+/* 顶栏分段控件：整块上移，内部按压用透明度反馈（只走合成器） */
+html[data-ore-ui="on"][data-ore-motion="on"] ._3fc94a_split {
+  transition-property: transform, opacity;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] ._3fc94a_split:hover { transform: translateY(-1px); }
+html[data-ore-ui="on"][data-ore-motion="on"] ._3fc94a_split:active { transform: translateY(0); }
+html[data-ore-ui="on"][data-ore-motion="on"] ._3fc94a_split :is(button,[role="button"]) {
+  transition-property: transform, opacity, background-color, color;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] ._3fc94a_split :is(button,[role="button"]):active:not(:disabled) {
+  opacity: .8;
+  transform: none;
+  transition-duration: var(--ore-dur-fast);
+}
+
+/* 复选框 / 开关：悬浮微放大 按下回弹 拇指滑动弹性缓动 */
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  input[type="checkbox"], input[type="radio"], [class*="_checkbox_"], [role="checkbox"]
+) {
+  transition-property: transform, background-color, border-color, color;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  input[type="checkbox"], input[type="radio"], [class*="_checkbox_"], [role="checkbox"]
+):hover:not(:disabled):not([aria-disabled="true"]) { transform: scale(1.06); }
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  input[type="checkbox"], input[type="radio"], [class*="_checkbox_"], [role="checkbox"]
+):active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.94); }
+html[data-ore-ui="on"][data-ore-motion="on"] :is([class*="_switch_"],[role="switch"]) {
+  transition-property: transform, background-color, border-color, color;
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is([class*="_switch_"],[role="switch"]):hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(1.03);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is([class*="_switch_"],[role="switch"]):active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(.97);
+  transition-duration: var(--ore-dur-fast);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is([class*="_switch_"],[role="switch"]) [class*="_thumb_"] {
+  transition-property: transform, background-color;
+  transition-duration: var(--ore-dur);
+  transition-timing-function: var(--ore-ease-spring);
+}
+
+/* 滑块手柄 */
+html[data-ore-ui="on"][data-ore-motion="on"] input[type="range"]::-webkit-slider-thumb {
+  transition-property: transform, background-color;
+  transition-duration: var(--ore-dur-fast);
+  transition-timing-function: var(--ore-ease);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb { transform: scale(1.06); }
+html[data-ore-ui="on"][data-ore-motion="on"] input[type="range"]:active:not(:disabled)::-webkit-slider-thumb { transform: scale(.94); }
+
+/* 弹层入场：设置面板、对话框、菜单、提示、吐司、横幅 */
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  [role="dialog"], [role="alertdialog"], .Vn-AbG_panel, .rUtOgW_dialog, .ksE2Aa_installDialog,
+  .xHA4mq_dialog, .lpBtDW_dialog, [data-slot="dialog-content"]
+) {
+  animation: ore-pop-in var(--ore-dur-slow) var(--ore-ease-out);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is(.Vn-AbG_mask, [data-slot="dialog-overlay"]) {
+  animation: ore-fade-in var(--ore-dur) var(--ore-ease-out);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is(
+  [role="menu"], [role="listbox"], .ksE2Aa_addMenu, [class*="_submenu_"],
+  [data-slot="popover-content"], [data-slot="menu-content"]
+) {
+  animation: ore-pop-in var(--ore-dur) var(--ore-ease-out);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is([role="tooltip"], [class*="_tooltip_"]) {
+  animation: ore-fade-in var(--ore-dur-fast) var(--ore-ease-out);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] [class*="_toast_"] {
+  animation: ore-toast-in var(--ore-dur-slow) var(--ore-ease-out);
+}
+html[data-ore-ui="on"][data-ore-motion="on"] :is([class*="_banner_"], [class*="_bannerWrap_"]) {
+  animation: ore-slide-down var(--ore-dur-slow) var(--ore-ease-out);
+}
+
+/* 系统开启减少动效时全部关闭 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-ore-ui="on"] *,
+  html[data-ore-ui="on"] *::before,
+  html[data-ore-ui="on"] *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

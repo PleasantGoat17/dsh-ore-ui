@@ -14,7 +14,7 @@ function check(label, condition, detail) {
   }
 }
 
-for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'lib/theme.js', 'lib/ore-ui.css', 'lib/client.js', 'locale/zh.json', 'locale/en.json', 'icon.svg', 'README.md', 'LICENSE', '.gitignore', 'screenshots.json', 'assets/icon-180.png', 'market/entry.yml', 'market/PR-body.md', 'market/README.md', 'scripts/submit-market.mjs']) {
+for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'lib/theme.js', 'lib/ore-ui.css', 'lib/client.js', 'locale/zh.json', 'locale/en.json', 'icon.svg', 'README.md', 'LICENSE', '.gitignore', 'screenshots.json', 'assets/icon-180.png', 'assets/fonts/mojangles.otf', 'assets/fonts/unifont.otf', 'assets/tex/brand.png', 'assets/tex/ball.png', 'assets/tex/close.png', 'assets/tex/check.png', 'assets/tex/chevron.png', 'market/entry.yml', 'market/PR-body.md', 'market/README.md', 'scripts/submit-market.mjs']) {
   check('file ' + file, existsSync(join(root, file)))
 }
 
@@ -33,7 +33,11 @@ const leakPatterns = [
 for (const [name, re] of leakPatterns) {
   check('preview copy leaks no ' + name, !re.test(previewSource))
 }
-check('runtime css carries component matrix', css.includes('stroke-dasharray=') && css.includes('::-webkit-scrollbar-thumb') && css.includes('background: #8c8d90'))
+check('runtime css carries component matrix', css.includes('tex/check.png') && css.includes('::-webkit-scrollbar-thumb') && css.includes('background: #8c8d90'))
+check('fonts declared with Mojangles before Unifont', css.includes('@font-face') && css.includes('fonts/mojangles.otf') && css.includes('fonts/unifont.otf') && theme.FONT_STACK.startsWith('"Ore Mojangles", "Ore Unifont"'))
+check('font tokens overridden', css.includes('--dsh-font-family-text:') && css.includes('--dsh-font-family-code:') && css.includes('--dsh-font-family-terminal:') && css.includes('--dsw-font-family-brand:'))
+const clientAssetSource = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+check('vanilla textures wired', ['brand.png', 'chevron.png', 'check.png'].every(name => css.includes('tex/' + name)) && ['ball.png', 'close.png'].every(name => clientAssetSource.includes('tex/' + name)))
 check('css has token override', css.includes('--dsw-alias-bg-base:var(--ore-bg-base)'))
 check('css has dark block', css.includes('body[data-ds-dark-theme]{--ore-bg-base'))
 check('css has forced dark', css.includes('[data-ore-theme="dark"] body{--ore-bg-base'))
@@ -67,6 +71,11 @@ const twice = theme.transformIndex(transformed, theme.DEFAULTS)
 const htmlTag = twice.match(/<html[^>]*>/i)[0]
 check('no duplicate attrs', (htmlTag.match(/data-ore-ui=/g) || []).length === 1 && (htmlTag.match(/data-ore-theme=/g) || []).length === 1)
 check('transform is idempotent', (twice.match(/<style id="dsh-ore-ui-style"/g) || []).length === 1)
+/* 明确主题同步给 DSH 的 body[data-ds-dark-theme] 否则 deliveries 卡片白底白字 */
+check('theme sync script injected', transformed.includes('id="dsh-ore-ui-theme-sync"') && transformed.includes('data-ds-dark-theme') && transformed.includes('data-ds-theme-source'))
+check('theme sync script is idempotent', (twice.match(/id="dsh-ore-ui-theme-sync"/g) || []).length === 1)
+check('theme sync script before body close', transformed.indexOf('dsh-ore-ui-theme-sync') > transformed.indexOf('<div id="root"></div>'))
+check('forced theme sets color-scheme', css.includes('html[data-ore-ui="on"][data-ore-theme="dark"]{color-scheme:dark}') && css.includes('html[data-ore-ui="on"][data-ore-theme="light"]{color-scheme:light}'))
 
 const styleCss = readFileSync(join(root, 'lib', 'ore-ui.css'), 'utf8')
 const open = (styleCss.match(/\{/g) || []).length
@@ -112,14 +121,18 @@ check('ore ui palette aligned', ['#48494a', '#58585a', '#d0d1d4', '#3c8527', '#1
 check('ore ui bevel tokens', ['--ore-bevel-hi', '--ore-bevel-lo', '--ore-border', '--ore-on-dark', '--ore-unit', '--ore-accent-bevel-lo'].every(s => css.includes(s)))
 check('ore ui bevel shadows in css', styleCss.includes('inset 0 2px 0 var(--ore-bevel-hi)') && styleCss.includes('inset 0 -4px 0 var(--ore-bevel-lo)'))
 check('dark surface text fallback', styleCss.includes('_wordmark_') && styleCss.includes('color: var(--ore-on-dark) !important'))
-const darkTextRule = styleCss.slice(styleCss.indexOf('仅深色容器文字统一白色'))
+const darkTextStart = styleCss.indexOf('仅深色容器文字统一白色')
+const darkTextEnd = styleCss.indexOf('底部输入区 真实 InputBar 结构', darkTextStart)
+const darkTextRule = styleCss.slice(darkTextStart, darkTextEnd > darkTextStart ? darkTextEnd : styleCss.length)
 check('white text only on dark containers', darkTextRule.includes('_wordmark_') && !darkTextRule.includes('sidebar.brand.name') && !darkTextRule.includes('_confirmation_'))
 check('code block text stays readable', css.includes('--dsw-alias-markdown-code-block:var(--ore-bg-l2)') && css.includes('--dsw-alias-markdown-code-block-banner:var(--ore-bg-l1)'))
 check('no dark fill behind dark label', !css.includes('--dsw-alias-markdown-code-block:var(--ore-code)'))
 check('toolbar buttons keep readable text', css.includes('--dsw-alias-button-tool-bar-fill:var(--ore-bg-l2)'))
 check('icon buttons excluded from bevel', styleCss.includes(':not([class*="_iconButton_"])') && styleCss.includes(':not([aria-haspopup])'))
 
-const composerRules = styleCss.slice(Math.max(0, styleCss.indexOf('底部输入区 真实 InputBar 结构')))
+const composerStart = styleCss.indexOf('底部输入区 真实 InputBar 结构')
+const composerEnd = styleCss.indexOf('侧栏 OREUI 化', composerStart)
+const composerRules = styleCss.slice(Math.max(0, composerStart), composerEnd > composerStart ? composerEnd : styleCss.length)
 check('composer rules target real data attribute', composerRules.includes('[data-composer-card]') && composerRules.includes('cardWorkspaceTrigger'))
 check('composer card has hard outline and bevel', composerRules.includes('box-shadow: 0 0 0 2px var(--ore-border)') && composerRules.includes('inset 0 -3px 0 var(--ore-bevel-lo)'))
 check('composer card uses pixel radius', composerRules.includes('border-radius: var(--ore-radius) !important'))
@@ -147,6 +160,9 @@ check('sidebar fade extends past scrollbar', sidebarRules.includes('[class*="_9d
 /* role=treeitem 与 _sessionRow selected 会命中同一行 绿条叠两层 */
 check('selected state has no duplicate treeitem fallback', !sidebarRules.includes('[role="treeitem"][aria-selected="true"]'))
 check('sidebar rows are square so accent bar keeps corners', sidebarRules.includes('Xp9Tqq_sessionRow') && sidebarRules.includes('border-radius: 0 !important'))
+check('sidebar nav rows are ore bevel buttons', sidebarRules.includes('button[class*="GgXflG_panelRow"]') && sidebarRules.includes('background: var(--ore-btn) !important') && sidebarRules.includes('--ore-accent-lo'))
+check('sidebar section icon buttons are ore bevels', sidebarRules.includes('_9dHiBa_iconButton') && sidebarRules.includes('_9dHiBa_searchButton'))
+check('sidebar search expansion uses recessed field', sidebarRules.includes('_9dHiBa_searchExpanded'))
 check('sidebar rules avoid global focus ring override', !/html\[data-ore-ui="on"\] :focus-visible\s*\{[^}]*outline/.test(sidebarRules))
 
 /* DSH 原生全局 scrollbar-width:none 隐藏滚动条 插件不能再改回 auto
@@ -176,6 +192,25 @@ check('sidebar foot area drops the black border', /\[class\*="_footArea"\]\s*\{[
 check('dsh scrollbar vars aligned', css.includes('--dsh-scrollbar-width:10px') && css.includes('--dsh-scrollbar-thumb-border:2px'))
 check('harness badge fixed for dark theme', styleCss.includes('svg rect[fill="currentColor"][x="129.348"]') && styleCss.includes('svg path[fill="var(--dsw-alias-label-primary-inverted)"]'))
 
+/* 动效层：悬停/按压/弹层过渡 关闭开关与系统减少动效都必须能彻底停掉 */
+const motionRules = styleCss.slice(Math.max(0, styleCss.indexOf('============ 动效层')))
+const motionProps = [...motionRules.matchAll(/transition-property:\s*([^;]+);/g)].flatMap((m) => m[1].split(',').map((p) => p.trim()))
+const compositorProps = ['transform', 'opacity', 'background-color', 'border-color', 'color']
+check('motion layer exists and is switched', motionRules.length > 1000 && motionRules.includes('[data-ore-motion="on"]') && styleCss.includes('[data-ore-motion="off"]'))
+check('motion layer defines easing tokens', motionRules.includes('--ore-ease-spring') && motionRules.includes('--ore-dur-fast') && motionRules.includes('--ore-dur-slow'))
+check('motion off stops transitions and animations', /\[data-ore-motion="off"\]\s*\*::after\s*\{[^}]*transition: none !important[^}]*animation: none !important/.test(styleCss))
+check('buttons lift on hover and press back', motionRules.includes('transform: translateY(-1px)') && motionRules.includes('translateY(1px) scale(.98)'))
+check('motion transitions avoid layout and paint-heavy properties', motionProps.length > 0 && motionProps.every((p) => compositorProps.includes(p)), motionProps.filter((p) => !compositorProps.includes(p)).join(','))
+check('list rows nudge on hover', motionRules.includes('transform: translateX(2px)'))
+check('cards lift on hover and settle on click', motionRules.includes('scale(.995)'))
+check('overlays animate in', /@keyframes ore-pop-in/.test(motionRules) && /animation: ore-pop-in var\(--ore-dur-slow\)/.test(motionRules))
+check('switch thumb slides with spring easing', /\[class\*="_thumb_"\]\s*\{[^}]*transition-timing-function: var\(--ore-ease-spring\)/.test(motionRules))
+check('no stepped motion left', !styleCss.includes('steps('))
+check('reduced motion turns animation off', /@media \(prefers-reduced-motion: reduce\)/.test(styleCss) && motionRules.includes('animation-duration: .01ms !important'))
+check('motion defaults on and is injected', theme.DEFAULTS.motion === true && transformed.includes('data-ore-motion="on"'))
+check('motion layer only animates graphic properties', !/transition-property:[^;]*(?:width|height|top|left|right|bottom|margin|padding|box-shadow|filter|background-image)/.test(motionRules))
+check('no paint-heavy filter or shadow tweens', !motionRules.includes('filter: brightness') && !/transition-property:[^;]*(?:box-shadow|filter)/.test(motionRules))
+
 const installer = readFileSync(join(root, 'scripts/install.mjs'), 'utf8')
 const uninstaller = readFileSync(join(root, 'scripts/uninstall.mjs'), 'utf8')
 check('installer uses official pnpm', installer.includes('plugin-cli.js') && installer.includes("'add'"))
@@ -193,11 +228,11 @@ check('quick panel relabels on open', client.includes('quickForm.relabel()'))
 // 同时逐项验证虚线勾 / 白外框 / Pressed / Disabled 灰勾，删任一条规则都会 FAIL
 const componentRules = styleCss.slice(Math.max(0, styleCss.indexOf('Ore UI 官方组件规范')))
 check('ore ui checkbox states',
-  /input\[type="checkbox"\]:checked\s*\{[^}]*background-image:\s*url\("data:image\/svg\+xml/.test(componentRules) &&
-  /stroke-dasharray=/.test(componentRules) &&
+  /input\[type="checkbox"\]:checked\s*\{[^}]*background-image:\s*url\("\/api\/dsh-ore-ui\/assets\/tex\/check\.png"\)/.test(componentRules) &&
+  /image-rendering:\s*pixelated/.test(componentRules) &&
   /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--ore-on-dark\)/.test(componentRules) &&
   /:active:not\(:disabled\)/.test(componentRules) &&
-  /:disabled:checked\s*\{[^}]*stroke='%2358585a'/.test(componentRules))
+  /:disabled:checked\s*\{[^}]*background-blend-mode:\s*difference/.test(componentRules))
 check('ore ui switch thumb squared',
   /\[class\*="_switch_"\],\[role="switch"\]\)\s*\[class\*="_thumb_"\]/.test(componentRules) &&
   /\[class\*="_thumb_"\]\s*\{[^}]*border-radius: 0 !important/.test(componentRules))
@@ -312,6 +347,7 @@ check('bundle patch declared', pkg.dsh.bundle.patch === './cordis.patch.yml')
 check('client declared', pkg.dsh.client.platform === 'web')
 check('repository declared for catalog linking', !!(pkg.repository && pkg.repository.url && pkg.repository.url.includes('PleasantGoat17/dsh-ore-ui')))
 check('dsh-plugin keyword present', (pkg.keywords || []).includes('dsh-plugin'))
+check('package ships assets', Array.isArray(pkg.files) && pkg.files.includes('assets'), pkg.files)
 
 const submitter = readFileSync(join(root, 'scripts', 'submit-market.mjs'), 'utf8')
 const entry = readFileSync(join(root, 'market', 'entry.yml'), 'utf8')
