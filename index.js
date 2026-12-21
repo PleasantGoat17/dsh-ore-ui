@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import Schema from '@deepseek-ai/schemastery'
 import {
-  CONFIG_FIELDS, DEFAULTS, normalizeConfig, buildCss, htmlAttributes, transformIndex,
+  ASSET_ROUTE, CONFIG_FIELDS, DEFAULTS, normalizeConfig, buildCss, htmlAttributes, transformIndex,
 } from './lib/theme.js'
 
 export const name = 'dsh-ore-ui'
@@ -8,7 +11,20 @@ export const inject = ['webServer', 'configEditor']
 
 const ROUTE_CONFIG = '/api/dsh-ore-ui/config'
 const ROUTE_PING = '/api/dsh-ore-ui/ping'
-const PLUGIN_VERSION = '1.0.0'
+const PLUGIN_VERSION = '1.1.0'
+
+const ASSET_DIR = join(dirname(fileURLToPath(import.meta.url)), 'assets')
+// 只暴露白名单文件，路径完全由插件决定，不接受请求方可变路径
+const ASSET_FILES = new Map([
+  ['/fonts/mojangles.otf', ['fonts/mojangles.otf', 'font/otf']],
+  ['/fonts/unifont.otf', ['fonts/unifont.otf', 'font/otf']],
+  ['/tex/brand.png', ['tex/brand.png', 'image/png']],
+  ['/tex/ball.png', ['tex/ball.png', 'image/png']],
+  ['/tex/close.png', ['tex/close.png', 'image/png']],
+  ['/tex/check.png', ['tex/check.png', 'image/png']],
+  ['/tex/chevron.png', ['tex/chevron.png', 'image/png']],
+])
+const assetBodies = new Map()
 
 function live(field) {
   const volatile = field.volatile
@@ -87,12 +103,49 @@ export function apply(ctx, config) {
         ok: true,
         plugin: name,
         version: PLUGIN_VERSION,
-        routes: [ROUTE_CONFIG],
+        routes: [ROUTE_CONFIG, ASSET_ROUTE],
         configEditor: editor !== undefined,
         active: current(),
       })
     },
   }), `dsh-ore-ui: GET ${ROUTE_PING}`)
+
+  ctx.effect(() => web.register({
+    kind: 'prefix',
+    path: ASSET_ROUTE,
+    handler: async (req, res) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.statusCode = 405
+        res.setHeader('allow', 'GET, HEAD')
+        res.end()
+        return
+      }
+      const pathname = new URL(req.url ?? '/', 'http://localhost').pathname
+      const spec = ASSET_FILES.get(pathname.slice(ASSET_ROUTE.length))
+      if (spec === undefined) {
+        res.statusCode = 404
+        res.end()
+        return
+      }
+      let body = assetBodies.get(spec[0])
+      if (body === undefined) {
+        try {
+          body = readFileSync(join(ASSET_DIR, spec[0]))
+        } catch {
+          res.statusCode = 404
+          res.end()
+          return
+        }
+        assetBodies.set(spec[0], body)
+      }
+      res.statusCode = 200
+      res.setHeader('content-type', spec[1])
+      res.setHeader('content-length', String(body.length))
+      res.setHeader('cache-control', 'private, max-age=86400')
+      res.setHeader('x-content-type-options', 'nosniff')
+      res.end(req.method === 'HEAD' ? undefined : body)
+    },
+  }), `dsh-ore-ui: static ${ASSET_ROUTE}`)
 
   ctx.effect(() => web.register({
     kind: 'exact',

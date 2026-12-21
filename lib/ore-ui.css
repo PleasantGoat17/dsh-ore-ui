@@ -20,8 +20,14 @@ html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: transparent !imp
 
 html[data-ore-ui="on"] [data-slot="sidebar"] { background: var(--ore-sidebar); box-shadow: inset -2px 0 0 var(--ore-border) }
 html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.name"] { font-weight: 700; letter-spacing: .12em }
-html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.mark"] { position: relative }
-html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.mark"]::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px; background: var(--ore-accent); box-shadow: 0 0 0 1px var(--ore-border) }
+html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"]) { position: relative }
+html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"]) [data-slot] svg { display: none !important }
+/* 品牌位换 vanilla 工作台图标；关闭 brandMark 后恢复 DSH 原生鱼标 */
+html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"])::after {
+  content: ""; display: block; width: 24px; height: 24px; flex: none;
+  background: url("/api/dsh-ore-ui/assets/tex/brand.png") center / contain no-repeat;
+  image-rendering: pixelated;
+}
 
 html[data-ore-ui="on"] [data-slot="conversation.session.header"] { letter-spacing: .04em }
 html[data-ore-ui="on"] hr { border: 0; border-top: 2px solid var(--ore-border) }
@@ -386,11 +392,6 @@ html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="f
   padding-top: 8px;
 }
 html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandName"] { font-weight: 700; letter-spacing: .12em }
-html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"] { position: relative }
-html[data-ore-ui="on"][data-ore-brand="on"] [class*="_brandMark"]::after {
-  content: ""; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px;
-  background: var(--ore-accent); box-shadow: 0 0 0 1px var(--ore-border);
-}
 
 /* HARNESS 徽标 rect 用 currentColor 暗色下翻白 与白字撞色 固定深底白字 */
 html[data-ore-ui="on"] svg rect[fill="currentColor"][x="129.348"] { fill: var(--ore-deep) !important }
@@ -408,10 +409,11 @@ html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]):checked {
   background: var(--ore-accent) !important; border-color: var(--ore-border) !important;
   box-shadow: inset 0 2px 0 var(--ore-accent-hi), inset 0 -3px 0 var(--ore-accent-bevel-lo) !important;
 }
-/* 官方矩阵的勾是虚线点状 不是一条实线 */
+/* vanilla checkbox_check.png 白勾 */
 html[data-ore-ui="on"] input[type="checkbox"]:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='square' stroke-dasharray='2.2 1.8'/%3E%3C/svg%3E") !important;
-  background-size: 100% 100% !important; background-repeat: no-repeat !important;
+  background-image: url("/api/dsh-ore-ui/assets/tex/check.png") !important;
+  background-size: 10px 10px !important; background-position: center !important; background-repeat: no-repeat !important;
+  image-rendering: pixelated;
 }
 html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"],input[type="range"]):focus-visible {
   outline: 2px solid var(--ore-on-dark) !important; outline-offset: 2px;
@@ -422,10 +424,12 @@ html[data-ore-ui="on"] :is(input[type="checkbox"],input[type="radio"]):disabled 
   background: var(--ore-btn-disabled) !important; border-color: #8c8d90 !important;
   opacity: 1 !important; cursor: default; box-shadow: none !important;
 }
-/* Disabled On 用灰虚线勾 而不是白勾整体降透明度 */
+/* Disabled On：白勾与浅灰底做差集混合，得到深灰勾而不是整体降透明度 */
 html[data-ore-ui="on"] input[type="checkbox"]:disabled:checked {
   background: var(--ore-btn-disabled) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 5' fill='none' stroke='%2358585a' stroke-width='2.4' stroke-linecap='square' stroke-dasharray='2.2 1.8'/%3E%3C/svg%3E") !important;
+  background-image: url("/api/dsh-ore-ui/assets/tex/check.png") !important;
+  background-size: 10px 10px !important; background-position: center !important; background-repeat: no-repeat !important;
+  background-blend-mode: difference !important;
 }
 
 /* 自定义复选框：灰方块与绿方块 */
@@ -530,9 +534,10 @@ html[data-ore-ui="on"] select {
   border: 2px solid var(--ore-border) !important; border-radius: var(--ore-radius) !important;
   box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 #8c8d90, 0 2px 0 var(--ore-deep) !important;
   padding: 4px 22px 4px 8px !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' fill='none' stroke='%231e1e1f' stroke-width='1.5'/%3E%3C/svg%3E") !important;
+  background-image: url("/api/dsh-ore-ui/assets/tex/chevron.png") !important;
   background-repeat: no-repeat !important; background-position: right 4px center !important;
-  background-size: 12px 12px !important;
+  background-size: 11px 11px !important;
+  image-rendering: pixelated;
 }
 html[data-ore-ui="on"] select:hover:not(:disabled) { filter: brightness(1.06) }
 html[data-ore-ui="on"] select:disabled { opacity: .55; cursor: default }

@@ -14,7 +14,7 @@ function check(label, condition, detail) {
   }
 }
 
-for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'lib/theme.js', 'lib/ore-ui.css', 'lib/client.js', 'locale/zh.json', 'locale/en.json', 'icon.svg', 'README.md', 'LICENSE', '.gitignore', 'screenshots.json', 'assets/icon-180.png', 'market/entry.yml', 'market/PR-body.md', 'market/README.md', 'scripts/submit-market.mjs']) {
+for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'lib/theme.js', 'lib/ore-ui.css', 'lib/client.js', 'locale/zh.json', 'locale/en.json', 'icon.svg', 'README.md', 'LICENSE', '.gitignore', 'screenshots.json', 'assets/icon-180.png', 'assets/fonts/mojangles.otf', 'assets/fonts/unifont.otf', 'assets/tex/brand.png', 'assets/tex/ball.png', 'assets/tex/close.png', 'assets/tex/check.png', 'assets/tex/chevron.png', 'market/entry.yml', 'market/PR-body.md', 'market/README.md', 'scripts/submit-market.mjs']) {
   check('file ' + file, existsSync(join(root, file)))
 }
 
@@ -33,7 +33,11 @@ const leakPatterns = [
 for (const [name, re] of leakPatterns) {
   check('preview copy leaks no ' + name, !re.test(previewSource))
 }
-check('runtime css carries component matrix', css.includes('stroke-dasharray=') && css.includes('::-webkit-scrollbar-thumb') && css.includes('background: #8c8d90'))
+check('runtime css carries component matrix', css.includes('tex/check.png') && css.includes('::-webkit-scrollbar-thumb') && css.includes('background: #8c8d90'))
+check('fonts declared with Mojangles before Unifont', css.includes('@font-face') && css.includes('fonts/mojangles.otf') && css.includes('fonts/unifont.otf') && theme.FONT_STACK.startsWith('"Ore Mojangles", "Ore Unifont"'))
+check('font tokens overridden', css.includes('--dsh-font-family-text:') && css.includes('--dsh-font-family-code:') && css.includes('--dsh-font-family-terminal:') && css.includes('--dsw-font-family-brand:'))
+const clientAssetSource = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+check('vanilla textures wired', ['brand.png', 'chevron.png', 'check.png'].every(name => css.includes('tex/' + name)) && ['ball.png', 'close.png'].every(name => clientAssetSource.includes('tex/' + name)))
 check('css has token override', css.includes('--dsw-alias-bg-base:var(--ore-bg-base)'))
 check('css has dark block', css.includes('body[data-ds-dark-theme]{--ore-bg-base'))
 check('css has forced dark', css.includes('[data-ore-theme="dark"] body{--ore-bg-base'))
@@ -224,11 +228,11 @@ check('quick panel relabels on open', client.includes('quickForm.relabel()'))
 // 同时逐项验证虚线勾 / 白外框 / Pressed / Disabled 灰勾，删任一条规则都会 FAIL
 const componentRules = styleCss.slice(Math.max(0, styleCss.indexOf('Ore UI 官方组件规范')))
 check('ore ui checkbox states',
-  /input\[type="checkbox"\]:checked\s*\{[^}]*background-image:\s*url\("data:image\/svg\+xml/.test(componentRules) &&
-  /stroke-dasharray=/.test(componentRules) &&
+  /input\[type="checkbox"\]:checked\s*\{[^}]*background-image:\s*url\("\/api\/dsh-ore-ui\/assets\/tex\/check\.png"\)/.test(componentRules) &&
+  /image-rendering:\s*pixelated/.test(componentRules) &&
   /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--ore-on-dark\)/.test(componentRules) &&
   /:active:not\(:disabled\)/.test(componentRules) &&
-  /:disabled:checked\s*\{[^}]*stroke='%2358585a'/.test(componentRules))
+  /:disabled:checked\s*\{[^}]*background-blend-mode:\s*difference/.test(componentRules))
 check('ore ui switch thumb squared',
   /\[class\*="_switch_"\],\[role="switch"\]\)\s*\[class\*="_thumb_"\]/.test(componentRules) &&
   /\[class\*="_thumb_"\]\s*\{[^}]*border-radius: 0 !important/.test(componentRules))
@@ -343,6 +347,7 @@ check('bundle patch declared', pkg.dsh.bundle.patch === './cordis.patch.yml')
 check('client declared', pkg.dsh.client.platform === 'web')
 check('repository declared for catalog linking', !!(pkg.repository && pkg.repository.url && pkg.repository.url.includes('PleasantGoat17/dsh-ore-ui')))
 check('dsh-plugin keyword present', (pkg.keywords || []).includes('dsh-plugin'))
+check('package ships assets', Array.isArray(pkg.files) && pkg.files.includes('assets'), pkg.files)
 
 const submitter = readFileSync(join(root, 'scripts', 'submit-market.mjs'), 'utf8')
 const entry = readFileSync(join(root, 'market', 'entry.yml'), 'utf8')

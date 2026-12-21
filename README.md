@@ -13,7 +13,7 @@
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/PleasantGoat17/dsh-ore-ui?style=flat-square&label=stars&color=3c8527&labelColor=48494a"></a>
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/commits/main"><img alt="last commit" src="https://img.shields.io/github/last-commit/PleasantGoat17/dsh-ore-ui?style=flat-square&label=last%20commit&color=3c8527&labelColor=48494a"></a>
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/issues"><img alt="issues" src="https://img.shields.io/github/issues/PleasantGoat17/dsh-ore-ui?style=flat-square&label=issues&color=3c8527&labelColor=48494a"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-1.0.0-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="version" src="https://img.shields.io/badge/version-1.1.0-3c8527?style=flat-square&labelColor=48494a">
 </p>
 
 <p align="center">
@@ -120,20 +120,31 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 
 ## 权限与隐私
 
-- **不访问外部网络**：没有任何请求发往第三方服务，样式全部在本地生成。
+- **不访问外部网络**：没有任何请求发往第三方服务，样式与字体全部在本地加载。
 - **不读取对话内容、用户文件、浏览器会话或凭据**：只在页面 `</head>` 前注入一段 CSS，并挂一张配置表单。
 - **只读 / 写插件自身配置**：经 `configEditor.edit` 保存 `cordis.patch.yml` 里 `dsh-ore-ui` 条目的字段。
+- **本地静态资源**：字体与 vanilla 贴图随插件打包在 `assets/`，由 `/api/dsh-ore-ui/assets/*` 白名单路由读取插件自己的文件，不接收请求方指定的路径，也不读取用户目录。
 - **本地 loopback API**：`/api/dsh-ore-ui/ping` 与 `/api/dsh-ore-ui/config` 仅供本机调用，写操作拒绝非 loopback 请求。
 - **会修改 profile manifest**：安装脚本写 `package.json` / `pnpm-lock.yaml` / `cordis.patch.yml`，并复制到 `node_modules/dsh-ore-ui`；`scripts/uninstall.mjs` 可完整回滚。不写入 DSH 应用安装目录，不改动任何内置文件。
+
+## 字体与图标
+
+插件开启后默认替换界面字体：
+
+- 英文、数字优先使用 **Mojangles**（`assets/fonts/mojangles.otf`）；Mojangles 只有 65 个 ASCII 字形，凡是它支持的就用它。
+- 其余字符（中文、标点、符号等）由 **Unifont**（`assets/fonts/unifont.otf`）兜底。CSS 的逐字符回落顺序即 `Mojangles → Unifont → 系统字体`。
+- 字体在 `<html>` 上覆盖 DSH 的 `--dsh-font-family-*` 默认值；若你在 DSH 原生设置里自定义过字体，仍以你的自定义为准。
+
+界面里的品牌位、快捷面板按钮、关闭按钮、复选框与下拉箭头改用 Minecraft 基岩版 vanilla 资源包贴图，取自 `textures/ui/`，拷入 `assets/tex/` 后由插件静态路由提供；关掉「品牌角标」会恢复 DSH 原生的鱼形 logo。
 
 ## 配置
 
 两个入口，同一份配置，改动自动保存并即时生效：
 
-1. 右下角绿色像素方块「O」：全部字段，点开即改。
+1. 右下角像素工作台图标按钮：全部字段，点开即改。
 2. DSH「设置 → 插件 → Ore UI 界面增强」详情页里的配置卡片：同样字段，通过 `plugins.bundle.config` 插槽注册。
 
-关掉「快捷面板」只隐藏右下角的「O」，**不会**让设置页消失。在插件详情页把「快捷面板」重新勾上即可恢复；若一时找不到入口，直接改 profile 的 `cordis.patch.yml` 也能救回来：
+关掉「快捷面板」只隐藏右下角的图标按钮，**不会**让设置页消失。在插件详情页把「快捷面板」重新勾上即可恢复；若一时找不到入口，直接改 profile 的 `cordis.patch.yml` 也能救回来：
 
 ```yaml
 - id: dsh-ore-ui
@@ -152,7 +163,7 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 | `radius` | `2` | 圆角像素，0 为纯直角 |
 | `borders` | `true` | 双层硬描边 |
 | `flatShadows` | `true` | 用描边替代柔和阴影 |
-| `compact` / `brandMark` / `motion` | `false` / `true` / `true` | 紧凑、品牌角标、悬停/按压/弹层 60fps 过渡动画 |
+| `compact` / `brandMark` / `motion` | `false` / `true` / `true` | 紧凑、品牌位工作台图标（关闭后恢复 DSH 原生鱼标）、悬停/按压/弹层 60fps 过渡动画 |
 | `quickPanel` | `true` | 右下角快捷面板 |
 
 ## 工作原理
@@ -161,9 +172,9 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 
 强制 `dark`/`light` 主题时，`index.js` 还会在 `</body>` 前注入 `<script id="dsh-ore-ui-theme-sync">`：把插件主题同步到 DSH 自己的 `body[data-ds-dark-theme]`，让交付物卡片等按该属性读取静态中性色的组件拿到正确的底色与文字对比；DSH 运行时切主题或插件改回 `auto` 时，脚本会跟随或把属性交还给 DSH。
 
-`lib/client.js`（client 半部）通过 `window.__ModuleLoader__` 注册。除了右下角快捷面板，还用 `ctx.get('slots')` 往 `plugins.bundle.config` 注册一张设置卡片，key 为包名 `dsh-ore-ui`；两者复用同一份表单逻辑。快捷面板的开关只控制那个「O」是否显示，不控制设置页，所以关掉后仍能改回来。设置卡片把快捷面板重新打开时会即时挂回按钮，无需刷新。
+`lib/client.js`（client 半部）通过 `window.__ModuleLoader__` 注册。除了右下角快捷面板，还用 `ctx.get('slots')` 往 `plugins.bundle.config` 注册一张设置卡片，key 为包名 `dsh-ore-ui`；两者复用同一份表单逻辑。快捷面板的开关只控制那个图标按钮是否显示，不控制设置页，所以关掉后仍能改回来。设置卡片把快捷面板重新打开时会即时挂回按钮，无需刷新。
 
-`/api/dsh-ore-ui/ping` 返回版本与 `configEditor` 可用性，用于诊断。写操作仅接受 loopback 请求。
+`/api/dsh-ore-ui/ping` 返回版本与 `configEditor` 可用性，用于诊断。`/api/dsh-ore-ui/assets/*` 以 GET/HEAD 返回 `assets/` 白名单内的字体与图片。写操作仅接受 loopback 请求。
 
 ## 验证
 
