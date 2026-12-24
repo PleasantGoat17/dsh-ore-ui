@@ -1,0 +1,205 @@
+/* ============ 动效层 ============
+   让浏览器按屏幕刷新率采样。位移沿用独立的 translate / scale，不覆盖宿主的 transform 定位。
+   仅在交互时启动过渡，不给整棵列表设置 will-change，也不逐帧更新尺寸、颜色、阴影或滤镜。 */
+html[data-ore-ui="on"] {
+  --ore-ease: cubic-bezier(.2,.75,.25,1);
+  --ore-ease-out: cubic-bezier(.16,1,.3,1);
+  --ore-ease-spring: cubic-bezier(.22,1.14,.36,1);
+  --ore-dur-fast: 90ms;
+  --ore-dur: 160ms;
+  --ore-dur-slow: 220ms;
+}
+
+@keyframes ore-pop-in {
+  from { opacity: 0; translate: 0 8px; scale: .985 }
+  to { opacity: 1; translate: 0 0; scale: 1 }
+}
+@keyframes ore-rise {
+  from { opacity: 0; translate: 0 5px }
+  to { opacity: 1; translate: 0 0 }
+}
+@keyframes ore-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes ore-select {
+  from { opacity: .7; scale: .975 }
+  to { opacity: 1; scale: 1 }
+}
+@keyframes ore-scan {
+  from { transform: translateX(-95%) }
+  to { transform: translateX(285%) }
+}
+@keyframes ore-enter-right {
+  from { opacity: .5; translate: 12px 0 }
+  to { opacity: 1; translate: 0 0 }
+}
+@keyframes ore-enter-left {
+  from { opacity: .5; translate: -12px 0 }
+  to { opacity: 1; translate: 0 0 }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* DSH 监听 grid-template-columns 的 transitionend。保留一次短过渡发出事件，
+     避免整列 Markdown、表格和终端在每一帧重排。系统减少动效时仍遵循 DSH 原有规则。 */
+  html[data-ore-ui="on"] .JmCSvq_frame[data-animating]:not([data-dragging],[data-rightbar-instant],[data-rightbar-fullscreen]) {
+    transition-duration: 1ms !important;
+    & .JmCSvq_handle { transition: none !important }
+  }
+  html[data-ore-ui="on"][data-ore-motion="on"] {
+    & .JmCSvq_frame:not([data-sidebar-collapsed]) > .JmCSvq_sidebarCol {
+      animation: ore-enter-left var(--ore-dur-slow) var(--ore-ease-out);
+    }
+    & .JmCSvq_frame:not([data-rightbar-collapsed],[data-rightbar-instant],[data-rightbar-fullscreen]) > .JmCSvq_rightbarCol {
+      animation: ore-enter-right var(--ore-dur-slow) var(--ore-ease-out);
+    }
+    & .JmCSvq_handle::after { transition: opacity var(--ore-dur-fast) var(--ore-ease) }
+    & :is(._9dHiBa_search,._9dHiBa_searchSlot,._9dHiBa_sectionLabel,._9dHiBa_headerActions) {
+      transition-property: opacity, transform;
+      transition-duration: var(--ore-dur);
+      transition-delay: 0s;
+      transition-timing-function: var(--ore-ease-out);
+    }
+    & ._9dHiBa_searchExpanded { animation: ore-enter-right var(--ore-dur) var(--ore-ease-out) }
+
+    & :is(button,[role="button"],[role="tab"],summary,select,.ore-seg button,
+      [class*="_copyButton_"],[class*="_iconButton_"],[class*="_actionButton_"]) {
+      transition-property: translate, scale, opacity;
+      transition-duration: var(--ore-dur);
+      transition-timing-function: var(--ore-ease-out);
+      &:active:not(:disabled,[aria-disabled="true"],[aria-busy="true"],[data-disabled],[draggable="true"]) {
+        translate: 0 1px;
+        scale: .98;
+        transition-duration: var(--ore-dur-fast);
+      }
+    }
+
+    /* 只移动可操作的卡片，不连带移动内部的滚动容器或整页表单。 */
+    & :is(.ksE2Aa_card,.ksE2Aa_rowCard,.bLki0W_card,.rUtOgW_card,.WbUi7W_addCard,.JtEIHq_card,
+      .HqtnFG_card,.FOsnZG_card,.WYhKkG_card,.xjY9uG_file,.VbUmra_card,.v8hdeq_header,.VistTG_chip) {
+      transition-property: translate, scale, opacity;
+      transition-duration: var(--ore-dur);
+      transition-timing-function: var(--ore-ease);
+      &:active:not(:disabled,[aria-disabled="true"],[data-disabled]) {
+        translate: 0 0;
+        scale: .995;
+        transition-duration: var(--ore-dur-fast);
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      & :is(
+        .GgXflG_newSession,.GgXflG_panelRow,._9dHiBa_iconButton,._9dHiBa_searchButton,
+        ._5QYUka_button,.jtFJTa_trigger,._2XswEq_toBottom,.Vn-AbG_close,.Vn-AbG_trigger,
+        .v-LRYa_selector,.xiIGFG_selector,._0Fxw2W_selector,.Ff6oqG_selector,.EdehPW_selector,
+        .tTeWhW_themeCube,._6d-FvG_expander,.ksE2Aa_addButton,.ksE2Aa_addPrimary,.rUtOgW_marketButton,
+        .WbUi7W_primaryButton,.WbUi7W_secondaryButton,.lpBtDW_primaryButton,.lpBtDW_secondaryButton,
+        .xHA4mq_primary,.bXhOoq_primary,._8YkAhG_tab,._8YkAhG_viewsMore,.xjY9uG_actions button,
+        [class*="_button_"],[class*="_rowActions"] button,[class*="_iconButton_"],
+        [data-composer-card] button,[data-slot="input.send"] button,.ore-btn,.ore-x,#dsh-ore-ui-ball,
+        .ksE2Aa_card,.ksE2Aa_rowCard,.bLki0W_card,.rUtOgW_card,.WbUi7W_addCard,.JtEIHq_card,
+        .HqtnFG_card,.FOsnZG_card,.WYhKkG_card,.xjY9uG_file,.VbUmra_card,.v8hdeq_header,.VistTG_chip,
+        ._794aKa_newButton,.TbdBHq_button,.HqtnFG_primaryAction,.VistTG_submit,.kwAWSa_signInButton,
+        .MK6wfW_zoomButton,.MK6wfW_percent,._4Jjgea_formulaWarning
+      ):hover:not(:active,:disabled,[aria-disabled="true"],[aria-busy="true"],[data-disabled],[draggable="true"]) {
+        translate: 0 -1px;
+      }
+
+      /* 菜单与导航沿水平方向移动，键盘高亮共用相同反馈。文件树和轨迹虚拟行不移动。 */
+      & :is(.Xp9Tqq_projectRow,.Xp9Tqq_sessionRow,.Xp9Tqq_searchResultRow,.Vn-AbG_navCell,
+        .ksE2Aa_addMenuItem,.ksE2Aa_registryOption,.j93nOq_row,.U1ciVq_item,.MMNJpq_option,
+        .aWcXWa_row,.b3poVW_row,.jtFJTa_row,.AQtoKW_row,.hL3a9q_option,.RF_OGG_item,
+        ._item_4ub78_90,._menuItem_6nhg2_561,[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[role="option"]) {
+        transition-property: translate, opacity;
+        transition-duration: var(--ore-dur);
+        transition-timing-function: var(--ore-ease-out);
+        &:is(:hover,:focus-visible,[data-highlighted],.j93nOq_rowActive,.U1ciVq_active,.MMNJpq_optionActive):not(:disabled,[aria-disabled="true"],[data-disabled],[draggable="true"]) {
+          translate: 2px 0;
+          &:active { translate: 1px 0; transition-duration: var(--ore-dur-fast) }
+        }
+      }
+      & :is(.GgXflG_newSession,.GgXflG_panelRow,.Vn-AbG_navCell,.Vn-AbG_close,.tTeWhW_themeCube,
+        ._5QYUka_button,.jtFJTa_trigger,.EtRmWa_tool,.ItxUUa_action,.dv8TfG_iconButton,.nCb3_q_action,
+        .OAPs5W_action,.fhihvq_action,.VToOva_inspectButton,.xjY9uG_actions button,.TbdBHq_inlineAction,
+        ._794aKa_detailIconButton,.OAvNVa_action,.UWx8ra_actionButton,.unJLaW_iconBtn,.hL3a9q_iconButton,
+        ._3fc94a_split button,.Jf22aW_toggle,.JiZ3gq_tool,.JiZ3gq_row,[class*="_copyButton_"],[class*="_iconButton_"]) {
+        & > svg { transition: scale var(--ore-dur) var(--ore-ease-out) }
+        &:hover:not(:disabled,[aria-disabled="true"],[data-disabled]) > svg { scale: 1.09 }
+        &:active:not(:disabled,[aria-disabled="true"],[data-disabled]) > svg { scale: .94 }
+      }
+    }
+
+    & :is(input[type="checkbox"],input[type="radio"],[role="checkbox"],[role="switch"],[class*="_switch_"]) {
+      transition-property: scale, opacity;
+      transition-duration: var(--ore-dur-fast);
+      transition-timing-function: var(--ore-ease);
+      &:not(:disabled,[aria-disabled="true"],[data-disabled]) {
+        @media (hover: hover) and (pointer: fine) {
+          &:hover { scale: 1.04 }
+        }
+        &:active { scale: .96; translate: none }
+      }
+    }
+    & :is([class*="_switch_"],[role="switch"]) [class*="_thumb_"] {
+      transition-property: transform;
+      transition-duration: var(--ore-dur);
+      transition-timing-function: var(--ore-ease-spring);
+    }
+    & input[type="range"]::-webkit-slider-thumb {
+      transition: scale var(--ore-dur-fast) var(--ore-ease);
+    }
+    & input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb { scale: 1.06 }
+    & input[type="range"]:active:not(:disabled)::-webkit-slider-thumb { scale: .94 }
+    & :is(.ksE2Aa_detailsChevron,.bLki0W_chevron,.Xp9Tqq_arrow,.MMNJpq_chevron,.ciNVKW_chevron,
+      .iJ4g2W_chevron,.aWcXWa_disclosure,.AJ45Na_chevron,.nCb3_q_chevron,.b-_WQa_compactionDisclosureIcon) {
+      transition: transform var(--ore-dur) var(--ore-ease-out);
+    }
+
+    /* 仅选中的页签弹入。不要整体平移页签栏，否则拖拽命中区随之偏移。 */
+    & :is(._8YkAhG_tabActive,.fOd4YG_detailTabActive,.AJ45Na_sourceTabActive,._794aKa_filterTabActive,
+      ._794aKa_detailTab[aria-selected="true"],[class*="_tab_"][aria-selected="true"],
+      .ore-seg button[data-on="on"],.hL3a9q_checkboxChecked,.VistTG_chipActive,.fdp-6G_tab[data-active="true"],
+      .zeJSYW_activeMark) {
+      animation: ore-select var(--ore-dur) var(--ore-ease-spring);
+    }
+    & :is([role="dialog"],[role="alertdialog"],.Vn-AbG_panel,.rUtOgW_dialog,.ksE2Aa_installDialog,
+      .xHA4mq_dialog,.lpBtDW_dialog,.TbdBHq_dialog,.AQtoKW_dialog,.AQtoKW_createDialog,.JtEIHq_dialog,
+      .A5p__W_guideDialog,.VistTG_dialog,._794aKa_confirmDialog,[data-slot="dialog-content"]):not([data-state="closed"]) {
+      animation: ore-pop-in var(--ore-dur-slow) var(--ore-ease-out);
+    }
+    & :is(.Vn-AbG_mask,[data-slot="dialog-overlay"],[role="tooltip"],._bubble_44yfq_1,
+      [class*="_tooltip_"],._card_38jqx_9):not([data-state="closed"]) {
+      animation: ore-fade-in var(--ore-dur-fast) var(--ore-ease);
+    }
+    & :is(.j93nOq_card,.U1ciVq_menu,.MMNJpq_menu,.b3poVW_menu,.jtFJTa_menu,.aWcXWa_menu,.mfSvFa_panel,
+      .GgXflG_moreMenu,._9dHiBa_viewOptionsMenu,._8YkAhG_viewsMoreMenu,._1Z5oHq_moreMenu,.UWx8ra_panel,
+      .Ph2Yyq_menu,.MK6wfW_zoomMenu,._794aKa_zoneMenu,.u6VYLW_signedOutMenu,.RF_OGG_list,.kGW8RG_panel,
+      .ksE2Aa_addMenu,.ksE2Aa_registry,._list_4ub78_7,._menu_6nhg2_547,[class*="_submenu_"],
+      [role="menu"],[role="listbox"],[data-slot="popover-content"],[data-slot="menu-content"],
+      [data-slot="dropdown-menu-content"]):not([data-state="closed"]) {
+      animation: ore-rise var(--ore-dur) var(--ore-ease-out);
+    }
+    & :is(.MGqFRq_card,.RS3yMq_card,.hL3a9q_card,.nCb3_q_panel,.unJLaW_editBar,.VbUmra_card,
+      .b-_WQa_turnErrorRow,._794aKa_detailNotice,.TbdBHq_inlineEditor,.WbUi7W_addPanel,
+      .R0btCG_error,.R0btCG_emptyMessage,._4Jjgea_notice) {
+      animation: ore-rise var(--ore-dur-slow) var(--ore-ease-out);
+    }
+    & :is(.v8hdeq_list,.OAvNVa_details,.ksE2Aa_detailsBody,.bLki0W_groupBody,.VToOva_detailsBodyWrap,
+      .AJ45Na_sourcePanel,.Q0xf-q_instructionsCard,.fOd4YG_detailBody,.iJ4g2W_list,.aWcXWa_children,
+      .b-_WQa_compactionBody,.nCb3_q_list,.otK4dG_headerContent,.WbUi7W_editor,._794aKa_tabBody,
+      .XBgmba_fields,._35Ka-G_status,._4Jjgea_status,.R0btCG_status) {
+      animation: ore-fade-in var(--ore-dur) var(--ore-ease);
+    }
+    /* DSH Toast 自带入场、停留和离场两段动画；保留名称、延迟和结束事件。 */
+    & ._toast_l6cvn_6 { animation-duration: var(--ore-dur), var(--ore-dur-slow) }
+    & .VbUmra_progressBar:not([style]) { animation: ore-scan 1.15s var(--ore-ease) infinite }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ore-ui="on"] *,
+  html[data-ore-ui="on"] *::before,
+  html[data-ore-ui="on"] *::after {
+    transition: none !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

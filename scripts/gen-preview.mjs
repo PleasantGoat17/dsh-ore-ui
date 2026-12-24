@@ -5,13 +5,16 @@ import { icons, columns, rows, position } from '../lib/icons.js'
 import { buildCss } from '../lib/theme.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+// 主题、强度和动效由根属性切换，三种强调色共享同一个静态样式段。
 const variants = {}
+const initial = buildCss({})
+const staticStart = initial.indexOf('/* Ore UI 结构层')
+if (staticStart < 0) throw Error('Missing static theme rules')
+const shared = initial.slice(staticStart)
 for (const accent of ['green', 'blue', 'amber']) {
-  for (const theme of ['auto', 'dark', 'light']) {
-    for (const intensity of ['subtle', 'standard', 'full']) {
-      variants[`${accent}|${theme}|${intensity}`] = buildCss({ accent, theme, intensity })
-    }
-  }
+  const css = buildCss({ accent })
+  if (!css.endsWith(shared)) throw Error('Unexpected accent-specific structural rules')
+  variants[accent] = css.slice(0, -shared.length)
 }
 const payload = JSON.stringify(variants).replace(/<\//g, '<\\/')
 
@@ -38,15 +41,21 @@ const html = `<!doctype html>
 <html lang="zh" data-ore-ui="on" data-ore-theme="auto" data-ore-accent="green" data-ore-intensity="standard" data-ore-borders="on" data-ore-shadows="off" data-ore-compact="off" data-ore-brand="on" data-ore-motion="on">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>dsh-ore-ui 预览</title>
-<style id="ore-css">${variants['green|auto|standard']}</style>
+<style id="ore-css">${variants.green}</style>
+<style>${shared}</style>
 <style>
 :root{font-family:"Segoe UI","Microsoft YaHei",sans-serif;--dsw-alias-bg-base:#fff;--dsw-alias-bg-layer-1:#f9fafb;--dsw-alias-bg-layer-2:#fff;--dsw-alias-bg-layer-3:#fff;--dsw-alias-label-primary:#0f1115;--dsw-alias-label-secondary:#61666b;--dsw-alias-label-tertiary:#81858c;--dsw-alias-border-l2:#0000001a;--dsw-alias-border-l4:#00000029;--dsw-alias-brand-primary:#4176e6;--dsw-alias-state-business-primary:#4176e6;--dsw-alias-markdown-code-block:#f1f3f5;--dsw-alias-markdown-code-block-banner:#ebeef2;--dsw-alias-button-primary-fill:#4176e6;--dsw-alias-label-primary-foreground:#fff;--dsw-alias-toast-bg:#2c2c2e;--dsw-alias-toast-label:#fff;--dsw-specific-bubble:#edf3fe;--dsw-radius-sm:8px;--dsw-radius-md:12px;--dsw-radius-lg:16px;--dsw-elevation-prominent:0 4px 16px #0000001a}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+button,input,textarea,select{font:inherit}
+button{background:none;color:inherit;border:0;cursor:pointer}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
 body{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px;line-height:1.6}
-.app{display:flex;height:100vh;padding-top:38px}
-.sidebar{width:236px;flex:none;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border-right:1px solid var(--dsw-alias-border-l2);padding:14px 10px}
+.app{display:flex;height:100dvh;padding-top:44px}
+.sidebar{width:236px;flex:none;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border-right:1px solid var(--dsw-alias-border-l2);padding:14px 10px;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;font-weight:600;letter-spacing:.02em}
 .pixel{display:none;vertical-align:middle;flex:none;image-rendering:pixelated;background-image:url("../assets/tex/icons.png");background-size:${columns * 100}% ${rows * 100}%;background-repeat:no-repeat}
 html[data-ore-ui="on"] .pixel{display:inline-block}
@@ -69,7 +78,7 @@ html[data-ore-ui="off"] #iconcheck{display:none}
 .header{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--dsw-alias-border-l2)}
 .header b{font-size:14px}
 .header .acts{display:flex;gap:8px;color:var(--dsw-alias-label-tertiary);font-size:12px}
-.chat{flex:1;overflow:auto;padding:24px 8vw 40px;max-width:900px;width:100%;margin:0 auto}
+.chat{flex:1;overflow:auto;padding:18px clamp(14px,4vw,60px) 48px;max-width:960px;width:100%;margin:0 auto}
 .msg{margin:14px 0;display:flex}
 .msg.user{justify-content:flex-end}
 .bubble{max-width:78%;padding:10px 14px;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-bubble);box-shadow:var(--dsw-elevation-prominent,0 2px 8px #00000010)}
@@ -81,12 +90,12 @@ code{font-family:Consolas,monospace}
 table{margin:12px 0;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-md);font-size:13px}
 th,td{padding:6px 12px}
 blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-2)}
-.composer{margin:0 8vw 20px;max-width:900px;width:calc(100% - 16vw);padding:12px;border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-2);box-shadow:var(--dsw-elevation-prominent,0 2px 12px #00000014)}
+.composer{margin:8px auto 18px;max-width:840px;width:calc(100% - clamp(28px,8vw,120px));padding:10px 12px;border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-2);box-shadow:var(--dsw-elevation-prominent,0 2px 12px #00000014);position:relative}
 .composer .fake-input{padding:8px 10px;color:var(--dsw-alias-label-tertiary);font-size:13px}
 .composer-bar{display:flex;align-items:center;justify-content:space-between;padding-top:8px}
 .chip{display:inline-block;padding:3px 9px;margin-right:6px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-3);font-size:11px;color:var(--dsw-alias-label-secondary)}
 .send{padding:6px 16px;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-label-primary-foreground);font-weight:600;cursor:default}
-.controls{position:fixed;top:0;left:0;right:0;height:38px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 14px;background:#1e1e1f;color:#e8eaed;font:12px/1 "Segoe UI","Microsoft YaHei",sans-serif;box-shadow:0 2px 0 #000}
+.controls{position:fixed;top:0;left:0;right:0;height:44px;z-index:50;display:flex;align-items:center;gap:16px;padding:0 16px;background:#1e1e1f;color:#e8eaed;font:13px/1 "Segoe UI","Microsoft YaHei",sans-serif;box-shadow:0 2px 0 #000;overflow-x:auto;white-space:nowrap}
 .controls b{letter-spacing:.12em;color:#6cc349}
 .controls label{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .controls select,.controls button{background:#48494a;color:#fff;border:1px solid #6d6d6e;border-radius:2px;padding:3px 6px;font:inherit}
@@ -119,7 +128,7 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .cb{border:2px solid var(--ore-border);border-radius:2px;overflow:hidden;margin-top:8px}
 .cb-banner{display:flex;justify-content:space-between;padding:6px 10px;background:var(--dsw-alias-markdown-code-block-banner);color:var(--dsw-alias-label-primary);font-size:12px}
 .cb-info{font-family:Consolas,monospace}
-#panelcheck #dsh-ore-ui-panel{position:static;width:272px;margin:8px 0}
+#panelcheck #dsh-ore-ui-panel{position:static;width:min(100%,332px);margin:8px 0}
 /* 对话 tab 验证 选中态不产绿左条 焦点环内缩不被裁成 L 形 */
 .tabc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
 .tabc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
@@ -177,8 +186,8 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 /* Ore UI 组件状态矩阵验证 复刻官方规范图深灰面板 + LIVE WORLD DASHBOARD 控件 */
 .compc{margin:18px 0;padding:14px;border:1px dashed var(--dsw-alias-border-l2);border-radius:8px}
 .compc h4{margin:0 0 10px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.1em;font-weight:600}
-.cm-panel{display:inline-block;background:#2e2e2e;border:2px solid #1e1e1f;border-radius:2px;padding:14px 18px}
-.cm-grid{display:grid;grid-template-columns:52px repeat(5,88px);gap:10px 6px;align-items:center}
+.cm-panel{display:block;background:#313233;border:2px solid #1e1e1f;border-radius:2px;padding:14px 18px}
+.cm-grid{display:grid;grid-template-columns:52px repeat(5,minmax(84px,1fr));gap:10px 6px;align-items:center}
 .cm-head{color:#fff;font-size:12px;font-weight:600;text-align:center}
 .cm-rowlabel{color:#fff;font-size:12px;font-weight:600}
 .cm-cell{display:flex;justify-content:center;align-items:center;height:26px}
@@ -187,11 +196,12 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .compc .sim-hover{filter:brightness(1.12)}
 .compc .sim-focus{outline:2px solid #ffffff;outline-offset:2px}
 .compc .sim-press{filter:brightness(.8)}
-.cm-dash{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:12px}
-.cm-widget{width:250px;background:#3a3a3a;border:2px solid #1e1e1f;box-shadow:inset 0 0 0 2px #6d6d6e;border-radius:2px;padding:12px}
+.cm-dash{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-top:12px}
+.cm-widget{flex:1 1 240px;background:#313233;border:2px solid #1e1e1f;box-shadow:inset 0 0 0 2px #58585a;border-radius:2px;padding:12px}
+.cm-widget.cm-states{flex-basis:310px}
 .cm-label{background:#4a4a4a;color:#e8eaed;font-size:11px;padding:4px 8px;margin:0 0 8px}
 .cm-widget select,.cm-widget input[type="range"]{width:100%;margin-bottom:10px}
-.cm-scroll{width:210px;height:150px;overflow-y:auto;overflow-x:hidden;background:#242425;border:2px solid #1e1e1f;padding:8px;color:#e8eaed;font-size:11px}
+.cm-scroll{width:168px;height:150px;overflow-y:auto;overflow-x:hidden;background:#242425;border:2px solid #1e1e1f;padding:8px;color:#e8eaed;font-size:13px}
 .cm-scroll i{display:block;height:420px;background:repeating-linear-gradient(#ffffff14 0 1px,transparent 1px 18px)}
 .cm-note{margin-top:8px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
 /* 二级页面验证区 用真实类名承载结构 让插件规则能命中 */
@@ -200,7 +210,7 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .hv-head{width:420px;background:#f4f6f9;color:#1e1e1f;padding:8px 10px 0;font-size:12px}
 ._8YkAhG_headerLeading{margin-bottom:6px}
 ._2XswEq_toBottom{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit}
-.sp-vn{width:420px;background:#242425;border:2px solid #1e1e1f;display:flex;flex-direction:column;overflow:hidden}
+.sp-vn{width:100%;background:var(--dsw-alias-bg-layer-2);border:2px solid #1e1e1f;display:flex;flex-direction:column;overflow:hidden}
 .sp-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;color:#fff;font-size:12px}
 .sp-head button{background:#48494a;color:#fff;border:2px solid #1e1e1f;padding:2px 8px;cursor:pointer;font:inherit;font-size:11px;border-radius:0}
 .sp-body{display:flex;min-height:0}
@@ -215,7 +225,7 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .Vn-AbG_trigger{background:transparent;border:0;color:#fff;font:inherit;font-size:12px;cursor:pointer;padding:2px 4px}
 .sw{display:inline-block;position:relative;width:36px;height:20px;padding:0;box-sizing:border-box;background:#8c8d90}
 .sw-thumb{display:block;width:16px;height:16px;background:#fff}
-.sp-ks{width:420px;background:#1a1a1a;border:2px solid #1e1e1f;padding:10px;display:flex;flex-direction:column;gap:10px}
+.sp-ks{width:100%;background:var(--dsw-alias-bg-layer-1);border:2px solid var(--dsw-alias-border-l4);padding:14px;display:flex;flex-direction:column;gap:10px}
 .ksE2Aa_cards{display:flex;flex-direction:column;gap:4px}
 .ksE2Aa_card{background:#242425}
 .ksE2Aa_cardHead{display:flex;align-items:center;gap:12px;padding:6px}
@@ -233,6 +243,89 @@ blockquote{margin:12px 0;padding:8px 14px;border-radius:var(--dsw-radius-md);bac
 .compc .sim-hover-range::-webkit-slider-thumb{filter:brightness(1.06)}
 .compc .sim-focus-range::-webkit-slider-thumb{box-shadow:0 0 0 2px #ffffff,2px 2px 0 var(--ore-deep) !important}
 .compc .sim-press-range::-webkit-slider-thumb{filter:brightness(.9)}
+.demo-nav{display:grid;gap:6px;margin:0 0 10px}
+.sidebar .side-label{font-size:13px;font-weight:600;padding-block:12px 6px}
+.sidebar .side-item{width:100%;cursor:pointer}
+.sidebar .side-footer{display:grid;gap:6px}
+.header .acts,._8YkAhG_viewTabs,._8YkAhG_tabs,.demo-line,.demo-title,.demo-tools,.demo-button,.MGqFRq_strip,.MGqFRq_actionRow{display:flex;align-items:center;gap:8px}
+.header .acts{align-items:center}
+.header .title{display:flex;align-items:center;gap:10px}
+.demo-line{min-height:34px;padding:4px 10px;width:100%;text-align:left}
+.demo-tools{gap:6px}
+.demo-line small,.demo-title small,.demo-dim{color:var(--dsw-alias-label-tertiary);font-size:13px}
+.push{margin-left:auto}
+.demo-block{margin:16px 0}
+.demo-actions{flex-wrap:wrap;gap:10px}
+.demo-actions button{flex:1;white-space:nowrap}
+.demo-input,.bubble{overflow-wrap:anywhere}
+.demo-title{font-weight:bold;padding:12px 14px;min-height:42px}
+.demo-title small{font-weight:normal}
+.demo-button{justify-content:center;min-height:34px;padding:3px 15px;font-size:14px;background:var(--dsw-alias-bg-layer-1)}
+.demo-box{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l4);border-radius:var(--dsw-radius-md);overflow:hidden}
+.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.demo-inset{padding:10px 12px}
+.demo-plus{color:var(--ore-success,#007133)}
+.demo-minus{color:var(--ore-error,#bd2c22)}
+.demo-head{margin:26px 0 12px;display:flex;align-items:center;gap:8px;font-size:16px}
+.demo-link{font-size:13px;color:var(--ore-accent-ink,#1254cc);padding:3px}
+.demo-file{padding:10px 14px;gap:12px;display:flex;align-items:center;min-height:64px;text-align:left;width:100%}
+.demo-file small{display:block;font-size:13px;color:var(--dsw-alias-label-tertiary)}
+.demo-file .v8hdeq_tile,.demo-file .xjY9uG_cardPreview{min-width:38px;height:38px;display:grid;place-items:center}
+.demo-count{font:13px/1.5 Consolas,monospace;display:flex;align-items:center;gap:10px}
+.demo-count b{font-weight:500}
+.demo-diff{font:13px/22px Consolas,monospace;padding:8px 0}
+.demo-diff div{display:flex;gap:12px}
+.WAilCa_number{display:inline-block;min-width:46px;text-align:right;padding-right:10px}
+.WAilCa_add .WAilCa_number{background:var(--dsw-alias-file-diff-added-gutter);color:var(--ore-success)}
+.WAilCa_del .WAilCa_number{background:var(--dsw-alias-file-diff-deleted-gutter);color:var(--ore-error)}
+.v8hdeq_list{padding:6px 4px 8px;border-top:1px solid var(--dsw-alias-border-l4)}
+.v8hdeq_row{min-height:28px;font-size:13px}
+.MGqFRq_strip{padding:8px 14px;font-weight:600}
+.MGqFRq_body{padding:12px 16px 4px}
+.MGqFRq_command{font-family:Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+.MGqFRq_actionRow{justify-content:flex-end;padding:6px 14px 14px}
+.hL3a9q_option{padding:6px 10px}
+.TbdBHq_keyBadge{min-width:28px;display:inline-block;text-align:center;padding:3px 7px;font-size:12px}
+.VbUmra_progressTrack{overflow:hidden;margin:4px 12px 12px}
+.VbUmra_progressBar{width:35%;height:100%}
+.demo-menu{position:absolute;bottom:50px;left:10px;width:min(270px,95%);padding:8px;z-index:2;background:var(--dsw-alias-bg-layer-2)}
+.demo-menu .demo-line{min-height:38px}
+.demo-tag{padding:1px 7px;font-size:12px}
+.composer .demo-input{display:block;width:100%;height:38px;padding:4px 6px;background:transparent;color:inherit;border:none;resize:none;outline:0}
+.composer .demo-input::placeholder{color:var(--dsw-alias-label-tertiary)}
+.composer .send{height:34px;min-width:84px;cursor:pointer}
+.composer .composer-bar{padding-top:4px}
+.composer .MMNJpq_trigger{min-width:116px;justify-content:space-between;padding-inline:8px}
+.sp-row .sp-vn{max-width:100%!important}
+.sp-body .sp-opt{padding-inline:14px!important}
+.sp-ks .ksE2Aa_cards{gap:10px}
+.sp-ks .ksE2Aa_cardHead{padding:10px}
+.sp-ks .ksE2Aa_rowId,.sp-ks .ksE2Aa_cardDesc,.sp-ks .ksE2Aa_statusTag,.compc .cm-note,.compc h4{font-size:13px}
+.sp-vn .sw{flex:none}
+.compc{scroll-margin-top:16px}
+.sp-head,.hv-head,.sp-vn .Vn-AbG_trigger,.sp-ks .ksE2Aa_rowId{color:var(--dsw-alias-label-primary)}
+.hv-head{background:var(--dsw-alias-bg-layer-1)}
+.compc .cm-panel{max-width:100%;overflow:auto}
+@media(max-width:900px){
+  .sidebar{width:206px}
+  .brand{padding-inline:0;gap:4px}
+  .header{padding-inline:12px}
+  .demo-grid{grid-template-columns:1fr}
+  .controls>span,.header .title .demo-dim{display:none}
+}
+@media(max-width:720px){
+  .sidebar{display:none}
+  .header .acts{display:none}
+  .composer .ciNVKW_trigger{display:none}
+  .demo-file .demo-count{gap:4px}
+  .demo-file{padding-inline:8px;gap:7px}
+  .demo-file small{overflow-wrap:anywhere}
+  .sp-body,.sp-opt .v-LRYa_row{flex-wrap:wrap}
+  .sp-nav{width:100%!important}
+  .sp-navlist{flex-direction:row;flex-wrap:wrap}
+  .sp-row .sp-nav.Vn-AbG_nav{width:100%!important}
+  .cm-widget,.cm-scroll,.cm-srow,.sp-ks,.hv-head,.compc,.realc,.bc,.darkc,.lc,.sc,.tabc,.cc{max-width:100%;overflow:auto}
+}
 ${PANEL_CSS}
 </style>
 </head>
@@ -244,36 +337,140 @@ ${PANEL_CSS}
   <label>系统暗色 <input type="checkbox" id="c-system"></label>
   <label>强调 <select id="c-accent"><option value="green">绿</option><option value="blue">蓝</option><option value="amber">橙</option></select></label>
   <label>强度 <select id="c-intensity"><option value="subtle">轻</option><option value="standard" selected>标准</option><option value="full">完整</option></select></label>
+  <label>动效 <input type="checkbox" id="c-motion" checked></label>
   <span class="spacer"></span>
-  <span>预览页，非 DSH 实际界面</span>
+  <span>DSH 本地交互预览</span>
 </div>
 <div class="app">
-  <aside class="sidebar" data-slot="sidebar">
+  <aside class="sidebar GgXflG_root" data-slot="sidebar">
     <div class="brand">${identity}</div>
+    <button class="GgXflG_newSession" data-jump="conversation">${glyph('newChat')}<span class="GgXflG_newSessionLabel">对话预览</span></button>
+    <div class="demo-nav">
+      <button class="GgXflG_panelRow" data-jump="tasks">${glyph('alarm')}自动化任务</button>
+      <button class="GgXflG_panelRow" data-jump="subpagecheck">${glyph('plugin')}插件与设置</button>
+    </div>
     <div class="side-label" data-slot="sidebar.workspaces">工作区</div>
-    <div class="side-item active" data-slot="sidebar.workspaces">${glyph('open')}demo-workspace</div>
-    <div class="side-item">${glyph('folder')}示例项目 A</div>
-    <div class="side-item">${glyph('folder')}示例项目 B</div>
-    <div class="side-label">会话</div>
-    <div class="side-item">${glyph('chat')}界面样式调整</div>
-    <div class="side-item active">${glyph('chat')}Ore UI 风格讨论</div>
-    <div class="side-item">${glyph('chat')}组件状态梳理</div>
-    <div class="side-footer" data-slot="sidebar.footer.action"><div class="side-item">${glyph('settings')}设置</div><div class="side-item">${glyph('plugin')}插件</div></div>
+    <button class="side-item Xp9Tqq_projectRow" data-jump="files">${glyph('open')}demo-workspace</button>
+    <button class="side-item Xp9Tqq_sessionRow Xp9Tqq_selected" data-jump="conversation">${glyph('chat')}发布前检查</button>
+    <button class="side-item Xp9Tqq_sessionRow" data-jump="workspacecheck">${glyph('tasks')}运行轨迹</button>
+    <button class="side-item Xp9Tqq_sessionRow" data-jump="codecheck">${glyph('terminal')}代码与输出</button>
+    <div class="side-label">主题预览</div>
+    <button class="side-item Xp9Tqq_sessionRow" data-jump="componentcheck">${glyph('sliders')}组件状态</button>
+    <button class="side-item Xp9Tqq_sessionRow" data-jump="iconcheck">${glyph('palette')}像素图标</button>
+    <div class="side-footer">
+      <button class="GgXflG_panelRow" data-jump="panelcheck">${glyph('settings')}主题设置</button>
+    </div>
   </aside>
   <main class="main">
-    <div class="header" data-slot="conversation.session.header"><b>Ore UI 界面增强</b><div class="acts"><span>${glyph('agent')}模型</span><span>${glyph('share')}分享</span><span>${glyph('more')}更多</span></div></div>
+    <div class="header _8YkAhG_header" data-slot="conversation.session.header">
+      <div class="title"><b>发布前检查</b><span class="demo-dim">/ demo-workspace</span></div>
+      <div class="_8YkAhG_viewTabs">
+        <button class="_8YkAhG_tab _8YkAhG_tabActive" data-jump="conversation">对话</button>
+        <button class="_8YkAhG_tab" data-jump="workspacecheck">轨迹</button>
+        <button class="_8YkAhG_tab" data-jump="files">文件</button>
+      </div>
+      <div class="acts">
+        <button class="jtFJTa_trigger" data-jump="tasks" aria-label="任务">${glyph('calendar')}</button>
+        <button class="_5QYUka_button" data-jump="subpagecheck" aria-label="设置">${glyph('settings')}</button>
+      </div>
+    </div>
     <div class="chat">
-      <div class="msg user" data-slot="conversation.chat.node"><div class="bubble" data-slot="conversation.chat.user.content"><p>参考这个 Java 版 UI 美化包，把 Harness 的界面也换成这种形式。</p></div></div>
-      <div class="msg assistant" data-slot="conversation.chat.node"><div class="bubble" data-slot="markdown"><p>已提炼 Ore UI 的设计语言：中性灰阶、双层硬描边、像素小圆角、绿色强调。</p>
-      <pre><code>body {
+      <section id="conversation">
+        <div class="msg user"><div class="bubble b-_WQa_bubble"><p>检查一下发布包，把改动和测试结果发给我。</p></div></div>
+        <div class="demo-line"><svg width="24" height="18" viewBox="0 0 23.16 17.04" aria-hidden="true"></svg><b>DeepSeek</b><small>已检查 2 个文件</small></div>
+        <p>修复了深色模式下的文字对比度，并为键盘操作补上了焦点提示。</p>
+        <div class="v8hdeq_card demo-box demo-block">
+          <button class="v8hdeq_header demo-file" aria-expanded="true" aria-controls="changed">
+            <span class="v8hdeq_tile">${glyph('branch',24)}</span>
+            <span><b>文件变更</b><small>2 个文件</small></span>
+            <span class="push demo-count"><b class="demo-plus">+24</b><b class="demo-minus">−8</b></span>${glyph('down')}
+          </button>
+          <div class="v8hdeq_list" id="changed">
+            <button class="v8hdeq_row demo-line" data-jump="files">${glyph('file')}src/palette.css<span class="push demo-count"><b class="demo-plus">+16</b><b class="demo-minus">−6</b></span></button>
+            <button class="v8hdeq_row demo-line" data-jump="files">${glyph('file')}src/controls.css<span class="push demo-count"><b class="demo-plus">+8</b><b class="demo-minus">−2</b></span></button>
+          </div>
+        </div>
+        <div class="MGqFRq_card demo-box demo-block" id="approval">
+          <div class="MGqFRq_strip">${glyph('shieldWarn')}请求执行命令<span class="push">本地演示</span></div>
+          <div class="MGqFRq_body"><div class="MGqFRq_command">npm run test:ui</div></div>
+          <div class="MGqFRq_actionRow">
+            <button class="demo-button _button_1rv3m_2 _outline_1rv3m_54 MGqFRq_reject" data-decision="skip">拒绝</button>
+            <button class="demo-button _button_1rv3m_2 _primary_1rv3m_36" data-decision="allow">${glyph('check')}允许一次</button>
+          </div>
+        </div>
+        <div id="decision-result" class="demo-block demo-line" role="status" hidden>
+          <span></span><button class="demo-link push" id="again">重新演示</button>
+        </div>
+        <div class="demo-dim">这里的命令和消息仅用于预览，不会执行或发送。</div>
+        <div id="preview-messages"></div>
+      </section>
+      <section id="workspacecheck">
+        <h3 class="demo-head">${glyph('tasks',20)}运行轨迹</h3>
+        <div class="demo-grid">
+          <div class="demo-box">
+            <div class="fOd4YG_detailsHeader demo-title">工作流 <small class="push">2 / 3</small></div>
+            <div class="fOd4YG_detailTabs demo-tools">
+              <button class="fOd4YG_detailTab fOd4YG_detailTabActive demo-line" data-trace="actions">调用</button>
+              <button class="fOd4YG_detailTab demo-line" data-trace="summary">摘要</button>
+            </div>
+            <div class="fOd4YG_detailBody" id="actions">
+              <div class="demo-line">${glyph('success')}读取项目配置<small class="push">12 ms</small></div>
+              <div class="demo-line">${glyph('success')}检查代码差异<small class="push">54 ms</small></div>
+              <div class="demo-line">${glyph('clock')}等待确认</div>
+            </div>
+            <div class="fOd4YG_detailBody demo-inset" id="summary" hidden>已读取项目配置并核对 2 个文件的改动。测试等待确认。</div>
+          </div>
+          <div id="tasks" class="WYhKkG_card demo-box">
+            <div class="demo-title">${glyph('calendar')}自动化任务<span class="ciNVKW_badge demo-tag push">已启用</span></div>
+            <div class="demo-line">检查依赖更新<small class="push">每周一 09:00</small></div>
+            <div class="demo-line">完成时通知我
+              <button class="push sw _switch_1ik0f_5" role="switch" aria-label="完成时通知我" aria-checked="true"><span class="sw-thumb _thumb_1ik0f_33"></span></button>
+            </div>
+            <div class="TbdBHq_row demo-line">打开命令菜单<span class="TbdBHq_keyBadge push">Ctrl</span><span class="TbdBHq_keyBadge">K</span></div>
+          </div>
+        </div>
+        <h3 class="demo-head" id="files">${glyph('folder',20)}文件与差异</h3>
+        <div class="demo-grid">
+          <div class="demo-box">
+            <div class="JiZ3gq_header demo-title">${glyph('open')}src</div>
+            <button class="AQtoKW_row AQtoKW_rowSelected demo-line" data-file="palette">${glyph('file')}palette.css</button>
+            <button class="AQtoKW_row demo-line" data-file="controls">${glyph('file')}controls.css</button>
+          </div>
+          <div class="demo-box">
+            <div class="WAilCa_header demo-title">${glyph('branch')}统一差异</div>
+            <div class="demo-diff" id="palette">
+              <div class="WAilCa_del"><span class="WAilCa_number">18</span>− color: #8c8d90</div>
+              <div class="WAilCa_add"><span class="WAilCa_number">18</span>+ color: #d0d1d4</div>
+            </div>
+            <div class="demo-diff" id="controls" hidden>
+              <div class="WAilCa_del"><span class="WAilCa_number">32</span>− outline: none</div>
+              <div class="WAilCa_add"><span class="WAilCa_number">32</span>+ outline: 2px solid</div>
+            </div>
+          </div>
+          <button class="demo-box demo-file xjY9uG_file" data-jump="codecheck">
+            <span class="xjY9uG_cardPreview">${glyph('file',24)}</span>
+            <span><b>检查报告.md</b><small>交付物 · 4 KB</small></span><span class="push">${glyph('right')}</span>
+          </button>
+          <div class="VbUmra_card demo-box">
+            <div class="demo-line">${glyph('clip')}preview.zip<small class="push">正在上传</small></div>
+            <div class="VbUmra_progressTrack"><div class="VbUmra_progressBar"></div></div>
+          </div>
+        </div>
+        <h3 class="demo-head">${glyph('agent',20)}选择处理方式</h3>
+        <div class="hL3a9q_card demo-box demo-inset">
+          <button class="hL3a9q_option hL3a9q_optionSelected demo-line" aria-pressed="true">仅本次使用<span class="hL3a9q_badge demo-tag push">推荐</span></button>
+          <button class="hL3a9q_option demo-line" aria-pressed="false">记住当前选择</button>
+        </div>
+      </section>
+      <div class="msg assistant"><div class="bubble" data-slot="markdown">
+        <h3 class="demo-head">Markdown 与代码</h3>
+        <pre><code>body {
   --dsw-alias-bg-base: var(--ore-bg-base);
   --dsw-alias-brand-primary: var(--ore-accent);
 }</code></pre>
-      <p>关键映射如下，<code>--dsw-alias-*</code> 是 DSH 官方设计 token。</p>
-      <table><tr><th>Ore UI 纹理</th><th>色值</th><th>用途</th></tr><tr><td>button.png</td><td>#48494a</td><td>按钮底</td></tr><tr><td>button_disabled</td><td>#d0d1d4</td><td>禁用态</td></tr><tr><td>inventory 高光边</td><td>#ffffff</td><td>内描边</td></tr></table>
-      <blockquote>扁平、无渐变阴影，靠外深内浅两层描边建立层次。</blockquote></div></div>
-      <div class="msg user" data-slot="conversation.chat.node"><div class="bubble" data-slot="conversation.chat.user.content"><p>关掉开关能对比原生界面吗？</p></div></div>
-      <div class="msg assistant" data-slot="conversation.chat.node"><div class="bubble" data-slot="markdown"><p>能。顶部「启用」取消勾选即恢复 DSH 原生浅色蓝调样式；插件内 <code>enabled</code> 也是同一个总开关。</p></div></div>
+        <table><tr><th>组件</th><th>状态</th><th>表现</th></tr><tr><td>主按钮</td><td>按下</td><td>面板下沉</td></tr><tr><td>列表</td><td>选中</td><td>左侧标记</td></tr></table>
+        <blockquote>顶部「启用」可切换预览样式。「动效」单独控制过渡效果。</blockquote>
+      </div></div>
       <div class="realc">
         <h4>真实 DSH 组件 CSS Modules 与原生 UI 语义类</h4>
         <div class="rc-row">
@@ -319,7 +516,7 @@ ${PANEL_CSS}
         <h4>代码块文字可读性 banner 深字 代码区白字</h4>
         <div class="cb">
           <div class="cb-banner"><span class="cb-info">python</span><span>复制代码</span></div>
-          <pre><code>print("attack_animation -&gt; first_person")</code></pre>
+          <pre><code>print("Preview ready")</code></pre>
         </div>
       </div>
       <div class="tabc" id="tabcheck">
@@ -332,15 +529,15 @@ ${PANEL_CSS}
         <div class="tc-note">中间「对话」为选中态 右侧「终端」模拟原生内缩焦点环 两者都应是完整轮廓 无残缺 L 形</div>
       </div>
       <div class="darkc" id="panelcheck">
-        <h4>快捷面板表单皮肤验证 中文文案 浅灰底硬描边无衬线字体</h4>
+        <h4>快捷面板控件示例</h4>
         <div id="dsh-ore-ui-panel">
-          <div class="ore-hd"><span>ORE UI</span><button type="button" class="ore-x">x</button></div>
-          <div class="ore-row"><span>启用</span><input type="checkbox" class="ore-chk" checked></div>
-          <div class="ore-row"><span>主题</span><div class="ore-seg"><button type="button" data-on="on">跟随</button><button type="button" data-on="off">暗色</button><button type="button" data-on="off">浅色</button></div></div>
-          <div class="ore-row"><span>难度</span><div class="ore-seg"><button type="button" data-on="off">和平</button><button type="button" data-on="off">简单</button><button type="button" data-on="on">一般</button><button type="button" data-on="off">困难</button></div></div>
+          <div class="ore-hd"><span>ORE UI</span><button type="button" class="ore-x" data-jump="conversation" aria-label="返回对话">x</button></div>
+          <label class="ore-row"><span>启用</span><input type="checkbox" class="ore-chk" checked></label>
+          <div class="ore-row"><span>主题</span><div class="ore-seg"><button type="button" data-theme="auto" data-on="on">跟随</button><button type="button" data-theme="dark" data-on="off">暗色</button><button type="button" data-theme="light" data-on="off">浅色</button></div></div>
+          <div class="ore-row"><span>难度</span><div class="ore-seg" id="difficulty"><button type="button" data-on="off">和平</button><button type="button" data-on="off">简单</button><button type="button" data-on="on">一般</button><button type="button" data-on="off">困难</button></div></div>
           <div class="ore-row"><span>圆角</span><input type="range" min="0" max="8" value="2"><span class="ore-num">2</span></div>
           <button type="button" class="ore-btn">恢复默认</button>
-          <div class="ore-note">改动自动保存；关掉快捷面板后仍可在本页重新开启。</div>
+          <div class="ore-note">这里只切换预览，刷新页面即可重置。</div>
         </div>
       </div>
       <div class="cc" id="composercheck">
@@ -380,7 +577,7 @@ ${PANEL_CSS}
           <div class="Xp9Tqq_projectRow" role="treeitem">${glyph('folder')} 示例项目 A</div>
           <div class="sc-foot GgXflG_footArea"><button type="button" class="GgXflG_panelRow">${glyph('more')} 更多</button></div>
         </div>
-        <div class="sc-note">「新会话」应是深灰底白字清晰可读；「插件」选中项灰底加绿左条；分组与会话行 2px 圆角；底部分区有硬分隔线</div>
+        <div class="sc-note">当前会话有左侧标记，导航按钮采用深色斜面。</div>
       </div>
       <div class="lc" id="layoutcheck">
         <h4>宽泛选择器回归 整块面板容器不应出现顶部高光横线</h4>
@@ -412,7 +609,13 @@ ${PANEL_CSS}
         <div class="bc-note">徽标采用绿底白色像素字；右侧容器滚动条应是 5px 灰阶方块，无描边无高光</div>
       </div>
       <div class="compc" id="componentcheck">
-        <h4>Ore UI 组件状态矩阵 On 绿底白虚线勾 / Off 实心灰方块 / Focused 白外框 / Pressed 压暗 / Disabled 浅灰灰勾</h4>
+        <h4>控件状态</h4>
+        <div class="demo-tools demo-actions demo-block">
+          <button class="demo-button _button_1rv3m_2 _primary_1rv3m_36">确认</button>
+          <button class="demo-button _button_1rv3m_2 _outline_1rv3m_54">取消</button>
+          <button class="demo-button ksE2Aa_dangerButton">卸载</button>
+          <button class="demo-button _button_1rv3m_2 _primary_1rv3m_36" disabled>已禁用</button>
+        </div>
         <div class="cm-panel">
           <div class="cm-grid">
             <div class="cm-cell"></div>
@@ -437,14 +640,14 @@ ${PANEL_CSS}
         </div>
         <div class="cm-dash">
           <div class="cm-widget">
-            <div class="cm-label">Select weather type to apply instantly</div>
-            <select><option>Select weather...</option><option>Clear</option><option>Rain</option></select>
-            <div class="cm-label">Hour of Day (0-23)</div>
-            <input type="range" min="0" max="23" value="12" style="--ore-range:52%">
-            <div class="cm-label">Time set to 12:00 via slider</div>
+            <label><div class="cm-label">任务频率</div>
+            <select><option>每天</option><option>每周</option><option>每月</option></select></label>
+            <label><div class="cm-label">开始时间</div>
+            <input type="range" id="hour" min="0" max="23" value="12" style="--ore-range:52%"></label>
+            <div class="cm-label" id="hour-value">12:00</div>
           </div>
-          <div class="cm-widget" style="width:330px">
-            <div class="cm-label">States demonstration</div>
+          <div class="cm-widget cm-states">
+            <div class="cm-label">滑块状态</div>
             <div class="cm-sliders">
               <div class="cm-srow"><span>Normal</span><input type="range" min="0" max="10" value="3" style="--ore-range:30%"></div>
               <div class="cm-srow"><span>Hovered</span><input type="range" min="0" max="10" value="3" style="--ore-range:30%" class="sim-hover-range"></div>
@@ -453,18 +656,18 @@ ${PANEL_CSS}
               <div class="cm-srow"><span>Disabled</span><input type="range" min="0" max="10" value="3" style="--ore-range:30%" disabled></div>
             </div>
           </div>
-          <div class="cm-scroll">滚动条：深色轨道 + 浅灰方块 thumb + 黑硬描边<i></i></div>
+          <div class="cm-scroll">滚动查看<i></i>列表末尾</div>
         </div>
-        <div class="cm-note">On 绿底白虚线点状勾；Off 实心灰方块带右下硬投影；Focused 白外框；Pressed 压暗；Disabled 浅灰底灰虚线勾。滑块轨道是 10 格分段方块，绿填充 + 浅灰未填充，Focused 白框只包手柄，Disabled 整条全灰；下拉框浅灰面深字；右侧滚动条是浅灰方块 thumb。面板内「难度」四档与「主题」分段控件的选中项是纯绿填充、未选中浅灰、2px 黑硬边紧贴。</div>
+        <div class="cm-note">从左到右依次为默认、悬停、键盘焦点、按下和禁用。可拖动时间滑块或按 Tab 检查焦点。</div>
       </div>
 
       <div class="compc" id="subpagecheck">
-        <h4>二级页面 真实类名前缀 Vn-AbG / ksE2Aa / rUtOgW / WbUi7W</h4>
+        <h4>设置与插件</h4>
         <div class="sp-row">
           <div class="sp-vn Vn-AbG_panel">
             <div class="sp-head Vn-AbG_header">
               <span>设置</span>
-              <div class="Vn-AbG_actions"><button type="button">打开配置文件</button><button type="button" class="Vn-AbG_close">x</button></div>
+              <div class="Vn-AbG_actions"><button type="button" data-jump="panelcheck">主题设置</button><button type="button" class="Vn-AbG_close" data-jump="conversation" aria-label="返回对话">x</button></div>
             </div>
             <div class="sp-body">
               <div class="sp-nav Vn-AbG_nav"><div class="sp-navlist Vn-AbG_navList">
@@ -473,8 +676,8 @@ ${PANEL_CSS}
                 <button type="button" class="Vn-AbG_navCell">内置插件</button>
               </div></div>
               <div class="sp-opt Vn-AbG_options">
-                <div class="v-LRYa_row"><div><div class="v-LRYa_title">显示代码工作视图</div><div class="v-LRYa_description">开启后显示轨迹与本轮代码差异</div></div><div class="Vn-AbG_triggerRow"><button type="button" class="Vn-AbG_trigger"><span class="Vn-AbG_triggerLabel">标准</span></button><span class="sw _switch_1ik0f_5" aria-checked="true"><span class="sw-thumb _thumb_1ik0f_33"></span></span></div></div>
-                <div class="v-LRYa_row"><div><div class="v-LRYa_title">在使用官方模型 API 时上传 Session Log</div></div><div class="Vn-AbG_triggerRow"><span class="sw _switch_1ik0f_5" aria-checked="false"><span class="sw-thumb _thumb_1ik0f_33"></span></span></div></div>
+                <div class="v-LRYa_row"><div><div class="v-LRYa_title">显示代码工作视图</div><div class="v-LRYa_description">开启后显示轨迹与本轮代码差异</div></div><div class="Vn-AbG_triggerRow"><button type="button" class="Vn-AbG_trigger"><span class="Vn-AbG_triggerLabel">标准</span></button><button type="button" class="sw _switch_1ik0f_5" role="switch" aria-label="显示代码工作视图" aria-checked="true"><span class="sw-thumb _thumb_1ik0f_33"></span></button></div></div>
+                <div class="v-LRYa_row"><div><div class="v-LRYa_title">上传会话日志</div></div><div class="Vn-AbG_triggerRow"><button type="button" class="sw _switch_1ik0f_5" role="switch" aria-label="上传会话日志" aria-checked="false"><span class="sw-thumb _thumb_1ik0f_33"></span></button></div></div>
               </div>
             </div>
           </div>
@@ -495,11 +698,11 @@ ${PANEL_CSS}
             <div class="rUtOgW_card"><div class="ksE2Aa_rowMain"><div class="ksE2Aa_rowId">dsh-market</div><div class="ksE2Aa_cardDesc">社区热门的插件市场</div></div><button type="button" class="rUtOgW_marketButton">启用</button></div>
           </div>
         </div>
-        <div class="cm-note">设置弹窗应是硬描边方角面板、左侧导航选中项带绿色左条、顶部按钮是深灰斜面；插件页两个页签应是分段选择器（容器灰底 + 选中项纯绿白字，不应出现白色药丸指示器双影）；插件图标容器保持 40x40 不涨尺寸，图标在容器里水平垂直都居中。</div>
+        <div class="cm-note">试试切换设置开关或插件页签，检查明暗模式下的标题、说明和状态标签。</div>
       </div>
 
       <div class="compc" id="headerviewcheck">
-        <h4>会话 header 页签 _8YkAhG_ / 滚动到底部 _2XswEq_</h4>
+        <h4>会话页签与滚动按钮</h4>
         <div class="hv-row">
           <div class="hv-head _8YkAhG_header">
             <div class="_8YkAhG_headerLeading">会话标题示例文本</div>
@@ -514,44 +717,172 @@ ${PANEL_CSS}
           </div>
           <button type="button" class="_2XswEq_toBottom" aria-label="滚动到底部">${glyph('down')}</button>
         </div>
-        <div class="cm-note">页签应是方块胶囊：选中项为纯绿底白字带斜面，未选中为透明底灰字，hover 出灰底；原生那条绿色下划线（_8YkAhG_tabActive::after）必须消失，不能和方块叠成两层。右侧更多按钮同样是方角。滚动到底部按钮应为方角斜面深灰块，不能是原生纯圆形（corner-shape round + border-radius 100px）。</div>
+        <div class="cm-note">当前页签使用强调色，右侧为滚动到底部按钮。</div>
       </div>
     </div>
-    <div class="composer" data-slot="conversation.composer">
-      <div class="fake-input">输入消息…</div>
-      <div class="composer-bar" data-slot="conversation.composer.bar"><div><span class="chip">DeepSeek</span><span class="chip">${glyph('clip')}附件</span></div><div data-slot="input.send"><button class="send">${glyph('send')}发送</button></div></div>
-    </div>
+    <form class="composer" data-composer-card data-slot="conversation.composer">
+      <textarea class="demo-input CHtLlW_input" aria-label="预览消息" placeholder="输入一条预览消息…" maxlength="500"></textarea>
+      <div class="composer-bar" data-slot="conversation.composer.bar">
+        <div class="demo-tools">
+          <button type="button" class="CHtLlW_add" aria-label="查看附件预览" data-jump="files">${glyph('plus')}</button>
+          <button type="button" class="MMNJpq_trigger" aria-haspopup="listbox" aria-controls="model-picker" aria-expanded="false"><span>DeepSeek</span>${glyph('down')}</button>
+          <button type="button" class="ciNVKW_trigger" data-jump="approval">${glyph('shield')}权限</button>
+        </div>
+        <div data-slot="input.send"><button class="send" type="submit">${glyph('send')}发送</button></div>
+      </div>
+      <div class="MMNJpq_menu demo-menu" id="model-picker" role="listbox" aria-label="预览模型" hidden>
+        <button class="MMNJpq_option demo-line" role="option" type="button" aria-selected="true">${glyph('agent')}DeepSeek</button>
+        <button class="MMNJpq_option demo-line" role="option" type="button" aria-selected="false">${glyph('think')}深度思考</button>
+      </div>
+    </form>
   </main>
 </div>
 <script>
-var VARIANTS = ${payload};
-var style = document.getElementById('ore-css');
-var root = document.documentElement;
-var enabled = document.getElementById('c-enabled');
-var theme = document.getElementById('c-theme');
-var systemDark = document.getElementById('c-system');
-var accent = document.getElementById('c-accent');
-var intensity = document.getElementById('c-intensity');
-var params = new URLSearchParams(location.search);
-if (params.get('dark') === '1') systemDark.checked = true;
-if (params.get('theme')) theme.value = params.get('theme');
-if (params.get('accent')) accent.value = params.get('accent');
-if (params.get('intensity')) intensity.value = params.get('intensity');
-if (params.get('off') === '1') enabled.checked = false;
-function render() {
-  var key = accent.value + '|' + theme.value + '|' + intensity.value;
-  style.textContent = enabled.checked ? (VARIANTS[key] || '') : '';
-  root.setAttribute('data-ore-ui', enabled.checked ? 'on' : 'off');
-  root.setAttribute('data-ore-theme', theme.value);
-  root.setAttribute('data-ore-accent', accent.value);
-  root.setAttribute('data-ore-intensity', intensity.value);
-  document.body.toggleAttribute('data-ds-dark-theme', systemDark.checked);
+const palettes = ${payload};
+const get = id => document.getElementById(id);
+const style = get('ore-css');
+const root = document.documentElement;
+const enabled = get('c-enabled'), theme = get('c-theme'), systemDark = get('c-system');
+const accent = get('c-accent'), intensity = get('c-intensity'), motion = get('c-motion');
+const params = new URLSearchParams(location.search);
+systemDark.checked = params.get('dark') === '1';
+motion.checked = params.get('motion') !== 'off';
+enabled.checked = params.get('off') !== '1';
+for (const select of [theme, accent, intensity]) {
+  const value = params.get(select.id.slice(2));
+  if (Array.from(select.options).some(option => option.value === value)) select.value = value;
 }
-[enabled, theme, systemDark, accent, intensity].forEach(function (el) {
-  el.addEventListener('change', render);
-  el.addEventListener('input', render);
-});
+function render() {
+  const css = palettes[accent.value];
+  if (style.textContent !== css) style.textContent = css;
+  root.dataset.oreUi = enabled.checked ? 'on' : 'off';
+  root.dataset.oreTheme = theme.value;
+  root.dataset.oreAccent = accent.value;
+  root.dataset.oreIntensity = intensity.value;
+  root.dataset.oreMotion = motion.checked ? 'on' : 'off';
+  document.querySelector('#panelcheck .ore-chk').checked = enabled.checked;
+  document.querySelectorAll('#panelcheck [data-theme]').forEach(button => {
+    button.dataset.on = button.dataset.theme === theme.value ? 'on' : 'off';
+  });
+  document.body.toggleAttribute('data-ds-dark-theme', theme.value === 'dark' || (theme.value === 'auto' && systemDark.checked));
+}
+document.querySelector('.controls').addEventListener('change', render);
 render();
+
+function jump(id) {
+  if (id === 'approval' && get('approval').hidden) id = 'decision-result';
+  const section = get(id);
+  if (!section) return;
+  section.scrollIntoView({block:'start'});
+  document.querySelectorAll('.header [data-jump]').forEach(button => {
+    button.classList.toggle('_8YkAhG_tabActive', button.classList.contains('_8YkAhG_tab') && button.dataset.jump === id);
+  });
+  document.querySelectorAll('.sidebar .Xp9Tqq_sessionRow').forEach(button => {
+    button.classList.toggle('Xp9Tqq_selected', button.dataset.jump === id);
+  });
+}
+document.querySelectorAll('[data-jump]').forEach(el => el.onclick = () => jump(el.dataset.jump));
+const disclosure = document.querySelector('[aria-controls="changed"]');
+disclosure.onclick = () => {
+  get('changed').hidden = !get('changed').hidden;
+  disclosure.setAttribute('aria-expanded', String(!get('changed').hidden));
+};
+document.querySelectorAll('[data-decision]').forEach(button => button.onclick = () => {
+  get('approval').hidden = true;
+  get('decision-result').hidden = false;
+  get('decision-result').querySelector('span').textContent = button.dataset.decision === 'allow' ? '已允许本次模拟操作' : '已拒绝本次模拟操作';
+});
+get('again').onclick = () => {
+  get('approval').hidden = false;
+  get('decision-result').hidden = true;
+};
+for (const [key, name] of [['file','AQtoKW_rowSelected'],['trace','fOd4YG_detailTabActive']]) {
+  const buttons = document.querySelectorAll('[data-' + key + ']');
+  buttons.forEach(button => button.onclick = () => buttons.forEach(other => {
+    other.classList.toggle(name, other === button);
+    get(other.dataset[key]).hidden = other !== button;
+  }));
+}
+document.querySelectorAll('.hL3a9q_option').forEach(button => button.onclick = () => {
+  document.querySelectorAll('.hL3a9q_option').forEach(other => {
+    other.classList.toggle('hL3a9q_optionSelected', other === button);
+    other.setAttribute('aria-pressed', String(other === button));
+  });
+});
+document.querySelectorAll('.sw').forEach(button => button.onclick = () => {
+  button.setAttribute('aria-checked', String(button.getAttribute('aria-checked') !== 'true'));
+});
+document.querySelectorAll('.ore-seg,._tabs_1p79o_1,.sp-navlist').forEach(group => {
+  const buttons = group.querySelectorAll('button');
+  buttons.forEach(button => button.onclick = () => {
+    buttons.forEach(other => {
+      if (other.hasAttribute('data-on')) other.dataset.on = other === button ? 'on' : 'off';
+      else if (other.classList.contains('Vn-AbG_navCell')) other.classList.toggle('Vn-AbG_active', other === button);
+      else other.setAttribute('aria-selected', String(other === button));
+    });
+    if (button.dataset.theme) { theme.value = button.dataset.theme; render() }
+  });
+});
+document.querySelector('#panelcheck .ore-chk').onchange = event => { enabled.checked = event.target.checked; render() };
+document.querySelector('#panelcheck .ore-btn').onclick = () => {
+  enabled.checked = motion.checked = true;
+  systemDark.checked = false;
+  theme.value = 'auto'; intensity.value = 'standard'; accent.value = 'green';
+  document.querySelector('#panelcheck input[type="range"]').value = '2';
+  document.querySelector('#panelcheck input[type="range"]').oninput();
+  document.querySelector('#difficulty button:nth-child(3)').click();
+  render();
+};
+document.querySelectorAll('input[type="range"]').forEach(input => {
+  input.oninput = () => {
+    const min = Number(input.min || 0), max = Number(input.max || 100);
+    input.style.setProperty('--ore-range', 100 * (Number(input.value) - min) / (max - min) + '%');
+    const num = input.parentElement.querySelector('.ore-num');
+    if (num) num.textContent = input.value;
+    if (input.id === 'hour') get('hour-value').textContent = input.value.padStart(2, '0') + ':00';
+    if (input.closest('#panelcheck')) get('dsh-ore-ui-panel').style.setProperty('--ore-radius',input.value + 'px');
+  };
+  input.oninput();
+});
+const menu = get('model-picker'), trigger = document.querySelector('[aria-controls="model-picker"]');
+const options = Array.from(menu.querySelectorAll('button'));
+function showMenu(open) {
+  menu.hidden = !open;
+  trigger.setAttribute('aria-expanded', String(open));
+  if (open) menu.querySelector('[aria-selected="true"]').focus();
+}
+trigger.onclick = () => showMenu(menu.hidden);
+options.forEach(button => button.onclick = () => {
+  options.forEach(other => other.setAttribute('aria-selected', String(other === button)));
+  trigger.querySelector('span').textContent = button.textContent;
+  showMenu(false);
+  trigger.focus();
+});
+menu.onkeydown = event => {
+  if (event.key === 'Escape') { showMenu(false); trigger.focus() }
+  if (['ArrowUp','ArrowDown'].includes(event.key)) {
+    event.preventDefault();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    options[(options.indexOf(event.target) + options.length + step) % options.length].focus();
+  }
+};
+document.addEventListener('pointerdown', event => {
+  if (!menu.hidden && !menu.contains(event.target) && !trigger.contains(event.target)) showMenu(false);
+});
+const input = document.querySelector('.demo-input');
+document.querySelector('.composer').onsubmit = event => {
+  event.preventDefault();
+  if (!input.value.trim()) return input.focus();
+  const row = document.createElement('div');
+  row.className = 'msg user';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble b-_WQa_bubble';
+  bubble.textContent = input.value.trim();
+  row.appendChild(bubble);
+  get('preview-messages').appendChild(row);
+  input.value = '';
+  row.scrollIntoView({block:'nearest'});
+};
 </script>
 </body>
 </html>

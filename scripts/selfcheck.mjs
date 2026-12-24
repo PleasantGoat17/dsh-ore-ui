@@ -96,7 +96,13 @@ check('theme sync script is idempotent', (twice.match(/id="dsh-ore-ui-theme-sync
 check('theme sync script before body close', transformed.indexOf('dsh-ore-ui-theme-sync') > transformed.indexOf('<div id="root"></div>'))
 check('forced theme sets color-scheme', css.includes('html[data-ore-ui="on"][data-ore-theme="dark"]{color-scheme:dark}') && css.includes('html[data-ore-ui="on"][data-ore-theme="light"]{color-scheme:light}'))
 
-const styleCss = readFileSync(join(root, 'lib', 'ore-ui.css'), 'utf8')
+const layers = ['ore-ui.css','surfaces.css','motion.css'].map(name => {
+  const content = readFileSync(join(root, 'lib', name), 'utf8')
+  check('runtime includes ' + name, css.includes(content))
+  return content
+})
+const [baseRules, surfaceRules, motionRules] = layers
+const styleCss = layers.join('\n')
 const open = (styleCss.match(/\{/g) || []).length
 const close = (styleCss.match(/\}/g) || []).length
 check('css braces balanced', open === close, open + ' / ' + close)
@@ -109,7 +115,7 @@ check('css covers native ui semantic classes', ['.bg-card', '.border-input', '.s
 check('component strokes respect intensity', styleCss.includes('[data-ore-intensity="standard"],[data-ore-intensity="full"]'))
 check('component strokes respect borders switch', styleCss.includes(':not([data-ore-borders="off"])'))
 check('no global focus ring override', !/html\[data-ore-ui="on"\] :focus-visible\s*\{[^}]*outline/.test(styleCss))
-check('native focus ring tokens kept', css.includes('--dsw-focus-ring-width:2px') && css.includes('--dsw-focus-ring-color:var(--ore-accent)'))
+check('native focus ring tokens kept', css.includes('--dsw-focus-ring-width:2px') && css.includes('--dsw-focus-ring-color:var(--ore-accent-ink)'))
 const selectedStart = styleCss.indexOf('选中态只作用于列表菜单侧栏')
 const selectedEnd = styleCss.indexOf('/* 完整强度', selectedStart)
 const selectedRule = selectedStart >= 0 && selectedEnd > selectedStart ? styleCss.slice(selectedStart, selectedEnd) : ''
@@ -189,12 +195,14 @@ check('sidebar rules avoid global focus ring override', !/html\[data-ore-ui="on"
 check('scrollbar runtime stays hidden by default', !/html\[data-ore-ui="on"\]\s*\{[^}]*scrollbar-width:\s*auto/.test(styleCss))
 /* 5px 与 DSH 原生 --dsh-scrollbar-width 对齐 8px 会溢出列表右侧 5px 让位区 */
 check('webkit scrollbar keeps native width', /::-webkit-scrollbar\s*\{\s*width:\s*5px !important/.test(styleCss) && !styleCss.includes('width: 10px !important'))
-check('scrollbar track is transparent', /::-webkit-scrollbar-track\s*\{[^}]*background: transparent/.test(styleCss))
+// 只查全局滚动条，设置页单独的滚动条不能掩盖全局样式缺失。
+const globalScroll = baseRules.slice(0, baseRules.indexOf('[data-slot="sidebar"]'))
+check('scrollbar track is transparent', /::-webkit-scrollbar-track\s*\{[^}]*background: transparent/.test(globalScroll))
 check('scrollbar track is not painted dark', !/::-webkit-scrollbar-track\s*\{[^}]*background: var\(--ore-deep\)/.test(styleCss))
 /* 暗色下 --ore-border 是 #1e1e1f 近黑 1px 边框会把 5px 条吃掉 只剩黑杠 */
-check('scrollbar thumb has no border ring', /::-webkit-scrollbar-thumb\s*\{[^}]*border: 0 !important/.test(styleCss))
-check('scrollbar thumb has no highlight bevel', /::-webkit-scrollbar-thumb\s*\{[^}]*box-shadow: none !important/.test(styleCss))
-check('scrollbar thumb uses ore scroll token', /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-scroll\) !important/.test(styleCss))
+check('scrollbar thumb has no border ring', /::-webkit-scrollbar-thumb\s*\{[^}]*border: 0 !important/.test(globalScroll))
+check('scrollbar thumb has no highlight bevel', /::-webkit-scrollbar-thumb\s*\{[^}]*box-shadow: none !important/.test(globalScroll))
+check('scrollbar thumb uses ore scroll token', /::-webkit-scrollbar-thumb\s*\{[^}]*background: var\(--ore-scroll\) !important/.test(globalScroll))
 /* 滚动条贴在侧栏底上 同色就等于没有 暗色旧值 #58585a 只有 2.18:1
    生成结果同时含浅色与暗色两段 必须按选择器切出暗色块再取值 */
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
@@ -205,6 +213,25 @@ const darkBlock = (() => {
   return at >= 0 ? css.slice(at, cut) : ''
 })()
 const grab = (text, key) => { const m = text.match(new RegExp('--ore-' + key + ':(#[0-9a-f]{6})')); return m ? m[1] : '#000000' }
+for (const accent of ['green', 'blue', 'amber']) {
+  const sheet = theme.buildCss({ accent })
+  const palettes = sheet.match(/\{--ore-bg-base:[^}]+/g)
+  for (const [i, palette] of palettes.slice(0, 2).entries()) {
+    for (const [text, surface] of [['on-dark','accent'],['on-light','accent-hover'],['on-dark','accent-pressed'],
+      ['accent-ink','panel'],['t3','panel'],['success','diff-add'],['error','diff-del']]) {
+      const ratio = contrast(grab(palette,text), grab(palette,surface))
+      check(`${accent} ${i ? 'dark' : 'light'} contrast ${text} / ${surface}`, ratio >= 4.5, ratio.toFixed(2))
+    }
+  }
+}
+check('invalid accent falls back to green', ['__proto__', 'toString', ['blue']].every(accent => theme.normalizeConfig({accent}).accent === 'green'))
+for (const family of [
+  ['.b-_WQa_bubble','.MGqFRq_card','.VbUmra_progressBar','.hL3a9q_option','.RS3yMq_card'],
+  ['.v8hdeq_card','.xjY9uG_file','.WAilCa_add','.FOsnZG_card','.VToOva_ioCard','.AJ45Na_sourcePanel'],
+  ['.j93nOq_row','.MMNJpq_option','.U1ciVq_item','.aWcXWa_row','.b3poVW_menu'],
+  ['.JtEIHq_card','.kwAWSa_card','.TbdBHq_keyBadge','._794aKa_filterTab','.UWx8ra_panel'],
+  ['.EtRmWa_toolbar','.Ph2Yyq_menu','.JiZ3gq_row','.MK6wfW_zoomMenu','.AQtoKW_dialog','.fOd4YG_detailTab'],
+]) check('DSH surfaces ' + family[0], family.every(cls => css.includes(cls)))
 check('scrollbar thumb readable on dark sidebar', contrast(grab(darkBlock, 'scroll'), grab(darkBlock, 'sidebar')) >= 2.8, contrast(grab(darkBlock, 'scroll'), grab(darkBlock, 'sidebar')).toFixed(2))
 check('scrollbar thumb readable on light sidebar', contrast(grab(css, 'scroll'), grab(css, 'sidebar')) >= 2.4, contrast(grab(css, 'scroll'), grab(css, 'sidebar')).toFixed(2))
 check('sidebar foot area drops the black border', /\[class\*="_footArea"\]\s*\{[^}]*border-top: 0/.test(styleCss))
@@ -212,16 +239,18 @@ check('dsh scrollbar vars aligned', css.includes('--dsh-scrollbar-width:10px') &
 check('harness badge fixed for dark theme', styleCss.includes('svg rect[fill="currentColor"][x="129.348"]') && styleCss.includes('svg path[fill="var(--dsw-alias-label-primary-inverted)"]'))
 
 /* 动效层：悬停/按压/弹层过渡 关闭开关与系统减少动效都必须能彻底停掉 */
-const motionRules = styleCss.slice(Math.max(0, styleCss.indexOf('============ 动效层')))
 const motionProps = [...motionRules.matchAll(/transition-property:\s*([^;]+);/g)].flatMap((m) => m[1].split(',').map((p) => p.trim()))
-const compositorProps = ['transform', 'opacity', 'background-color', 'border-color', 'color']
+const compositorProps = ['transform', 'opacity', 'translate', 'scale', 'rotate']
 check('motion layer exists and is switched', motionRules.length > 1000 && motionRules.includes('[data-ore-motion="on"]') && styleCss.includes('[data-ore-motion="off"]'))
 check('motion layer defines easing tokens', motionRules.includes('--ore-ease-spring') && motionRules.includes('--ore-dur-fast') && motionRules.includes('--ore-dur-slow'))
 check('motion off stops transitions and animations', /\[data-ore-motion="off"\]\s*\*::after\s*\{[^}]*transition: none !important[^}]*animation: none !important/.test(styleCss))
-check('buttons lift on hover and press back', motionRules.includes('transform: translateY(-1px)') && motionRules.includes('translateY(1px) scale(.98)'))
+check('buttons lift on hover and press back', motionRules.includes('translate: 0 -1px') && /translate: 0 1px;\s+scale: .98/.test(motionRules))
 check('motion transitions avoid layout and paint-heavy properties', motionProps.length > 0 && motionProps.every((p) => compositorProps.includes(p)), motionProps.filter((p) => !compositorProps.includes(p)).join(','))
-check('list rows nudge on hover', motionRules.includes('transform: translateX(2px)'))
-check('cards lift on hover and settle on click', motionRules.includes('scale(.995)'))
+check('list rows nudge on hover', motionRules.includes('translate: 2px 0'))
+check('cards lift on hover and settle on click', /\.xjY9uG_file[^{}]+\{[^}]+transition-duration: var\(--ore-dur\)/.test(motionRules) && motionRules.includes('scale: .995'))
+check('movement honors reduced motion', motionRules.includes('@media (prefers-reduced-motion: no-preference)'))
+check('toast retains host dismissal', !/\._toast_l6cvn_6\s*\{[^}]*animation:/.test(motionRules))
+check('short transitions also use compositor properties', [...motionRules.matchAll(/\btransition:\s*([\w-]+)/g)].every(m => [...compositorProps,'none'].includes(m[1])))
 check('overlays animate in', /@keyframes ore-pop-in/.test(motionRules) && /animation: ore-pop-in var\(--ore-dur-slow\)/.test(motionRules))
 check('switch thumb slides with spring easing', /\[class\*="_thumb_"\]\s*\{[^}]*transition-timing-function: var\(--ore-ease-spring\)/.test(motionRules))
 check('no stepped motion left', !styleCss.includes('steps('))
@@ -229,6 +258,9 @@ check('reduced motion turns animation off', /@media \(prefers-reduced-motion: re
 check('motion defaults on and is injected', theme.DEFAULTS.motion === true && transformed.includes('data-ore-motion="on"'))
 check('motion layer only animates graphic properties', !/transition-property:[^;]*(?:width|height|top|left|right|bottom|margin|padding|box-shadow|filter|background-image)/.test(motionRules))
 check('no paint-heavy filter or shadow tweens', !motionRules.includes('filter: brightness') && !/transition-property:[^;]*(?:box-shadow|filter)/.test(motionRules))
+check('additional surfaces respect strength and borders', surfaceRules.includes('[data-ore-intensity="standard"],[data-ore-intensity="full"])[data-ore-borders="on"]'))
+check('layout avoids animating full grid while dragging', motionRules.includes('.JmCSvq_frame[data-animating]:not([data-dragging],[data-rightbar-instant],[data-rightbar-fullscreen])'))
+check('only indeterminate uploads scan', motionRules.includes('.VbUmra_progressBar:not([style])'))
 
 const installer = readFileSync(join(root, 'scripts/install.mjs'), 'utf8')
 const uninstaller = readFileSync(join(root, 'scripts/uninstall.mjs'), 'utf8')
@@ -266,7 +298,7 @@ check('switch thumb is absolutely positioned',
   /\[class\*="_thumb_"\]\s*\{[^}]*position: absolute !important[^}]*top: 0 !important; left: 0 !important/.test(componentRules))
 
 // 二级页面类名是 前缀_名称 格式 与 web frontend 的 _名称_哈希 不同 必须按真实前缀写
-const subPageRules = styleCss.slice(Math.max(0, styleCss.indexOf('二级页面 真实类名是')))
+const subPageRules = baseRules.slice(Math.max(0, baseRules.indexOf('二级页面 真实类名是')))
 check('sub page rules exist', subPageRules.length > 500)
 check('settings dialog targets real prefix', subPageRules.includes('.Vn-AbG_panel') && subPageRules.includes('.Vn-AbG_navCell'))
 check('plugin page targets real prefix', subPageRules.includes('.ksE2Aa_card') && subPageRules.includes('.ksE2Aa_rowIcon'))
@@ -281,7 +313,7 @@ check('sub page strokes respect borders switch', subPageRules.includes(':not([da
 check('sub page rules avoid invented tokens', !/var\(--ore-line\)/.test(styleCss))
 
 /* 会话主界面 header 页签 真实前缀 _8YkAhG_ */
-const viewTabRules = styleCss.slice(Math.max(0, styleCss.indexOf('会话主界面 header 页签')))
+const viewTabRules = baseRules.slice(Math.max(0, baseRules.indexOf('会话主界面 header 页签')))
 check('view tabs target real prefix', viewTabRules.includes('._8YkAhG_tab') && viewTabRules.includes('._8YkAhG_viewTabs'))
 check('view tab underline is removed', /\._8YkAhG_tabActive::after\s*\{\s*display: none !important/.test(viewTabRules))
 check('view tab active uses ore accent face', /\._8YkAhG_tabActive\s*\{[^}]*background: var\(--ore-accent\) !important/.test(viewTabRules))
@@ -362,6 +394,7 @@ check('quick panel no longer gates all config', !client.includes("root.getAttrib
 check('quick panel can be remounted', client.includes('function mountQuick') && client.includes('onQuickPanelOn'))
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+check('package and ping versions match', host.includes("const PLUGIN_VERSION = '" + pkg.version + "'"))
 check('exports resolve', Object.values(pkg.exports).every(p => p.includes('*') || existsSync(join(root, p))))
 check('bundle patch declared', pkg.dsh.bundle.patch === './cordis.patch.yml')
 check('client declared', pkg.dsh.client.platform === 'web')

@@ -1,0 +1,352 @@
+/* DSH 子包以“前缀_名称”编译。只装饰承载内容的组件，不在通用布局容器上画边。
+   参考 https://katorly.dev/OreUI/zh-CN/docs/overview/ 的 Button、Card、Dropdown、Tag。 */
+html[data-ore-ui="on"] body {
+  --ore-raised: inset 0 2px var(--ore-hi), inset 0 -3px var(--ore-lo);
+  --ore-sunken: inset 0 2px var(--ore-b3), inset 0 -2px var(--ore-hi);
+  --ore-active-row: inset 4px 0 var(--ore-mark);
+  --ore-warning-bg: color-mix(in srgb, var(--ore-warn) 10%, var(--ore-bg-base));
+  --ore-danger-bg: color-mix(in srgb, var(--ore-error) 10%, var(--ore-bg-base));
+  --ore-divider: inset 0 -2px var(--ore-b2);
+}
+
+/* 浮层使用非布局描边，防止定位引擎测量之后宽高改变。 */
+html[data-ore-ui="on"]:is([data-ore-intensity="standard"],[data-ore-intensity="full"])[data-ore-borders="on"] {
+  & :is(
+    .j93nOq_card, .U1ciVq_menu, .MMNJpq_menu, .b3poVW_menu, .jtFJTa_menu, .aWcXWa_menu,
+    .GgXflG_moreMenu, ._9dHiBa_viewOptionsMenu, ._8YkAhG_viewsMoreMenu, ._1Z5oHq_moreMenu,
+    .Ph2Yyq_menu, .MK6wfW_panel, .MK6wfW_zoomMenu, ._794aKa_zoneMenu, .u6VYLW_signedOutMenu,
+    .mfSvFa_panel, .BLKFAq_panel, .UWx8ra_panel, .RF_OGG_list, .kGW8RG_panel,
+    ._list_4ub78_7, ._submenu_4ub78_8, ._menu_6nhg2_547,
+    [role="menu"], [role="listbox"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"]
+  ) {
+    box-sizing: border-box !important;
+    background: var(--ore-panel) !important;
+    color: var(--ore-t1) !important;
+    border: 0 !important;
+    border-radius: var(--ore-radius) !important;
+    box-shadow: 0 0 0 2px var(--ore-border), var(--ore-raised), 0 5px var(--ore-deep) !important;
+  }
+  & :is(
+    .AQtoKW_dialog, .AQtoKW_createDialog, .TbdBHq_dialog, ._794aKa_confirmDialog,
+    .JtEIHq_dialog, .A5p__W_guideDialog, .VistTG_dialog, ._3a66ya_dialog,
+    .WbUi7W_deleteDialog, .WbUi7W_fetchDialog, [data-slot="dialog-content"]
+  ) {
+    box-sizing: border-box !important;
+    background-color: var(--ore-bg-l2) !important;
+    color: var(--ore-t1) !important;
+    border: 2px solid var(--ore-border) !important;
+    border-radius: var(--ore-radius) !important;
+    box-shadow: var(--ore-raised), 0 4px var(--ore-deep) !important;
+  }
+
+  /* 对话、计划、交付物、审批、问答、工具输入输出。左侧边线保留警告与错误的含义。 */
+  & :is(.b-_WQa_bubble, .OAvNVa_bubble, .WODN3G_bubble) {
+    background: var(--ore-bubble) !important;
+    color: var(--ore-t1) !important;
+    border-radius: var(--ore-radius) !important;
+    box-shadow: 0 0 0 2px var(--ore-border), var(--ore-raised) !important;
+  }
+  & :is(
+    .nCb3_q_panel, .unJLaW_bar, .unJLaW_editBar, .MGqFRq_card, .RS3yMq_card, .hL3a9q_card,
+    .FOsnZG_card, .xjY9uG_file, .v8hdeq_card, .WYhKkG_card, .VbUmra_card, .b-_WQa_fileCard,
+    .se-icq_card,
+    .kwAWSa_card, .kwAWSa_balanceCard, .u-uTyG_card, .JtEIHq_card, .HqtnFG_card,
+    .WbUi7W_setupCard, .WbUi7W_addCard, .WbUi7W_modelRow, .fOd4YG_attachmentRow
+  ) {
+    box-sizing: border-box !important;
+    background: var(--ore-panel) !important;
+    color: var(--ore-t1) !important;
+    border: 2px solid var(--ore-border) !important;
+    border-radius: var(--ore-radius) !important;
+    box-shadow: var(--ore-raised) !important;
+  }
+  & :is(.v8hdeq_header,.WYhKkG_row) { background: transparent !important; color: var(--ore-t1) !important }
+  & :is(.FOsnZG_card,.xjY9uG_file,.v8hdeq_header,.WYhKkG_card,.JtEIHq_card,.WbUi7W_addCard):hover {
+    background-color: var(--ore-sidebar-hover) !important;
+  }
+  & :is(.FOsnZG_cardIcon,.v8hdeq_tile,.xjY9uG_cardPreview,._794aKa_rowGlyph,.nCb3_q_fileIcon) {
+    border-radius: var(--ore-radius) !important;
+    background-color: var(--ore-bg-base) !important;
+    box-shadow: inset 0 0 0 1px var(--ore-b3) !important;
+  }
+  & :is(.VToOva_ioCard,.zJF62G_ioCard,.Q0xf-q_instructionsCard,.AJ45Na_sourceCard,.fOd4YG_systemPrompt,
+    .fOd4YG_usagePanel,.VistTG_detail,._794aKa_readonlyPrompt,.JtEIHq_viewerCode,
+    ._block_8z71b_1,._block_1u3n2_1,._block_ca4yc_1,._block_7gxqk_4) {
+    box-sizing: border-box !important;
+    border: 2px solid var(--ore-border) !important;
+    border-radius: var(--ore-radius) !important;
+    background-color: var(--ore-input) !important;
+    color: var(--ore-t1) !important;
+    box-shadow: var(--ore-sunken) !important;
+  }
+  & :is(.MGqFRq_strip,.RS3yMq_strip,.EtRmWa_sandboxWarning,.J1fHjq_warning,._4Jjgea_formulaWarning,._4Jjgea_notice,.MMNJpq_warning) {
+    background-color: var(--ore-warning-bg) !important;
+    color: var(--ore-warn) !important;
+    box-shadow: inset 4px 0 var(--ore-warn) !important;
+  }
+  & :is(.b-_WQa_turnErrorRow,.b3poVW_noticeError,.fOd4YG_errorPayload,.AJ45Na_requestError,.JtEIHq_cardBroken,.R0btCG_error) {
+    background-color: var(--ore-danger-bg) !important;
+    color: var(--ore-error) !important;
+    box-shadow: inset 4px 0 var(--ore-error) !important;
+  }
+
+  /* 按需加载的预览与终端。描边不参与测量，PDF 文字层、工作簿和 xterm 网格由宿主控制。 */
+  & ._35Ka-G_surface {
+    box-shadow: 0 0 0 2px var(--ore-border), 0 5px var(--ore-deep) !important;
+  }
+  & :is(._35Ka-G_placeholder,.R0btCG_screen) {
+    box-shadow: inset 0 0 0 2px var(--ore-b3), inset 0 4px var(--ore-b1);
+  }
+  & .R0btCG_screen:focus-within { box-shadow: inset 0 0 0 2px var(--ore-mark) }
+  & .R0btCG_status {
+    color: var(--ore-t1) !important;
+    background-color: var(--ore-panel) !important;
+    box-shadow: inset 0 2px var(--ore-b3);
+  }
+  & :is(._35Ka-G_status,._4Jjgea_status,.R0btCG_emptyMessage) { color: var(--ore-t2) !important }
+  & .cHfXhG_frontmatter {
+    box-sizing: border-box;
+    border: 2px solid var(--ore-border) !important;
+    border-radius: var(--ore-radius) !important;
+    background: var(--ore-panel) !important;
+    box-shadow: var(--ore-raised);
+  }
+  & .XBgmba_fields {
+    grid-template-columns: fit-content(42%) minmax(0,1fr);
+    overflow-wrap: anywhere;
+    & .XBgmba_key { color: var(--ore-accent-ink) }
+    & .XBgmba_value { color: var(--ore-t1) }
+  }
+
+  /* 真实搜索框的外壳单独画凹边，避免内层 input 再画一次。 */
+  & :is(.TbdBHq_searchField, ._794aKa_searchField, .AQtoKW_crumbBar, .ItxUUa_search, .hL3a9q_customRow) {
+    box-sizing: border-box !important;
+    background: var(--ore-input) !important;
+    color: var(--ore-t2) !important;
+    border-radius: var(--ore-radius) !important;
+    border: 2px solid var(--ore-border) !important;
+    box-shadow: var(--ore-sunken) !important;
+    &:focus-within { border-color: var(--ore-mark) !important }
+  }
+  & [data-composer-card]:focus-within {
+    box-shadow: 0 0 0 2px var(--ore-mark), var(--ore-raised) !important;
+  }
+  & :is(.CHtLlW_placeholder,.ksE2Aa_cardDesc,.JtEIHq_cardDesc,.rUtOgW_detailDescription,.bLki0W_cardDescription) {
+    color: var(--ore-t3) !important;
+  }
+  & :is(.zeJSYW_activeMark,.RqxsFW_label,.fOd4YG_turnLabelActive) { color: var(--ore-accent-ink) !important }
+  & .zeJSYW_entryTitle { color: var(--ore-t1) }
+  & .JmCSvq_handle::after {
+    content: "";
+    position: absolute;
+    inset: 0 3px;
+    background: var(--ore-mark);
+    opacity: 0;
+    pointer-events: none;
+  }
+  & .JmCSvq_handle:hover::after { opacity: 1 }
+  & :is(.ksE2Aa_rowId,.ksE2Aa_cardTitle,.rUtOgW_title,.Vn-AbG_triggerLabel,.Vn-AbG_header,.bLki0W_cardTitle) {
+    color: var(--ore-t1) !important;
+  }
+
+  /* 轨迹、任务详情、诊断面板及工作区工具栏。保持原生滚动、拖拽和编辑器尺寸。 */
+  & :is(.JiZ3gq_header,.WAilCa_header,.EtRmWa_toolbar,._9JSsGG_header,.J1fHjq_panelHeader,.fOd4YG_detailsHeader,
+    .TbdBHq_header,.AQtoKW_header,.UWx8ra_header,.A5p__W_guideHeader,._794aKa_detailTabsBar,.nCb3_q_header) {
+    background-color: var(--ore-bg-l1) !important;
+    color: var(--ore-t1) !important;
+    box-shadow: var(--ore-divider) !important;
+  }
+  & :is(.WAilCa_hunkHeader,.fOd4YG_promptDiffTitle,.VToOva_ioLabel,.zJF62G_ioLabel,.AJ45Na_sectionLabel,
+    .U1ciVq_groupTitle,.b3poVW_sectionHeader,.otK4dG_phaseHeader) {
+    color: var(--ore-t2) !important;
+    background-color: var(--ore-bg-l2) !important;
+  }
+  & :is(.fOd4YG_promptDiffLineadded,.WAilCa_add) { background-color: var(--ore-diff-add) !important }
+  & :is(.fOd4YG_promptDiffLineremoved,.WAilCa_del) { background-color: var(--ore-diff-del) !important }
+  & :is(.fOd4YG_detailTab,.AJ45Na_sourceTab,._794aKa_filterTab,._794aKa_detailTab,.fdp-6G_tab) {
+    border-radius: var(--ore-radius) !important;
+    color: var(--ore-t2) !important;
+    &:hover:not(:disabled) { background-color: var(--ore-sidebar-hover) !important }
+    &:is([aria-selected="true"],[data-active="true"],.fOd4YG_detailTabActive,.AJ45Na_sourceTabActive,._794aKa_filterTabActive) {
+      background: var(--ore-tint) !important;
+      color: var(--ore-accent-ink) !important;
+      box-shadow: inset 0 -3px var(--ore-mark) !important;
+      &::after { display: none !important }
+    }
+  }
+
+  /* 选择、键盘定位与悬停分开。单选行用色条，避免改变可虚拟化的行高。 */
+  & :is(
+    .j93nOq_row,.U1ciVq_item,.MMNJpq_option,.b3poVW_row,.jtFJTa_row,.aWcXWa_clickarea,
+    ._5P1yqG_item,.AQtoKW_row,.JiZ3gq_row:not(.JiZ3gq_other),.v8hdeq_row,._7PKJVa_item,._794aKa_row,._9Y6gpW_model,
+    .UWx8ra_row,.TbdBHq_row,.otK4dG_memberButton,.oDcE-W_option,.RF_OGG_item,.m9I-TW_cell,
+    .hL3a9q_option,.VistTG_chip,._item_4ub78_90,._menuItem_6nhg2_561,
+    [role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]
+  ) {
+    border-radius: var(--ore-radius) !important;
+    &:hover:not(:disabled,[aria-disabled="true"],[data-disabled]) {
+      background-color: var(--ore-sidebar-hover) !important;
+      color: var(--ore-t1) !important;
+    }
+    &:is([aria-selected="true"],[aria-checked="true"],[data-highlighted],.j93nOq_rowActive,.U1ciVq_active,
+      .MMNJpq_optionActive,.MMNJpq_selected,.AQtoKW_rowSelected,._794aKa_selectedRow,
+      .oDcE-W_selected,.RF_OGG_selected,.m9I-TW_selected,.hL3a9q_optionSelected,.VistTG_chipActive) {
+      background-color: var(--ore-tint) !important;
+      box-shadow: var(--ore-active-row) !important;
+      color: var(--ore-t1) !important;
+    }
+  }
+  & :is(.HqtnFG_selected,.JtEIHq_cardActive,.hL3a9q_customRowActive) {
+    border-color: var(--ore-mark) !important;
+    background-color: var(--ore-tint) !important;
+  }
+
+  /* 短标签、按键、状态提示和上传进度。避免覆盖动态用量图与终端字符。 */
+  & :is(.FOU45W_chip,.rL76Bq_chip,.riMk1q_pill,.ciNVKW_badge,.j93nOq_badge,.hL3a9q_badge,
+    .ksE2Aa_statusTag,.ksE2Aa_versionTag,.WbUi7W_rowTag,.UJnVBq_badge,._5yVgxG_badge,.A5p__W_guideExampleTag) {
+    box-sizing: border-box !important;
+    background-color: var(--ore-tint) !important;
+    color: var(--ore-accent-ink) !important;
+    border-radius: 0 !important;
+    border: 1px solid var(--ore-b3) !important;
+  }
+  & :is(.TbdBHq_keyBadge,.TbdBHq_fixedKeyBadge,[data-slot="markdown"] kbd) {
+    background-color: #d0d1d4 !important;
+    color: var(--ore-on-light) !important;
+    border: 1px solid var(--ore-border) !important;
+    border-radius: 0 !important;
+    box-shadow: inset 0 2px #fff, inset 0 -3px #8c8d90 !important;
+  }
+  & :is([role="tooltip"],._bubble_44yfq_1,._card_38jqx_9,[class*="_tooltip_"],[class*="_toast_"],[data-slot="toast"]) {
+    background: var(--ore-tooltip) !important;
+    color: var(--ore-on-dark) !important;
+    border: 2px solid var(--ore-border) !important;
+    border-radius: var(--ore-radius) !important;
+    box-shadow: inset 0 2px #ffffff30, 0 3px var(--ore-deep) !important;
+  }
+  & .VbUmra_progressTrack {
+    height: 4px !important;
+    background: var(--ore-btn) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 0 0 1px var(--ore-border);
+  }
+  & .VbUmra_progressBar { background: var(--ore-mark) !important }
+  & progress { accent-color: var(--ore-mark) }
+  & progress::-webkit-progress-bar { background: #313233; box-shadow: inset 0 2px #1e1e1f }
+  & progress::-webkit-progress-value { background: var(--ore-mark); box-shadow: inset 0 2px #ffffff40 }
+  & :is([data-slot="markdown"],[class*="_markdown_"],._tableScroll_1ypvv_192) {
+    & th { background-color: var(--ore-btn); color: var(--ore-on-dark) }
+    & tr:nth-child(even) td { background-color: var(--ore-bg-l1) }
+    & blockquote { background-color: var(--ore-tint); border-left-color: var(--ore-mark) !important }
+    & a[href] { color: var(--ore-accent-ink); text-underline-offset: 3px }
+  }
+
+  /* 主操作、中性操作、危险操作使用同一套斜面。ghost 与小图标按钮保持原始点击区域。 */
+  & :is(
+    button[class*="_button_"]:is([class*="_primary_"],[class*="_outline_"]),
+    .MGqFRq_actionRow button,.hL3a9q_footerActions button,.RS3yMq_actions button,
+    .WbUi7W_primaryButton,.lpBtDW_primaryButton,.xHA4mq_primary,.bXhOoq_primary,
+    .WbUi7W_secondaryButton,.lpBtDW_secondaryButton,.WbUi7W_dangerButton,
+    .ksE2Aa_addButton,.ksE2Aa_addPrimary,.rUtOgW_marketButton,.ksE2Aa_dangerButton,
+    .kwAWSa_signInButton,.kwAWSa_primary,.HqtnFG_primaryAction,.VistTG_submit,
+    ._794aKa_newButton,._794aKa_deleteButton,.TbdBHq_button,.JtEIHq_creatorButton,
+    .EdehPW_selector,.Ff6oqG_selector,.AQtoKW_footerAction,.AQtoKW_createActions button,
+    [data-slot="input.send"] button,[data-composer-card] button[class*="_primary"]
+  ) {
+    --ore-face: var(--ore-btn);
+    --ore-over: var(--ore-btn-hover);
+    --ore-down: #313233;
+    --ore-over-text: white;
+    --ore-key-shadow: #313233;
+    &:is([class*="_primary_"],.WbUi7W_primaryButton,.lpBtDW_primaryButton,.xHA4mq_primary,.bXhOoq_primary,
+      .ksE2Aa_addButton,.ksE2Aa_addPrimary,.rUtOgW_marketButton,.kwAWSa_signInButton,.kwAWSa_primary,
+      .HqtnFG_primaryAction,.VistTG_submit,._794aKa_newButton,.JtEIHq_creatorButton,
+      [data-slot="input.send"] button,[data-composer-card] button[class*="_primary"]) {
+      --ore-face: var(--ore-accent);
+      --ore-over: var(--ore-accent-hover);
+      --ore-over-text: var(--ore-on-light);
+      --ore-down: var(--ore-accent-pressed);
+      --ore-key-shadow: var(--ore-accent-lo);
+    }
+    &:is(.MGqFRq_reject,._794aKa_deleteButton,.ksE2Aa_dangerButton,.WbUi7W_dangerButton) {
+      --ore-face: #ca3636;
+      --ore-over: #ad1d1d;
+      --ore-over-text: white;
+      --ore-down: #990f0f;
+      --ore-key-shadow: #7d1313;
+    }
+    box-sizing: border-box !important;
+    border: 2px solid var(--ore-border) !important;
+    border-radius: var(--ore-radius) !important;
+    background-color: var(--ore-face) !important;
+    color: var(--ore-on-dark) !important;
+    box-shadow: inset 0 2px #ffffff38, inset 0 -4px var(--ore-key-shadow) !important;
+    & :is(span,svg) { color: inherit !important }
+    &:hover {
+      background-color: var(--ore-over) !important;
+      color: var(--ore-over-text) !important;
+    }
+    &:active {
+      background-color: var(--ore-down) !important;
+      color: var(--ore-on-dark) !important;
+      box-shadow: inset 0 2px var(--ore-key-shadow), inset 0 -1px #ffffff30 !important;
+    }
+    &:is(:disabled,[aria-disabled="true"],[data-disabled],[aria-busy="true"]) {
+      border-color: #8c8d90 !important;
+      color: #48494a !important;
+      background-color: var(--ore-btn-disabled) !important;
+      box-shadow: inset 0 -3px #b1b2b5 !important;
+      opacity: 1 !important;
+    }
+  }
+
+  & :is(.oQo8DG_iconButton,.GgXflG_iconButton,.Vn-AbG_trigger,.VToOva_inspectButton,.zJF62G_inspectButton,
+    .Q0xf-q_inspectButton,.AJ45Na_inspectButton,.UWx8ra_actionButton,.unJLaW_iconBtn,.hL3a9q_iconButton,
+    .OAPs5W_action,.fhihvq_action,.OAvNVa_action,.nCb3_q_action,.ksE2Aa_iconButton,.JtEIHq_iconButton,
+    .WbUi7W_iconButton,.bLki0W_groupToggle,._794aKa_detailIconButton,.TbdBHq_inlineAction,
+    .EtRmWa_tool,.EtRmWa_addressGo,.Ph2Yyq_trigger,.dv8TfG_iconButton,.MK6wfW_zoomButton,.JiZ3gq_tool,.Jf22aW_toggle,
+    ._7PKJVa_tool,.ItxUUa_action,.fOd4YG_programAction,._2C_sAW_panelButton,
+    ._tabClose_6nhg2_417,._addTab_6nhg2_449,._close_o6lrb_87,[class*="_copyButton_"]) {
+    border-radius: var(--ore-radius) !important;
+    &:hover:not(:disabled,[aria-disabled="true"]) {
+      background-color: var(--ore-sidebar-hover) !important;
+      color: var(--ore-t1) !important;
+      box-shadow: inset 0 0 0 1px var(--ore-b3), inset 0 -2px var(--ore-b2) !important;
+    }
+    &:is([aria-expanded="true"],[aria-pressed="true"]) {
+      color: var(--ore-accent-ink) !important;
+      background-color: var(--ore-tint) !important;
+    }
+  }
+  & .hL3a9q_checkbox::before { border: 2px solid var(--ore-border); border-radius: 0; background: #8c8d90 }
+  & .hL3a9q_checkboxChecked::before { background: var(--ore-accent) }
+  & :is(.EdehPW_row,.Ff6oqG_row,.FlF4Za_row,.HveWuW_row,.TbdBHq_setting,.fdp-6G_heading) {
+    box-shadow: var(--ore-divider);
+  }
+  & :is(.Vn-AbG_actions,.Vn-AbG_nav,.Vn-AbG_options,.Vn-AbG_content) { min-width: 0 }
+  @media (max-width: 760px) {
+    & .Vn-AbG_nav { width: clamp(104px, 26vw, 168px) !important; padding-inline: 4px !important }
+    & .Vn-AbG_options { padding-inline: 10px !important }
+    & .Vn-AbG_header { padding-inline: 8px !important }
+    & .Vn-AbG_actions { overflow-x: auto }
+    & .Vn-AbG_actions button { flex: none }
+    & :is(.v-LRYa_row,.xiIGFG_row,._0Fxw2W_row,._6d-FvG_row,.tTeWhW_cubeRow) { flex-wrap: wrap }
+  }
+}
+
+/* 焦点在浅底用深色、暗底用亮色，列表内缩以免被滚动区裁切。 */
+html[data-ore-ui="on"] :is(button,[role="button"],[role="tab"],[role="switch"],summary,select,
+  input[type="checkbox"],input[type="radio"],[role="option"],[role="menuitem"]):focus-visible {
+  outline: 2px solid var(--ore-t1) !important;
+  outline-offset: 2px;
+}
+html[data-ore-ui="on"] :is([role="option"],[role="menuitem"],.Vn-AbG_actions button,.JiZ3gq_row,.AQtoKW_row):focus-visible {
+  outline-offset: -2px;
+}
+html[data-ore-ui="on"] :is(input,textarea,[role="textbox"])[aria-invalid="true"] {
+  border-color: var(--ore-error) !important;
+}
+html[data-ore-ui="on"][data-ore-shadows="off"] body {
+  --dsw-mask-blur: none;
+  --dsw-menu-backdrop-filter: none;
+}

@@ -10,8 +10,8 @@ const original = fs.readFileSync(cssPath, 'utf8')
 const cases = [
   {
     name: 'switch keeps 36x20 content box',
-    cut: 'padding: 0 !important;\n  background: #8c8d90 !important;\n  box-shadow: inset 0 2px 0 #ffffff, inset 0 -2px 0 #58585a !important;',
-    replace: 'background: #8c8d90 !important;\n  box-shadow: inset 0 2px 0 #ffffff, inset 0 -2px 0 #58585a !important;',
+    cut: 'padding: 0 !important;\n  background: var(--ore-btn) !important;\n  box-shadow: inset 2px 2px 0 #0006, inset -2px -2px 0 #ffffff1a !important;',
+    replace: 'background: var(--ore-btn) !important;',
     label: 'padding 归零',
   },
   {

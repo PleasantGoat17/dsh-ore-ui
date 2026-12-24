@@ -13,7 +13,7 @@
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/PleasantGoat17/dsh-ore-ui?style=flat-square&label=stars&color=3c8527&labelColor=48494a"></a>
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/commits/main"><img alt="last commit" src="https://img.shields.io/github/last-commit/PleasantGoat17/dsh-ore-ui?style=flat-square&label=last%20commit&color=3c8527&labelColor=48494a"></a>
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/issues"><img alt="issues" src="https://img.shields.io/github/issues/PleasantGoat17/dsh-ore-ui?style=flat-square&label=issues&color=3c8527&labelColor=48494a"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-1.2.0-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="version" src="https://img.shields.io/badge/version-1.3.0-3c8527?style=flat-square&labelColor=48494a">
 </p>
 
 <p align="center">
@@ -25,14 +25,16 @@
 
 <p align="center">
   <img alt="style" src="https://img.shields.io/badge/style-Ore%20UI-3c8527?style=flat-square&labelColor=48494a">
-  <img alt="screenshots" src="https://img.shields.io/badge/screenshots-6-3c8527?style=flat-square&labelColor=48494a">
-  <img alt="selfcheck" src="https://img.shields.io/badge/selfcheck-212%20checks-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="screenshots" src="https://img.shields.io/badge/screenshots-7-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="UI variants" src="https://img.shields.io/badge/UI-27%20variants-3c8527?style=flat-square&labelColor=48494a">
   <img alt="category" src="https://img.shields.io/badge/category-ui-3c8527?style=flat-square&labelColor=48494a">
 </p>
 
 ![Ore UI 亮色预览](docs/preview-hero.png)
 
-把 DeepSeek Harness（DSH NEXT）的界面换成 Minecraft 基岩版 Ore UI 风格：中性灰阶面板、双层硬描边、像素小圆角、绿色强调。参考 `Ore_UI-ify_v1.1` 资源包与 [katorlys/OreUI](https://katorly.dev/OreUI/zh-CN/docs/) 的官方 token 表，通过 DSH 设计 token 落地，不改动应用本体。
+为 DeepSeek Harness（DSH NEXT）提供 Ore UI 主题。设计参考 `Ore_UI-ify_v1.1` 资源包与 [Katorly 的 OreUI 组件库](https://katorly.dev/OreUI/zh-CN/docs/overview/)。插件使用 DSH 的主题变量和界面插槽，无需修改应用本体。
+
+在本地打开[交互预览](docs/preview.html)，可切换亮暗主题、强调色和样式强度，体验模型菜单、文件变更、命令审批和任务开关。预览使用模拟数据，输入的消息和命令只在当前页面展示。
 
 **English:** Restyles DeepSeek Harness after Minecraft Bedrock's Ore UI — neutral grey panels, double hard outlines, pixel corners and a green accent — applied through DSH design tokens without patching the application itself.
 
@@ -57,32 +59,23 @@
 
 ## 视觉映射
 
-| Ore UI 特征 | 官方 token / 纹理 | 插件落地 |
-| --- | --- | --- |
-| 中性灰阶 | gray-10 `#f4f6f9` ~ gray-100 `#1e1e1f` | `--ore-*` 色板覆盖 `--dsw-alias-*` |
-| 按钮底 | gray-70 `#48494a` / hover `#58585a` / disabled `#d0d1d4` | `--dsw-alias-button-*` |
-| 五层斜面 | border / highlight / shadow / face / foreground | 2px 外框 + `inset 0 2px 0` 高光 + `inset 0 -4px 0` 底部阴影 |
-| 深色表面文字 | `--ore-color-foreground: #ffffff` | `--ore-on-dark` 统一白字 |
-| 绿色强调 | green-50 `#3c8527` / hover green-40 / shadow green-70 `#1d4d13` | 主按钮、焦点环、选中条、品牌角标 |
-| 蓝 / 橙 | blue-20 `#2e6be5` / orange-20 `#d3791f` | `blue` / `amber` 方案 |
-| 深色浮层 | neutral-surface-deep `#1e1e1f` / raised `#313233` | 代码块、tooltip、toast |
-| 直角无渐变 | `--ore-size-unit: 2px` | `--dsw-radius-*` 统一 2px（可配 0-8），柔和阴影换硬描边 |
-| 方块滚动条 | `scroller_background` | 深色轨道 + gray-30 `#d0d1d4` 浅灰方块 thumb、10px 直角硬描边 |
-| 分段选择器 | 创建新世界 游戏模式 / 难度 | 选中纯绿填充白字、未选中浅灰深字、2px 黑硬边紧贴、无斜面 |
-| 组件状态矩阵 | 官方 checkbox / slider / select 规范图 | checkbox 五态；slider 10 格分段轨道、白色方块手柄、Focused 手柄白框、Disabled 全灰 |
-| 开关 | 官方 Switch 36×20 | 方角轨道 + 白色方块 thumb，位移 16px，thumb 绝对定位不溢出 |
-| 二级页面 | 设置弹窗 / 插件页 / 插件市场 / 模型页 | 硬描边面板、绿左条导航、分段页签、方角卡片与状态标签 |
-| 丝滑动效 | 按钮按下与弹层出现 | hover 抬升、按下回弹、列表横移、卡片抬起、弹层 pop-in、开关弹性缓动；位移动画只走 transform / opacity，颜色补间仅限小型控件，60fps 不卡顿；`motion:false` 或系统减少动效时全部关闭 |
+参照 OreUI 的[灰阶与强调色](https://katorly.dev/OreUI/zh-CN/docs/colors/)、[按钮](https://katorly.dev/OreUI/zh-CN/docs/buttons/button/)、[图标按钮](https://katorly.dev/OreUI/zh-CN/docs/buttons/icon-button/)和[滑块](https://katorly.dev/OreUI/zh-CN/docs/controls/slider/)调整各个状态。文字、实色按钮和浅色选区各有自己的配色，亮暗模式下分别检查对比度。
 
-色值全部取自 `oreui-web` 的 `dist/styles.css`：gray / green / blue / red / orange 系列与 `--ore-color-*` 语义 token；按钮参照其 `ore-button` 的 background / highlight / shadow / border / face-offset 五层结构，用 box-shadow 等价还原。
+| 界面 | 样式与反馈 |
+| --- | --- |
+| 工作区与侧栏 | 灰阶面板、选中标记、搜索展开、会话行悬停与键盘焦点 |
+| 对话与输入 | 用户气泡、代码块、附件、发送按钮、模型与权限菜单、上传进度 |
+| 工具与审批 | 区分允许、拒绝和禁用状态，展开工具详情和问题选项时提供反馈 |
+| 轨迹与文件 | 文件树、变更统计、增删行底色、轨迹页签、详情和右侧栏 |
+| 文档与终端 | PDF 页边和缩放工具、表格公式警告、文档属性、终端焦点和错误状态 |
+| 设置与扩展 | 统一设置导航、账号、模型预设、智能体、自动化任务、插件清单与市场 |
+| 浮层与表单 | 分段选择、开关、复选框、单选框、滑块、弹窗、提示和通知 |
 
-样式分三层：覆盖 `--dsw-alias-*` 设计 token 换色，用 `data-slot` / ARIA 选择器处理插槽，再按真实组件类名补硬描边与斜面。真实界面有两套类名：web frontend 的 CSS Modules（`_bubble_哈希_行号`）与 native-ui 的 Tailwind 语义类（`.bg-card` / `.border-input`）——语义工具类只做去装饰，不画描边与斜面，因为这类类名常挂在透明布局容器上，描边会凭空长出多余的边。底部输入区另有内联 CSS Modules，按 `[data-composer-card]` 与 `button[aria-haspopup]` 定位，直接补方角与五层斜面。侧栏按 `GgXflG_*`（骨架 / 新会话 / 导航行 / 品牌行）、`_9dHiBa_*`（工作区头部 / 搜索 / 列表）、`Xp9Tqq_*`（项目行 / 会话行 / 时间）三组真实类名定位——`data-slot="sidebar"` 是插槽注册名，不是 DOM 属性。
+默认绿色按钮用 `#3c8527`，悬停时变为 `#52a535` 并切换为深色文字，按下时使用 `#2a641c`。蓝色和琥珀色也分别设置常态、悬停和按下配色。开关采用 36 × 20 像素轨道，滑块有分段刻度和方形手柄。
 
-二级页面（设置弹窗、插件页、插件市场、模型页、插件清单）的类名是第三种格式：`前缀_名称`，例如 `Vn-AbG_panel`、`ksE2Aa_card`、`rUtOgW_marketButton`、`WbUi7W_input`、`bLki0W_card`。它们由各子包自己在运行时注入 `<style data-plugin-css>`，因此必须按真实前缀逐类命中，不能用 `[class*="_card_"]` 这类通配去猜——通配只匹配 web frontend 的 `_名称_哈希` 形态，对 `前缀_名称` 完全失效。
+[主题变量](lib/theme.js)覆盖 DSH 的 `--dsw-alias-*` 与 `--dsw-specific-*`。[基础样式](lib/ore-ui.css)处理通用控件和工作区，[组件样式](lib/surfaces.css)按插槽、ARIA 角色和 DSH 的实际类名添加细节。DSH 更新后，类名变化的组件可能只继承基础配色。第三方插件独立渲染的页面也可能保留原样。
 
-加硬描边的规则一律配 `box-sizing: border-box`：组件原始尺寸多为固定宽高（如插件图标容器 40×40、开关轨道 36×20），只加边框不改盒模型会让外尺寸涨 4px，把内部图标与分段指示器挤偏。
-
-原生控件另按官方状态矩阵落地：`input[type="checkbox"]` / `radio` 的 Normal / Hovered / Focused / Pressed / Disabled 五态，`select` 固定浅灰面深字，`range` 10 格分段轨道、绿色已填充配浅灰未填充、白色方块手柄、Focused 手柄白框、Disabled 全灰，滚动条伪元素统一深轨浅块。滑块填充长度由 `--ore-range` 变量驱动，不依赖浏览器原生 accent 绘制。面板与设置页的分段控件按「创建新世界」规范改为纯绿选中态。
+[动效](lib/motion.css)以位移、缩放和透明度为主，按压、切换、弹层入场的时长分别为 90、160 和 220 毫秒。展开右侧栏时先确定最终列宽，再让内容滑入，减少长对话和表格反复换行。拖动分隔条时跟随鼠标，通知沿用 DSH 的停留和关闭逻辑。
 
 ## 安装
 
@@ -167,11 +160,12 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 | `enabled` | `true` | 总开关，关闭后所有 Ore 规则失效 |
 | `theme` | `auto` | `auto` 跟随 DSH 明暗，`dark`/`light` 强制；强制时同步 DSH 的 `body[data-ds-dark-theme]`，避免交付物卡片等按静态色渲染的组件取错底色 |
 | `accent` | `green` | `green` / `blue` / `amber` |
-| `intensity` | `standard` | `subtle` 只换配色，`standard` 给主容器与真实组件加描边，`full` 再加按钮斜面与像素网格 |
+| `intensity` | `standard` | `subtle` 以配色、字体和基础控件为主，`standard` 增加面板、卡片和操作按钮的描边，`full` 进一步强化侧栏和按钮 |
 | `radius` | `2` | 圆角像素，0 为纯直角 |
 | `borders` | `true` | 双层硬描边 |
 | `flatShadows` | `true` | 用描边替代柔和阴影 |
-| `compact` / `brandMark` / `motion` | `false` / `true` / `true` | 紧凑、像素鲸鱼与字标（关闭后恢复原标志）、悬停/按压/弹层 60fps 过渡动画 |
+| `compact` / `brandMark` | `false` / `true` | 紧凑布局、像素鲸鱼与字标（关闭后恢复原标志） |
+| `motion` | `true` | 悬停、按压、切换、展开和弹层动效。遵循系统的减少动态效果设置 |
 | `quickPanel` | `true` | 右下角快捷面板 |
 
 ## 工作原理
@@ -186,17 +180,22 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 
 ## 验证
 
+使用 Node.js 22.19 或更高版本。在仓库根目录运行 `npm test` 检查样式、对比度、配置、注入和资源文件。修改主题或示例后，运行 `npm run preview` 更新 [docs/preview.html](docs/preview.html)。
+
+浏览器回归测试使用本机浏览器，Windows 默认使用 Edge，其他平台默认使用 Chrome。可用环境变量 `ORE_BROWSER` 指定 Playwright 的浏览器通道，例如 `msedge` 或 `chrome`。
+
 ```bash
-node scripts/selfcheck.mjs
-node --check index.js
-node --check lib/theme.js
-node --check lib/client.js
-node -e "import('./lib/theme.js').then(m=>console.log(m.buildCss({}).length, m.transformIndex('<html lang=\"en\"><head></head><body></body></html>',{}).includes('data-ore-ui')))"
+npm install --ignore-scripts --legacy-peer-deps --no-package-lock
+npm run test:ui
+node scripts/check-ui.mjs --screenshots
+node scripts/bench-motion.mjs
 ```
 
-安装后可在浏览器打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查宿主半部是否激活。`docs/preview.html` 是 27 种配置组合的交互预览，内含 `#componentcheck` 组件状态矩阵与滑块五态验证区、`#subpagecheck` 二级页面验证区、`#headerviewcheck` 会话页签与滚动按钮验证区、`#panelcheck` 分段选择器验证区。
+- `test:ui` 检查 27 种主题组合、键盘操作、弹层、开关、窄窗口和减少动效模式。通过模拟宿主插槽和配置接口验证两份表单同步、连续修改、保存失败恢复和卸载清理。
+- `--screenshots` 额外更新 7 张预览图。可重复传入 `--host-css=路径`，在客户端回归测试中加载本机 DSH 样式。
+- 动效测试在包含 120 轮对话和 360 行表格的页面上滚动、开合侧栏并切换菜单。传入 `--baseline=旧版主题.css` 可交替测量新旧样式，`--host-css=路径` 可选。输出包括每秒动画回调次数、帧间隔的第 95 百分位和布局耗时。该测试衡量浏览器在模拟负载下的表现，实际显示帧率还受设备、桌面客户端和会话内容影响。
 
-仓库保留 7 张预览截图，`docs/preview-icons.png` 展示像素图标、`docs/preview-hero.png` 首屏、`docs/preview-light.png` / `docs/preview-dark.png` 亮暗全页、`docs/preview-componentcheck.png` / `docs/preview-componentcheck-dark.png` 组件规范亮暗定点、`docs/preview-subpage.png` 二级页面定点。所有侧栏、标题与气泡文案均为中性占位（`demo-workspace`、示例项目 A/B），不含任何真实项目或会话信息。
+安装后可在本机打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查插件版本和配置服务。
 
 ## 回滚
 

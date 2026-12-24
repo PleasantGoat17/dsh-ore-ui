@@ -11,7 +11,7 @@ export const inject = ['webServer', 'configEditor']
 
 const ROUTE_CONFIG = '/api/dsh-ore-ui/config'
 const ROUTE_PING = '/api/dsh-ore-ui/ping'
-const PLUGIN_VERSION = '1.2.0'
+const PLUGIN_VERSION = '1.3.0'
 
 const ASSET_DIR = join(dirname(fileURLToPath(import.meta.url)), 'assets')
 // 只暴露白名单文件，路径完全由插件决定，不接受请求方可变路径
@@ -44,7 +44,7 @@ export const Config = Schema.object({
   flatShadows: live(Schema.boolean().default(true).description('用描边替代柔和阴影')),
   compact: live(Schema.boolean().default(false).description('紧凑间距')),
   brandMark: live(Schema.boolean().default(true).description('品牌像素角标')),
-  motion: live(Schema.boolean().default(true).description('悬停过渡')),
+  motion: live(Schema.boolean().default(true).description('悬停、按压、切换和弹层动效，遵循系统减少动态效果设置')),
   quickPanel: live(Schema.boolean().default(true).description('右下角快捷面板')),
 })
 

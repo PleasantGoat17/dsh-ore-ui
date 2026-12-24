@@ -1,6 +1,6 @@
 {
   "name": "dsh-ore-ui",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Ore UI 风格的 DeepSeek Harness 界面增强，配色、硬描边、像素圆角与快捷主题面板",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -45,7 +45,13 @@
     "node": ">=22.19.0",
     "dsh": ">=0.1.7-rc.1"
   },
+  "scripts": {
+    "test": "node scripts/selfcheck.mjs",
+    "preview": "node scripts/gen-preview.mjs",
+    "test:ui": "node scripts/check-ui.mjs"
+  },
   "devDependencies": {
+    "playwright-core": "1.56.1",
     "pngjs": "7.0.0"
   },
   "peerDependencies": {
