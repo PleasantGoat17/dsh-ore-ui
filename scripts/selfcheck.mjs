@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { icons, columns, rows, position } from '../lib/icons.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const theme = await import(pathToFileURL(join(root, 'lib', 'theme.js')).href)
@@ -19,6 +20,24 @@ for (const file of ['package.json', 'cordis.patch.yml', 'index.js', 'lib/theme.j
 }
 
 const css = theme.buildCss(theme.DEFAULTS)
+const names = Object.keys(icons)
+const selectors = Object.values(icons).flat()
+const routes = readFileSync(join(root, 'index.js'), 'utf8')
+for (const [file, width, height] of [
+  ['icons', columns * 16, rows * 16], ['brand', 24, 18], ['wordmark', 156, 24], ['favicon', 32, 32],
+]) {
+  const png = readFileSync(join(root, 'assets', 'tex', file + '.png'))
+  check(file + ' PNG dimensions and route', png.readUInt32BE(16) === width &&
+    png.readUInt32BE(20) === height && routes.includes("['/tex/" + file + ".png'"))
+}
+check('distinct SVG selectors and sprite cells', new Set(selectors).size === selectors.length &&
+  new Set(names.map((_, index) => position(index))).size === names.length)
+check('all pixel icons wired to theme', css.includes('tex/icons.png') &&
+  selectors.every(selector => css.includes('svg' + selector)))
+check('active states have distinct icons', ['like', 'liked', 'dislike', 'disliked', 'pin', 'pinned',
+  'eye', 'eyeOff', 'shieldOk', 'shieldWarn', 'shieldWrite', 'shieldAuto'].every(name => names.includes(name)))
+check('brand toggle covers whale and wordmark', theme.htmlAttributes({ brandMark: false })['data-ore-brand'] === 'off' &&
+  css.includes('0 0 23.16 17.04') && css.includes('26 0 156 24') && css.includes('tex/wordmark.png'))
 check('css non-empty', css.length > 10000, css.length)
 
 /* 预览页会直接截图发到公开仓库 文案必须是中性占位 不能出现真实项目/会话/路径 */
@@ -298,6 +317,7 @@ check('preview has four-way segmented control', previewGen.includes('data-on="on
 
 /* 仓库里只允许存在当前预览页能产出的截图 旧迭代残留图会带着过期文案一起进公开仓库 */
 const SHOT_MANIFEST = [
+  'preview-icons.png',
   'preview-hero.png',
   'preview-light.png',
   'preview-dark.png',

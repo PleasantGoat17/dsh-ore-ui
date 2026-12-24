@@ -20,13 +20,58 @@ html[data-ore-ui="on"] ::-webkit-scrollbar-corner { background: transparent !imp
 
 html[data-ore-ui="on"] [data-slot="sidebar"] { background: var(--ore-sidebar); box-shadow: inset -2px 0 0 var(--ore-border) }
 html[data-ore-ui="on"][data-ore-brand="on"] [data-slot="sidebar.brand.name"] { font-weight: 700; letter-spacing: .12em }
-html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"]) { position: relative }
-html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"]) [data-slot] svg { display: none !important }
-/* 品牌位换 vanilla 工作台图标；关闭 brandMark 后恢复 DSH 原生鱼标 */
-html[data-ore-ui="on"][data-ore-brand="on"] :is([class*="_brandMark"],[class*="_railMark"])::after {
-  content: ""; display: block; width: 24px; height: 24px; flex: none;
-  background: url("/api/dsh-ore-ui/assets/tex/brand.png") center / contain no-repeat;
-  image-rendering: pixelated;
+/* 侧栏、收起栏、新会话及组合字标共用一条像素鲸。保留宿主原尺寸与悬停动效。 */
+html[data-ore-ui="on"][data-ore-brand="on"] {
+  --ore-whale: url("/api/dsh-ore-ui/assets/tex/brand.png?v=2");
+  --ore-wordmark: url("/api/dsh-ore-ui/assets/tex/wordmark.png");
+  svg[viewBox="0 0 23.16 17.04"],
+  svg[viewBox="26 0 156 24"],
+  svg[viewBox="0 0 182 24"]:has(#dsh-wordmark-whale-clip) {
+    image-rendering: pixelated;
+    & > * { opacity: 0 !important }
+  }
+  svg[viewBox="0 0 23.16 17.04"] { background: var(--ore-whale) center / contain no-repeat }
+  svg[viewBox="26 0 156 24"] { background: var(--ore-wordmark) center / contain no-repeat }
+  svg[viewBox="0 0 182 24"]:has(#dsh-wordmark-whale-clip) {
+    background: var(--ore-whale) left center / 13.19% auto no-repeat,
+                var(--ore-wordmark) right center / 85.71% auto no-repeat;
+  }
+  [class*="_runningIcon"]:has(> [class*="_runningWhaleStill"]) {
+    background: var(--ore-whale) center / contain no-repeat;
+    image-rendering: pixelated;
+    & > [class*="_runningWhale"] { display: none !important }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ore-ui="on"][data-ore-motion="on"]
+  svg[viewBox="0 0 24 24"][data-state="ongoing"]:has(> g > circle[cx="12"][cy="12"][r="9.5"]) {
+    animation: ore-spin 1s linear infinite;
+  }
+  html[data-ore-ui="on"][data-ore-brand="on"][data-ore-motion="on"]
+  [class*="_runningIcon"]:has(> [class*="_runningWhaleStill"]) {
+    animation: ore-swim 1.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes ore-spin { to { rotate: 1turn } }
+html[data-ore-ui="on"] ._7BRq-W_spinner::before {
+  width: 100%; height: 100%; inset: 0;
+}
+@keyframes ore-swim { from { translate: 0 1px } to { translate: 0 -1px } }
+
+/* 文件类型保留语言标志和扩展名标识，像素化轮廓。 */
+html[data-ore-ui="on"] svg[viewBox="0 0 28 28"]:has(> path[d^="M8.48924 28H19.5108"]) {
+  shape-rendering: crispEdges;
+  & > path:first-child {
+    d: path("M3 1H19V3H21V5H23V7H25V27H3Z");
+    stroke: #22202b; stroke-width: 1.5;
+  }
+  & > path:nth-child(2) { d: path("M17 1H19V3H21V5H23V7H25V9H17Z") }
+}
+html[data-ore-ui="on"] svg[viewBox="0 0 20 20"]:has(rect[x="1"][y="1"][width="18"][height="18"][rx="4"]) {
+  shape-rendering: crispEdges;
+  & rect[x="1"][y="1"][width="18"][height="18"] {
+    rx: 0; stroke: #22202b; stroke-width: 1;
+  }
 }
 
 html[data-ore-ui="on"] [data-slot="conversation.session.header"] { letter-spacing: .04em }

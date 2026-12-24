@@ -13,7 +13,7 @@
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/PleasantGoat17/dsh-ore-ui?style=flat-square&label=stars&color=3c8527&labelColor=48494a"></a>
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/commits/main"><img alt="last commit" src="https://img.shields.io/github/last-commit/PleasantGoat17/dsh-ore-ui?style=flat-square&label=last%20commit&color=3c8527&labelColor=48494a"></a>
   <a href="https://github.com/PleasantGoat17/dsh-ore-ui/issues"><img alt="issues" src="https://img.shields.io/github/issues/PleasantGoat17/dsh-ore-ui?style=flat-square&label=issues&color=3c8527&labelColor=48494a"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-1.1.0-3c8527?style=flat-square&labelColor=48494a">
+  <img alt="version" src="https://img.shields.io/badge/version-1.2.0-3c8527?style=flat-square&labelColor=48494a">
 </p>
 
 <p align="center">
@@ -135,13 +135,21 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 - 其余字符（中文、标点、符号等）由 **Unifont**（`assets/fonts/unifont.otf`）兜底。CSS 的逐字符回落顺序即 `Mojangles → Unifont → 系统字体`。
 - 字体在 `<html>` 上覆盖 DSH 的 `--dsh-font-family-*` 默认值；若你在 DSH 原生设置里自定义过字体，仍以你的自定义为准。
 
-界面里的品牌位、快捷面板按钮、关闭按钮、复选框与下拉箭头改用 Minecraft 基岩版 vanilla 资源包贴图，取自 `textures/ui/`，拷入 `assets/tex/` 后由插件静态路由提供；关掉「品牌角标」会恢复 DSH 原生的鱼形 logo。
+侧栏、新会话页、聊天运行状态和浏览器标签页使用蓝色像素鲸鱼，品牌字标保留 DeepSeek HARNESS。关闭「品牌角标」可恢复原标志，功能图标仍按像素风格显示。关闭「启用」可恢复 DSH 原生界面。
+
+![像素鲸鱼、字标与功能图标](docs/preview-icons.png)
+
+105 枚图标覆盖会话、工作区、工具、权限、设置和插件等界面。齿轮、放大镜、书等取自本机基岩版 vanilla 的 `textures/ui` 和 `textures/items`，其余图形按 16 × 16 网格补绘。图标打包在 `assets/tex/icons.png`，使用时无需安装游戏。
+
+插件通过 `lib/icons.js` 匹配 DSH 内置 SVG。文件类型保留原标识，第三方插件自带图片、用户头像、聊天内容和动态用量图不会被整批替换。DSH 升级后，图形路径有变化的图标会显示原样。
+
+重新生成图集时先安装开发依赖 `pngjs`，再运行 `node scripts/gen-icons.mjs "<vanilla/textures 目录>"` 和 `node scripts/gen-preview.mjs`。
 
 ## 配置
 
 两个入口，同一份配置，改动自动保存并即时生效：
 
-1. 右下角像素工作台图标按钮：全部字段，点开即改。
+1. 右下角像素齿轮按钮：全部字段，点开即改。
 2. DSH「设置 → 插件 → Ore UI 界面增强」详情页里的配置卡片：同样字段，通过 `plugins.bundle.config` 插槽注册。
 
 关掉「快捷面板」只隐藏右下角的图标按钮，**不会**让设置页消失。在插件详情页把「快捷面板」重新勾上即可恢复；若一时找不到入口，直接改 profile 的 `cordis.patch.yml` 也能救回来：
@@ -163,7 +171,7 @@ node scripts/install.mjs <profile 目录>  # 或显式指定其它 profile
 | `radius` | `2` | 圆角像素，0 为纯直角 |
 | `borders` | `true` | 双层硬描边 |
 | `flatShadows` | `true` | 用描边替代柔和阴影 |
-| `compact` / `brandMark` / `motion` | `false` / `true` / `true` | 紧凑、品牌位工作台图标（关闭后恢复 DSH 原生鱼标）、悬停/按压/弹层 60fps 过渡动画 |
+| `compact` / `brandMark` / `motion` | `false` / `true` / `true` | 紧凑、像素鲸鱼与字标（关闭后恢复原标志）、悬停/按压/弹层 60fps 过渡动画 |
 | `quickPanel` | `true` | 右下角快捷面板 |
 
 ## 工作原理
@@ -188,7 +196,7 @@ node -e "import('./lib/theme.js').then(m=>console.log(m.buildCss({}).length, m.t
 
 安装后可在浏览器打开 `http://127.0.0.1:<port>/api/dsh-ore-ui/ping` 检查宿主半部是否激活。`docs/preview.html` 是 27 种配置组合的交互预览，内含 `#componentcheck` 组件状态矩阵与滑块五态验证区、`#subpagecheck` 二级页面验证区、`#headerviewcheck` 会话页签与滚动按钮验证区、`#panelcheck` 分段选择器验证区。
 
-仓库只保留 6 张由当前预览页产出的截图：`docs/preview-hero.png` 首屏、`docs/preview-light.png` / `docs/preview-dark.png` 亮暗全页、`docs/preview-componentcheck.png` / `docs/preview-componentcheck-dark.png` 组件规范亮暗定点、`docs/preview-subpage.png` 二级页面定点。所有侧栏、标题与气泡文案均为中性占位（`demo-workspace`、示例项目 A/B），不含任何真实项目或会话信息。
+仓库保留 7 张预览截图，`docs/preview-icons.png` 展示像素图标、`docs/preview-hero.png` 首屏、`docs/preview-light.png` / `docs/preview-dark.png` 亮暗全页、`docs/preview-componentcheck.png` / `docs/preview-componentcheck-dark.png` 组件规范亮暗定点、`docs/preview-subpage.png` 二级页面定点。所有侧栏、标题与气泡文案均为中性占位（`demo-workspace`、示例项目 A/B），不含任何真实项目或会话信息。
 
 ## 回滚
 

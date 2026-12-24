@@ -11,7 +11,7 @@ export const inject = ['webServer', 'configEditor']
 
 const ROUTE_CONFIG = '/api/dsh-ore-ui/config'
 const ROUTE_PING = '/api/dsh-ore-ui/ping'
-const PLUGIN_VERSION = '1.1.0'
+const PLUGIN_VERSION = '1.2.0'
 
 const ASSET_DIR = join(dirname(fileURLToPath(import.meta.url)), 'assets')
 // 只暴露白名单文件，路径完全由插件决定，不接受请求方可变路径
@@ -19,6 +19,9 @@ const ASSET_FILES = new Map([
   ['/fonts/mojangles.otf', ['fonts/mojangles.otf', 'font/otf']],
   ['/fonts/unifont.otf', ['fonts/unifont.otf', 'font/otf']],
   ['/tex/brand.png', ['tex/brand.png', 'image/png']],
+  ['/tex/wordmark.png', ['tex/wordmark.png', 'image/png']],
+  ['/tex/icons.png', ['tex/icons.png', 'image/png']],
+  ['/tex/favicon.png', ['tex/favicon.png', 'image/png']],
   ['/tex/ball.png', ['tex/ball.png', 'image/png']],
   ['/tex/close.png', ['tex/close.png', 'image/png']],
   ['/tex/check.png', ['tex/check.png', 'image/png']],

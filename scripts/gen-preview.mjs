@@ -1,6 +1,7 @@
 import { writeFileSync, readFileSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { icons, columns, rows, position } from '../lib/icons.js'
 import { buildCss } from '../lib/theme.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -24,6 +25,15 @@ const BALL_CSS = clientArr('BALL_CSS')
 const FORM_RULES = clientArr('FORM_RULES')
 const PANEL_CSS = BALL_CSS + FORM_RULES.split('{S}').join('#dsh-ore-ui-panel')
 
+// 预览沿用运行时图集坐标。
+function glyph(name, size = 16) {
+  const index = Object.keys(icons).indexOf(name)
+  if (index < 0) throw Error('Unknown icon ' + name)
+  return '<i class="pixel" title="' + name + '" aria-hidden="true" style="width:' + size +
+    'px;height:' + size + 'px;background-position:' + position(index) + '"></i>'
+}
+const identity = '<svg width="24" height="18" viewBox="0 0 23.16 17.04" aria-hidden="true"></svg>' +
+  '<svg width="156" height="24" viewBox="26 0 156 24" aria-label="DeepSeek Harness"><text x="26" y="17" fill="currentColor">DeepSeek Harness</text></svg>'
 const html = `<!doctype html>
 <html lang="zh" data-ore-ui="on" data-ore-theme="auto" data-ore-accent="green" data-ore-intensity="standard" data-ore-borders="on" data-ore-shadows="off" data-ore-compact="off" data-ore-brand="on" data-ore-motion="on">
 <head>
@@ -38,7 +48,17 @@ body{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);fo
 .app{display:flex;height:100vh;padding-top:38px}
 .sidebar{width:236px;flex:none;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border-right:1px solid var(--dsw-alias-border-l2);padding:14px 10px}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;font-weight:600;letter-spacing:.02em}
-.brand-mark{width:22px;height:22px;border-radius:6px;background:var(--dsw-alias-brand-primary)}
+.pixel{display:none;vertical-align:middle;flex:none;image-rendering:pixelated;background-image:url("../assets/tex/icons.png");background-size:${columns * 100}% ${rows * 100}%;background-repeat:no-repeat}
+html[data-ore-ui="on"] .pixel{display:inline-block}
+.acts span,.composer-bar .chip,.composer-bar .send{display:inline-flex;align-items:center;gap:6px}
+#iconcheck{margin:20px auto;padding:20px 22px 22px;background:#313233;border:3px solid #1e1e1f;box-shadow:inset 0 3px #58585a,inset 0 -4px #242426;color:white}
+#iconcheck header{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+#iconcheck header b{margin-left:auto;letter-spacing:1px;font-size:14px;color:#d0d1d4}
+#iconcheck .shelf{display:grid;grid-template-columns:repeat(15,1fr);gap:3px}
+#iconcheck .shelf span{display:grid;place-items:center;background:#58585a;aspect-ratio:1;box-shadow:inset 2px 2px #77787b,inset -2px -2px #393a3c}
+#iconcheck .shelf span:hover{background:#3c8527}
+html[data-ore-ui="off"] #iconcheck{display:none}
+@media(max-width:1250px){#iconcheck .shelf{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}}
 .side-label{padding:8px 8px 4px;font-size:11px;color:var(--dsw-alias-label-tertiary);letter-spacing:.08em}
 .side-item{display:flex;align-items:center;gap:8px;padding:7px 9px;margin:2px 0;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-secondary);cursor:default}
 .side-item:hover{background:var(--dsw-alias-interactive-bg-hover,#0000000a)}
@@ -229,19 +249,19 @@ ${PANEL_CSS}
 </div>
 <div class="app">
   <aside class="sidebar" data-slot="sidebar">
-    <div class="brand"><span class="brand-mark" data-slot="sidebar.brand.mark"></span><span data-slot="sidebar.brand.name">DeepSeek Harness</span></div>
+    <div class="brand">${identity}</div>
     <div class="side-label" data-slot="sidebar.workspaces">工作区</div>
-    <div class="side-item active" data-slot="sidebar.workspaces"><span class="side-dot"></span>demo-workspace</div>
-    <div class="side-item"><span class="side-dot"></span>示例项目 A</div>
-    <div class="side-item"><span class="side-dot"></span>示例项目 B</div>
+    <div class="side-item active" data-slot="sidebar.workspaces">${glyph('open')}demo-workspace</div>
+    <div class="side-item">${glyph('folder')}示例项目 A</div>
+    <div class="side-item">${glyph('folder')}示例项目 B</div>
     <div class="side-label">会话</div>
-    <div class="side-item">界面样式调整</div>
-    <div class="side-item active">Ore UI 风格讨论</div>
-    <div class="side-item">组件状态梳理</div>
-    <div class="side-footer" data-slot="sidebar.footer.action"><div class="side-item">设置</div><div class="side-item">插件</div></div>
+    <div class="side-item">${glyph('chat')}界面样式调整</div>
+    <div class="side-item active">${glyph('chat')}Ore UI 风格讨论</div>
+    <div class="side-item">${glyph('chat')}组件状态梳理</div>
+    <div class="side-footer" data-slot="sidebar.footer.action"><div class="side-item">${glyph('settings')}设置</div><div class="side-item">${glyph('plugin')}插件</div></div>
   </aside>
   <main class="main">
-    <div class="header" data-slot="conversation.session.header"><b>Ore UI 界面增强</b><div class="acts"><span>模型</span><span>分享</span><span>更多</span></div></div>
+    <div class="header" data-slot="conversation.session.header"><b>Ore UI 界面增强</b><div class="acts"><span>${glyph('agent')}模型</span><span>${glyph('share')}分享</span><span>${glyph('more')}更多</span></div></div>
     <div class="chat">
       <div class="msg user" data-slot="conversation.chat.node"><div class="bubble" data-slot="conversation.chat.user.content"><p>参考这个 Java 版 UI 美化包，把 Harness 的界面也换成这种形式。</p></div></div>
       <div class="msg assistant" data-slot="conversation.chat.node"><div class="bubble" data-slot="markdown"><p>已提炼 Ore UI 的设计语言：中性灰阶、双层硬描边、像素小圆角、绿色强调。</p>
@@ -346,19 +366,19 @@ ${PANEL_CSS}
       <div class="sc" id="sidebarcheck">
         <h4>侧栏验证 新会话白字可读 导航绿条 行像素圆角</h4>
         <div class="sc-side GgXflG_root">
-          <div class="sc-brand"><span class="sc-brandmark GgXflG_brandMark"></span><span class="GgXflG_brandName">deepseek</span><span class="sc-badge">HARNESS</span></div>
-          <button type="button" class="GgXflG_newSession">⊕ <span>新会话</span></button>
+          <div class="sc-brand">${identity}</div>
+          <button type="button" class="GgXflG_newSession">${glyph('newChat')} <span>新会话</span></button>
           <div>
-            <button type="button" class="GgXflG_panelRow GgXflG_panelActive" aria-current="page">✧ 插件</button>
-            <button type="button" class="GgXflG_panelRow">◷ 自动化任务</button>
-            <button type="button" class="GgXflG_panelRow">▦ 更多</button>
+            <button type="button" class="GgXflG_panelRow GgXflG_panelActive" aria-current="page">${glyph('plugin')} 插件</button>
+            <button type="button" class="GgXflG_panelRow">${glyph('clock')} 自动化任务</button>
+            <button type="button" class="GgXflG_panelRow">${glyph('apps')} 更多</button>
           </div>
           <div class="sc-label">工作区</div>
-          <div class="Xp9Tqq_projectRow" role="treeitem">📁 示例项目 B</div>
+          <div class="Xp9Tqq_projectRow" role="treeitem">${glyph('folder')} 示例项目 B</div>
           <div class="Xp9Tqq_sessionRow Xp9Tqq_selected" role="treeitem" aria-selected="true">界面样式调整的会话...</div>
           <div class="Xp9Tqq_sessionRow" role="treeitem">组件状态梳理会话</div>
-          <div class="Xp9Tqq_projectRow" role="treeitem">📁 示例项目 A</div>
-          <div class="sc-foot GgXflG_footArea"><button type="button" class="GgXflG_panelRow">··· 更多</button></div>
+          <div class="Xp9Tqq_projectRow" role="treeitem">${glyph('folder')} 示例项目 A</div>
+          <div class="sc-foot GgXflG_footArea"><button type="button" class="GgXflG_panelRow">${glyph('more')} 更多</button></div>
         </div>
         <div class="sc-note">「新会话」应是深灰底白字清晰可读；「插件」选中项灰底加绿左条；分组与会话行 2px 圆角；底部分区有硬分隔线</div>
       </div>
@@ -370,6 +390,10 @@ ${PANEL_CSS}
         </div>
         <div class="lc-note">这两块用真实 dockkit 布局类名承载，插件不应给它们加斜面、描边或圆角；一旦命中就会在顶上出现一条贯穿的灰线</div>
       </div>
+      <section id="iconcheck">
+        <header>${identity}<b>ORE UI　/　${Object.keys(icons).length} 枚像素图标</b></header>
+        <div class="shelf">${Object.keys(icons).map(name => '<span>' + glyph(name, 32) + '</span>').join('')}</div>
+      </section>
       <div class="bc" id="brandcheck">
         <h4>HARNESS 徽标与滚动条验证 暗色下徽标白字清晰 滚动条方块灰阶</h4>
         <div class="bc-row">
@@ -385,7 +409,7 @@ ${PANEL_CSS}
           </div>
           <div class="bc-box"><i></i>可滚动内容</div>
         </div>
-        <div class="bc-note">徽标应是深底白字（不是白底白字）；右侧容器滚动条应是 5px 灰阶方块，无描边无高光</div>
+        <div class="bc-note">徽标采用绿底白色像素字；右侧容器滚动条应是 5px 灰阶方块，无描边无高光</div>
       </div>
       <div class="compc" id="componentcheck">
         <h4>Ore UI 组件状态矩阵 On 绿底白虚线勾 / Off 实心灰方块 / Focused 白外框 / Pressed 压暗 / Disabled 浅灰灰勾</h4>
@@ -458,12 +482,12 @@ ${PANEL_CSS}
             <div class="ksE2Aa_pageTabs"><div class="_tabs_1p79o_1" style="position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:4px;border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-module-platform)"><span class="_indicator_1p79o_9" style="position:absolute;inset:4px auto 4px 4px;width:60px;border:.5px solid #d0d1d4;border-radius:8px;background:#48494a"></span><button type="button" class="_tab_1p79o_1" aria-selected="true" style="position:relative;justify-content:center;height:34px;padding:0 12px;border:0;background:transparent">已安装</button><button type="button" class="_tab_1p79o_1" aria-selected="false" style="position:relative;justify-content:center;height:34px;padding:0 12px;border:0;background:transparent">插件市场</button></div></div>
             <div class="ksE2Aa_cards">
               <div class="ksE2Aa_card"><div class="ksE2Aa_cardHead">
-                <span class="ksE2Aa_rowIcon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg></span>
+                <span class="ksE2Aa_rowIcon">${glyph('globe', 24)}</span>
                 <div class="ksE2Aa_rowMain"><div class="ksE2Aa_rowId">远程控制</div><div class="ksE2Aa_cardDesc">通过 Agents Anywhere 从手机控制设备</div></div>
                 <span class="ksE2Aa_statusTag">已启用</span>
               </div></div>
               <div class="ksE2Aa_card"><div class="ksE2Aa_cardHead">
-                <span class="ksE2Aa_rowIcon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 20h8"/></svg></span>
+                <span class="ksE2Aa_rowIcon">${glyph('monitor', 24)}</span>
                 <div class="ksE2Aa_rowMain"><div class="ksE2Aa_rowId">Computer Use</div><div class="ksE2Aa_cardDesc">让 AI 查看屏幕、操作鼠标和键盘</div></div>
                 <span class="ksE2Aa_statusTag">未启用</span>
               </div></div>
@@ -488,14 +512,14 @@ ${PANEL_CSS}
               <button type="button" class="_8YkAhG_viewsMore">…</button>
             </div>
           </div>
-          <button type="button" class="_2XswEq_toBottom"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="_2XswEq_toBottom" aria-label="滚动到底部">${glyph('down')}</button>
         </div>
         <div class="cm-note">页签应是方块胶囊：选中项为纯绿底白字带斜面，未选中为透明底灰字，hover 出灰底；原生那条绿色下划线（_8YkAhG_tabActive::after）必须消失，不能和方块叠成两层。右侧更多按钮同样是方角。滚动到底部按钮应为方角斜面深灰块，不能是原生纯圆形（corner-shape round + border-radius 100px）。</div>
       </div>
     </div>
     <div class="composer" data-slot="conversation.composer">
       <div class="fake-input">输入消息…</div>
-      <div class="composer-bar" data-slot="conversation.composer.bar"><div><span class="chip">DeepSeek</span><span class="chip">附件</span></div><div data-slot="input.send"><button class="send">发送</button></div></div>
+      <div class="composer-bar" data-slot="conversation.composer.bar"><div><span class="chip">DeepSeek</span><span class="chip">${glyph('clip')}附件</span></div><div data-slot="input.send"><button class="send">${glyph('send')}发送</button></div></div>
     </div>
   </main>
 </div>
@@ -534,5 +558,5 @@ render();
 `
 
 const out = join(root, 'docs', 'preview.html')
-writeFileSync(out, html, 'utf8')
+writeFileSync(out, html.replaceAll('/api/dsh-ore-ui/assets/', '../assets/'), 'utf8')
 console.log('wrote', out, html.length, 'bytes')
